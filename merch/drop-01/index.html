@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://lidagasparyan.com/merch/drop-01/">
 <meta property="og:title" content="Beyou* Drop 01 “Ապրես” — waitlist">
 <meta property="og:description" content="6 pins in 3 languages. 150 of each. Never reprinted. Join the waitlist.">
-<meta property="og:image" content="https://lidagasparyan.com/merch/drop-01/img/asti.webp">
+<meta property="og:image" content="https://lidagasparyan.com/merch/drop-01/img/cover-bundle.webp">
 <meta property="og:url" content="https://lidagasparyan.com/merch/drop-01/">
 <meta name="theme-color" content="#FFD23F">
 <link rel="icon" href="/favicon.png">
@@ -90,14 +90,18 @@ h2{font-family:var(--display);font-size:clamp(30px,8vw,44px);line-height:1;font-
 .dots i.on{background:var(--ink);width:20px;border-radius:4px}
 
 /* offers */
-.offers{display:grid;gap:12px;margin-top:22px}
-.offer{display:flex;align-items:center;gap:14px;background:var(--paper);border:2px solid var(--ink);border-radius:var(--r);padding:14px 16px}
-.offer img{width:64px;height:64px;object-fit:contain;flex:none}
-.offer h3{font-size:16px;font-weight:800}
-.offer p{font-size:13px;color:var(--muted);font-weight:500}
-.offer .pr{margin-left:auto;font-family:var(--display);font-size:24px}
-.offer.best{background:var(--mint);position:relative}
-.offer.best::after{content:attr(data-badge);position:absolute;top:-11px;right:14px;background:var(--leaf);color:var(--ink);font-weight:800;font-size:11px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;border:2px solid var(--ink)}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.offer{background:var(--paper);border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.offer img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-bottom:2px solid var(--ink);transition:transform .5s}
+.offer:hover img{transform:scale(1.04)}
+.offer .ob{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
+.offer h3{font-size:15px;font-weight:800;line-height:1.2}
+.offer p{font-size:12px;color:var(--muted);font-weight:500;line-height:1.35}
+.offer .pr{font-family:var(--display);font-size:26px;margin-top:auto;padding-top:6px}
+.offer.best{background:var(--mint);grid-column:1/-1}
+.offer.best img,.offer:last-child img{aspect-ratio:4/3}
+.offer:last-child{grid-column:1/-1}
+.offer.best::after{content:attr(data-badge);position:absolute;top:12px;left:12px;background:var(--leaf);color:var(--ink);font-weight:800;font-size:11px;letter-spacing:.08em;padding:5px 12px;border-radius:999px;border:2px solid var(--ink)}
 .note{font-size:13px;color:var(--muted);margin-top:12px}
 
 /* steps */
@@ -189,7 +193,8 @@ footer a{font-weight:800}
   .rail{overflow:visible;flex-wrap:wrap;justify-content:center;margin:0;padding:22px 0 0}
   .pin{flex:0 0 calc(33.33% - 10px);max-width:300px}
   .dots{display:none}
-  .offers,.steps{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .offers{grid-template-columns:repeat(4,1fr)}.offer.best,.offer:last-child{grid-column:auto}.offer.best img,.offer:last-child img{aspect-ratio:4/5}
   #join .wrap,#done .wrap{max-width:640px}
   .board{grid-template-columns:repeat(4,1fr)}
 }
@@ -240,10 +245,10 @@ footer a{font-weight:800}
   <div class="wrap">
     <h2 id="get-h" data-i18n="getH">What you can get</h2>
     <div class="offers">
-      <div class="offer best" data-badge="BEST"><img src="img/asti.webp" alt=""><div><h3 data-i18n="o1">Bundle</h3><p data-i18n="o1d">Tote + all 6 pins + collector card</p></div><span class="pr">$65</span></div>
-      <div class="offer"><img src="img/vsyobudet.webp" alt=""><div><h3 data-i18n="o2">Set of 6</h3><p data-i18n="o2d">All six on a numbered card</p></div><span class="pr">$45</span></div>
-      <div class="offer"><img src="img/nutakoe.webp" alt=""><div><h3 data-i18n="o3">Pin-parking tote</h3><p data-i18n="o3d">Canvas tote with spots for your pins</p></div><span class="pr">$30</span></div>
-      <div class="offer"><img src="img/jan.webp" alt=""><div><h3 data-i18n="o4">Single pin</h3><p data-i18n="o4d">Any one of the six</p></div><span class="pr">$10</span></div>
+      <div class="offer best" data-badge="BEST"><img src="img/cover-bundle.webp" alt="Bundle: canvas tote, six pins and a collector card" width="800" height="1000" loading="lazy"><div class="ob"><h3 data-i18n="o1">Bundle</h3><p data-i18n="o1d">Tote + all 6 pins + collector card</p><span class="pr">$65</span></div></div>
+      <div class="offer"><img src="img/cover-set.webp" alt="Set of six pins on a numbered card" width="800" height="1000" loading="lazy"><div class="ob"><h3 data-i18n="o2">Set of 6</h3><p data-i18n="o2d">All six on a numbered card</p><span class="pr">$45</span></div></div>
+      <div class="offer"><img src="img/cover-tote.webp" alt="Pin-parking tote with pins, worn on the shoulder" width="800" height="1000" loading="lazy"><div class="ob"><h3 data-i18n="o3">Pin-parking tote</h3><p data-i18n="o3d">Canvas tote with spots for your pins</p><span class="pr">$30</span></div></div>
+      <div class="offer"><img src="img/cover-denim.webp" alt="Pins on a denim jacket" width="800" height="1000" loading="lazy"><div class="ob"><h3 data-i18n="o4">Single pin</h3><p data-i18n="o4d">Any one of the six</p><span class="pr">$10</span></div></div>
     </div>
     <p class="note" data-i18n="priceNote">Expected prices. Final prices are confirmed when the pre-order opens; the waitlist gets the early price.</p>
   </div>
