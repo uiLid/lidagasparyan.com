@@ -446,7 +446,7 @@ function done(d,p){
   showDone(true);
 }
 function showDone(scroll){
-  $('#pos').textContent='#'+me.position;
+  $('#pos').textContent=me.position?'#'+me.position:'✓';
   $('#join').style.display='none'; $('#done').classList.add('show');
   newGame();
   if(scroll){ $('#done').scrollIntoView({behavior:'smooth'}); setTimeout(function(){$('#done').focus({preventScroll:true})},400); confetti(); }
@@ -513,7 +513,8 @@ function confetti(){
 
 /* ===== Init ===== */
 applyLang(); loadCount();
-if(me&&me.code){ showDone(false) }
+if(!(me&&me.code) && params.get('play')){ me={code:params.get('play'),position:params.get('n')||'',email:'',items:[]}; }
+if(me&&me.code){ showDone(false); if(params.get('play')) setTimeout(function(){$('#done').scrollIntoView()},300) }
 </script>
 </body>
 </html>
