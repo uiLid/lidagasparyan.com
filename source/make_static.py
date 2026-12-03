@@ -26,7 +26,7 @@ def meta_for(r):
     return f"{h} | Case study by Lida Gasparyan, product designer",trim(l)
 PERSON={"@type":"Person","@id":SITE+"/#lida","name":"Lida Gasparyan","jobTitle":"Senior Product Designer (UI/UX)","url":SITE+"/","image":SITE+"/og.png",
  "address":{"@type":"PostalAddress","addressLocality":"Yerevan","addressCountry":"AM"},
- "sameAs":["https://www.linkedin.com/in/lidagasparyan","https://www.behance.net/gasparyanlida"],
+ "sameAs":["https://www.linkedin.com/in/lidagasparyan","https://www.behance.net/gasparyanlida","https://www.instagram.com/gasparyan.lid/","https://www.tiktok.com/@beyou.lid","https://github.com/uiLid","https://lidaspark5.gumroad.com","https://www.amazon.com/dp/B0HTR2GDKH"],
  "knowsAbout":["Product design","UI/UX design","Design systems","Dashboards","Web design","Branding","AI product design"],
  "knowsLanguage":["en","ru","hy"]}
 def head(r):
