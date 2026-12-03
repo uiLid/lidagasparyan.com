@@ -12,12 +12,12 @@ def trim(t,n=155):
     t=t.replace("‑","-")
     if len(t)<=n: return t
     return t[:n].rsplit(" ",1)[0].rstrip(",;:.")+"."
-HOME_T="Lida Gasparyan | Senior Product and UI/UX Designer, Remote (Yerevan)"
-HOME_D="Senior product designer with 9+ years across hosting, e-commerce and AI tools, and a former Product Director. Open to full-time remote or in-house roles."
+HOME_T="Lida Gasparyan | Senior Product & UI/UX Designer, Armenia — Portfolio"
+HOME_D="Portfolio of Lida Gasparyan, senior product and UI/UX designer in Yerevan, Armenia: 9+ years of SaaS, e-commerce and AI product design, websites, design systems and branding. Open to remote roles and freelance."
 def meta_for(r):
     h,l=pages[r]
     if r=="home": return HOME_T,HOME_D
-    if r=="work": return "Work: product, UI/UX and brand design case studies | Lida Gasparyan",trim(l)
+    if r=="work": return "UI/UX & Product Design Portfolio: Case Studies | Lida Gasparyan","Product, UI/UX, web and brand design case studies by Lida Gasparyan: SaaS dashboards, AI tools, e-commerce, design systems and websites. Six have live prototypes."
     if r=="about": return "About Lida Gasparyan, senior product designer in Yerevan",trim(l)
     if r=="contact": return "Contact Lida Gasparyan, remote product designer",trim(l)
     if r=="book": return "Book a call with Lida Gasparyan",trim(l)
