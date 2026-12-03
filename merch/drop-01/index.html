@@ -57,14 +57,14 @@ a{color:inherit}
 .hero{--mx:50%;--my:40%;background:radial-gradient(600px circle at var(--mx) var(--my),rgba(255,255,255,.55),transparent 60%),var(--sun)}
 .hero .wrap>div:first-child{position:relative;z-index:2}
 .hero h1 img{transform-origin:left bottom;will-change:transform}
-.stage{position:relative;height:min(92vw,420px);margin:26px -20px 0;perspective:900px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage{position:relative;height:min(118vw,470px);margin:26px -20px 0;perspective:900px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ring{position:absolute;left:50%;top:50%;width:min(86vw,400px);height:min(86vw,400px);translate:-50% -50%;font:800 15px/1 var(--body);letter-spacing:.32em;fill:rgba(20,20,20,.55);will-change:transform;pointer-events:none}
 .glow{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 68%);pointer-events:none}
 .p3{position:absolute;left:0;top:0;background:none;border:0;padding:0;margin:0;width:var(--w);cursor:grab;will-change:transform;transform-style:preserve-3d;-webkit-tap-highlight-color:transparent;touch-action:none}
 .p3:active{cursor:grabbing}
 .p3 img{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 var(--sh,10px) calc(var(--sh,10px) * 1.4) rgba(0,0,0,.22))}
 .p3 .sheen{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 48%,transparent 60%) no-repeat;background-size:250% 250%;background-position:var(--sx,120%) 0;mix-blend-mode:screen;opacity:.9}
-.stage-hint{text-align:center;font-weight:700;font-size:13px;margin-top:6px;opacity:.7}
+.stage-hint{text-align:center;font-weight:700;font-size:13px;margin-top:18px;opacity:.7;position:relative;z-index:60}
 .pin-pop{position:absolute;z-index:30;pointer-events:none;background:var(--ink);color:var(--cream);border-radius:14px;padding:10px 14px;font-weight:600;font-size:14px;max-width:240px;translate:-50% -110%;opacity:0;transition:opacity .2s}
 .pin-pop.show{opacity:1}
 .pin-pop b{display:block;color:var(--sun);font-size:16px;margin-bottom:2px}
@@ -189,7 +189,7 @@ footer a{font-weight:800}
   .wrap{max-width:1040px}
   .hero{padding:60px 0 90px}
   .hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-  .stage{height:560px;margin:0}.ring{width:520px;height:520px}.stage-hint{grid-column:2}
+  .stage{height:600px;margin:0}.ring{width:520px;height:520px}.stage-hint{grid-column:2}
   .cta.main{width:auto;padding:18px 36px}
   .rail{overflow:visible;flex-wrap:wrap;justify-content:center;margin:0;padding:22px 0 0}
   .pin{flex:0 0 calc(33.33% - 10px);max-width:300px}
@@ -227,10 +227,10 @@ footer a{font-weight:800}
       <a class="cta main" href="#join" data-i18n="ctaJoin">Join the waitlist — it’s free</a>
     </div>
     <div class="stage" id="stage" aria-label="Drop 01 pins. Drag them around.">
-      <svg class="ring" id="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="rp" d="M200,200 m-160,0 a160,160 0 1,1 320,0 a160,160 0 1,1 -320,0"/></defs><text><textPath href="#rp">DROP 01 · 150 OF EACH · NEVER REPRINTED · ARMENIAN · RUSSIAN · ENGLISH ·</textPath></text></svg>
+      <svg class="ring" id="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="rp" d="M200,200 m-160,0 a160,160 0 1,1 320,0 a160,160 0 1,1 -320,0"/></defs><text><textPath href="#rp">BEYOU* · INNER VOICES · COLLECT THE WHOLE COMMITTEE · LIMITED · </textPath></text></svg>
       <div class="glow" aria-hidden="true"></div>
     </div>
-    <p class="stage-hint" data-i18n="dragHint">Drag the pins · tap to read</p>
+    <p class="stage-hint" data-i18n="dragHint">Meet the voices in your head · drag them, tap to hear them</p>
   </div>
 </section>
 
@@ -371,7 +371,7 @@ var PINS = [
 
 var T = {
  en:{},
- ru:{back:'← Мерч',kick:'DROP 01 · ЛИСТ ОЖИДАНИЯ',tag:'молодец, ты.',sub:'6 значков из эмали на армянском, русском и английском. По 150 штук. Без допечатки.',waiting:'человек уже ждут',ctaJoin:'Встать в лист ожидания — бесплатно',dragHint:'Перетаскивай значки · нажми, чтобы прочитать',
+ ru:{back:'← Мерч',kick:'DROP 01 · ЛИСТ ОЖИДАНИЯ',tag:'молодец, ты.',sub:'6 значков из эмали на армянском, русском и английском. По 150 штук. Без допечатки.',waiting:'человек уже ждут',ctaJoin:'Встать в лист ожидания — бесплатно',dragHint:'Голоса в твоей голове · перетаскивай, нажми, чтобы услышать',
   pinsH:'Знакомьтесь: шестеро',pinsLead:'Нажми на значок, чтобы узнать, что он значит.',getH:'Что можно получить',o1:'Набор',o1d:'Шопер + все 6 значков + карта коллекционера',o2:'Сет из 6',o2d:'Все шесть на номерной карточке',o3:'Шопер «pin parking»',o3d:'Шопер с местами для значков',o4:'Один значок',o4d:'Любой из шести',
   priceNote:'Ожидаемые цены. Финальные — при открытии предзаказа; лист ожидания получает раннюю цену.',howH:'Как это работает',s1:'Встань в лист ожидания',s1d:'Скажи, что хочешь. 30 секунд и бесплатно.',s2:'Предзаказ открыт 2 недели',s2d:'Ты узнаешь первым и получишь раннюю цену.',s3:'Делаем при 50 заказах',s3d:'Если не наберём 50 оплаченных заказов — всем вернём деньги.',s4:'Отправка из Еревана',s4d:'Один плоский пакет с трекингом. Потерялось или сломалось — заменим бесплатно.',
   joinH:'Займи место',joinLead:'А потом сыграй в Pin Match, пока ждёшь.',fName:'Имя',fEmail:'Email',fSocial:'Instagram или TikTok',optional:'(необязательно)',fCountry:'Страна',fCity:'Город',fItems:'Что хочешь? (можно несколько)',fSingles:'…или отдельные значки ($10)',fQty:'Сколько наборов или сетов?',fComment:'Что-то ещё?',fCommentPh:'Фраза для следующего значка, подарок, магазин…',consent:'Пишите мне о Drop 01. Без спама, отписаться можно в любой момент.',submit:'Занять место',
@@ -422,21 +422,32 @@ function buildRail(){
 (function(){
   var stage=$('#stage'), hero=$('.hero'), h1=$('.hero h1 img'), ring=$('#ring');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var L=[ // x,y in % of stage, width px (mobile/desktop), base rotation, depth
-    ['apres',  50,46, 150,210, -6, 1.0],
-    ['jan',    20,24, 104,150, -14,0.6],
-    ['nutakoe',80,22, 122,170, 10, 0.8],
-    ['vsyobudet',16,74,108,150, 12, 0.7],
-    ['mevsme', 82,74, 104,150, -10,0.5],
-    ['asti',   50,90, 92,130, 18, 0.9]];
+  var VOICES={
+    critic:['The Critic','“Is that really the final version?”','«Ты уверена, что это финал?»'],
+    main:['Main Character','“The camera is on me, obviously.”','«Камера, конечно, на мне.»'],
+    impostor:['The Impostor','“They’re going to realise I’m faking it.”','«Сейчас они поймут, что я ничего не умею.»'],
+    mama:['Mama Voice','“Did you eat? Why so thin?”','«Ты поела? Чего такая худая?»'],
+    ghost:['The Ghost','“Seen ✓✓”','«Прочитано ✓✓»'],
+    drama:['Drama Queen','“WORST day of my life.” (it’s Tuesday)','«ХУДШИЙ день в моей жизни.» (вторник)'],
+    zen:['Fake Zen','“I’m totally fine.”','«Я абсолютно спокойна.»'],
+    hype:['The Hype','“You got this. GO GO GO.”','«Ты сможешь. Вперёд!»']};
+  var L=[ // key, x%, y%, width mobile, width desktop, rotation, depth
+    ['mama',   50,50, 138,200, -3, 1.0],
+    ['critic', 13,16, 76,112, -10,0.6],
+    ['zen',    50,10, 86,120, 3, 0.4],
+    ['main',   87,15, 88,128, 8, 0.8],
+    ['hype',   11,52, 92,132, -10,0.55],
+    ['drama',  89,52, 104,150, 8, 0.45],
+    ['impostor',20,88,90,128, 6, 0.7],
+    ['ghost',  80,88, 90,128, -8,0.5]];
   var pop=document.createElement('div'); pop.className='pin-pop'; stage.appendChild(pop);
   var big=matchMedia('(min-width:900px)').matches, pins=[];
   L.forEach(function(d,i){
-    var p=PINS.filter(function(q){return q.img===d[0]})[0];
+    var v=VOICES[d[0]], p={w:v[0],en:v[1],ru:v[2]};
     var el=document.createElement('button'); el.type='button'; el.className='p3';
     el.setAttribute('aria-label',p.w+': '+(lang==='ru'?p.ru:p.en));
     el.style.setProperty('--w',(big?d[4]:d[3])+'px'); el.style.zIndex=10+Math.round(d[6]*10);
-    el.innerHTML='<img src="img/'+d[0]+'.webp" alt="" draggable="false"><span class="sheen" style="-webkit-mask-image:url(img/'+d[0]+'.webp);mask-image:url(img/'+d[0]+'.webp)"></span>';
+    el.innerHTML='<img src="img/v-'+d[0]+'.webp" alt="" draggable="false">';
     stage.appendChild(el);
     pins.push({el:el,p:p,bx:d[1],by:d[2],r:d[5],z:d[6],dx:0,dy:0,vx:0,vy:0,tx:0,ty:0,drag:false,i:i,hov:0});
   });
@@ -452,7 +463,7 @@ function buildRail(){
     function up(){ if(!o.drag) return; o.drag=false; active=null; o.el.style.zIndex=10+Math.round(o.z*10);
       if(moved<6){ // tap: show meaning
         var rr=o.el.getBoundingClientRect(), sr=stage.getBoundingClientRect();
-        pop.innerHTML='<b class="'+(o.p.hy?'hy':'')+'">'+o.p.w+'</b>'+(lang==='ru'?o.p.ru:o.p.en);
+        pop.innerHTML='<b>'+o.p.w+'</b>'+(lang==='ru'?o.p.ru:o.p.en);
         pop.style.left=(rr.left-sr.left+rr.width/2)+'px'; pop.style.top=(rr.top-sr.top)+'px'; pop.classList.add('show');
         clearTimeout(pop.h); pop.h=setTimeout(function(){pop.classList.remove('show')},2600);
         o.spin=1; if(navigator.vibrate) navigator.vibrate(8);
