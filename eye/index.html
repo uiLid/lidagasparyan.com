@@ -26,7 +26,14 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--fon
 body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{max-width:440px;margin:0 auto}
-.play-controls{display:flex;justify-content:flex-end;margin:0 0 10px}
+.play-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:env(safe-area-inset-top,0px);z-index:12;margin:0 0 10px;padding:8px 0;background:var(--bg)}
+.play-stage{min-width:0;flex:1;display:grid;gap:2px;font-size:.82rem;line-height:1.2}
+.play-stage small{color:var(--muted);font-size:.75rem}
+.play-stage progress{width:100%;height:5px;accent-color:var(--ink)}
+.play-actions{display:flex;flex-shrink:0;gap:6px}
+.play-actions #p-stop{color:var(--bad)}
+.play-actions[hidden],#p-report[hidden]{display:none}
+@media(max-width:350px){.play-controls .btn{padding:8px 9px}.play-controls{gap:6px}.play-actions{gap:4px}}
 .play-controls .btn,.round-controls .btn{padding:10px 12px;min-height:44px}
 .round-controls{margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .round-controls #r-next{grid-column:1/-1}
@@ -282,7 +289,7 @@ body.sheet-open{padding-bottom:66vh}
   <div id="builder-contents"></div>
 </section>
 <section class="view" id="v-assessment" aria-labelledby="assessment-heading">
-  <button class="btn ghost" id="assessment-back">К навыкам</button>
+  <button class="btn ghost" id="assessment-back">Выйти из теста</button>
   <p class="assessment-meta" id="assessment-meta"></p>
   <h1 class="level-heading" id="assessment-heading" tabindex="-1"></h1>
   <div class="card assessment-screen"><p id="assessment-screen"></p></div>
@@ -311,13 +318,22 @@ body.sheet-open{padding-bottom:66vh}
     <div class="lv"><span id="p-lv">Пазл</span><small id="p-app"></small><div id="p-meta"></div></div>
     <div class="timer" id="p-timer"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="tb" cx="28" cy="28" r="24"/><circle class="tf" id="p-arc" cx="28" cy="28" r="24"/></svg><b id="p-time">30</b></div>
   </div>
-  <div class="play-controls"><button class="btn ghost" id="p-pause">Пауза</button></div>
+  <div class="play-controls">
+    <div class="play-stage" id="p-report">
+      <strong id="p-stage">Этап</strong>
+      <small id="p-left"></small>
+      <progress id="p-progress" aria-label="Прогресс этапа"></progress>
+    </div>
+    <div class="play-actions" id="p-actions">
+      <button class="btn ghost" id="p-pause">Пауза</button>
+      <button class="btn ghost" id="p-stop" aria-label="Закончить игру">Стоп</button>
+    </div>
+  </div>
   <div class="card" id="play-pause" hidden>
     <h2 tabindex="-1" id="pause-heading">Пауза</h2>
     <p>Время остановлено. Продолжи, когда будешь готов.</p>
     <div class="acts">
       <button class="btn primary wide" id="p-resume">Продолжить</button>
-      <button class="btn ghost wide" id="p-stop">Закончить игру</button>
     </div>
   </div>
   <p class="task" id="p-task"></p>
@@ -1299,8 +1315,10 @@ function startCampaign(selected,skill=null) {
   const scope=skill===null ? CAMPAIGN : CAMPAIGN.filter(i=>campaignTags[i][0]===skill);
   const first=selected ?? nextUnseen(scope);
   if (first===undefined || !scope.includes(first)) return openLevels();
-  const pivot=scope.indexOf(first);
-  const queue=[first,...scope.slice(pivot+1).concat(scope.slice(0,pivot)).filter(i=>!wasSeen(i))];
+  const tier=campaignTags[first][1];
+  const rank=idx=>(campaignTags[idx][1]-tier+CAMPAIGN_TIERS.length)%CAMPAIGN_TIERS.length;
+  const unseen=scope.filter(i=>i!==first && !wasSeen(i)).sort((a,b)=>rank(a)-rank(b));
+  const queue=[first,...unseen];
   startRun("single",0,queue,true,skill);
 }
 function startRun(mode, n, list, library=false, skillFilter=null) {
@@ -1522,7 +1540,7 @@ function renderAssessment() {
   const state=assessment;
   if (!state) return openSkills();
   const bank=ASSESSMENT_BANK[state.skill], index=state.answers.length, item=bank[index];
-  $("assessment-meta").textContent=CAMPAIGN_SKILLS[state.skill]+" · "+(readAssessments()[state.skill].baseline?"Тренировка":"Тест")+" · "+(index+1)+" / "+bank.length;
+  $("assessment-meta").textContent=CAMPAIGN_SKILLS[state.skill]+" · "+ASSESSMENT_LEVELS[Math.floor(index/2)+1]+" · "+(index+1)+"/"+bank.length+" · осталось: "+(bank.length-index);
   $("assessment-heading").textContent=item[0];
   $("assessment-screen").textContent=item[1];
   $("assessment-question").textContent=item[2];
@@ -1617,17 +1635,34 @@ function openSkills(fromSummary=false) {
   $("skills-back").onclick = fromSummary ? ()=>show("v-sum") : home;
   show("v-skills"); $("skills-heading").focus();
 }
+function stageProgress(r) {
+  const done=r.res.length>r.i;
+  let first=0, last=r.list.length-1, title=r.mode==="marathon" ? "Марафон" : r.mode==="archive" ? "Архив" : "Пазл дня";
+  if (r.library) {
+    first=last=r.i;
+    const tier=campaignTags[r.list[r.i]][1];
+    title=CAMPAIGN_TIERS[tier];
+    while(first>0 && campaignTags[r.list[first-1]][1]===tier) first--;
+    while(last<r.list.length-1 && campaignTags[r.list[last+1]][1]===tier) last++;
+  }
+  return {title,current:r.i-first+1,total:last-first+1,remaining:last-r.i+(done?0:1),done:r.i-first+(done?1:0)};
+}
 function meta(){
+  const stage=stageProgress(run);
+  $("p-report").hidden=run.mode==="single" && !run.library;
+  $("p-stage").textContent=stage.title+" · "+stage.current+"/"+stage.total;
+  $("p-left").textContent=stage.remaining ? "Осталось: "+stage.remaining : "Этап завершён";
+  const meter=$("p-progress"); meter.max=stage.total; meter.value=stage.done;
   const m=$("p-meta");
   if (run.mode==="marathon") { m.innerHTML=`<div class="lives">${"<b>♥</b>".repeat(run.lives)}${"♡".repeat(CONFIG.lives-run.lives)} · ${run.res.filter(r=>r.found).length}</div>`; return; }
-  if (run.library) { m.textContent = "Экран "+(run.i+1)+" из "+run.list.length; return; }
+  if (run.library) { m.textContent = ""; return; }
   if (run.mode==="single") { m.innerHTML=""; return; }
   let h='<div class="prog">'; for(let k=0;k<run.list.length;k++){ const r=run.res[k]; h+=`<i class="${r?(r.found?"ok":"no"):(k===run.i?"cur":"")}"></i>`; } m.innerHTML=h+"</div>";
 }
 function startRound(){
   const idx=run.list[run.i], lv=L[idx]; show("v-play");
   setPausedUI(false); $("p-pause").hidden=false;
-  $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+(idx+1)+" из "+L.length : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
+  $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+(idx+1) : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
   $("p-app").textContent = lv.app; meta();
   $("p-task").innerHTML = lv.answers
     ? escapeScreen(lv.task) + '<b class="multi-count" id="multi-count">Найдено 0 из '+lv.answers.length+'</b>'
@@ -1734,7 +1769,7 @@ function openSheet(res){
     });
   }
   $("r-next").textContent = lastRound() ? "Итоги" : "Следующий экран";
-  $("r-quit").textContent = run.mode==="marathon" ? "Стоп" : "Закончить игру";
+  $("r-quit").textContent = "Стоп";
   document.body.classList.add("sheet-open"); $("sheet").classList.add("on"); $("sheet").scrollTop=0;
   updateRoundAdvance(!document.hidden);
   requestAnimationFrame(()=>{ const ring=$("phone").querySelector(".ring"); if(ring){ const y=ring.getBoundingClientRect().top+window.scrollY-70; window.scrollTo({top:Math.max(0,y),behavior:"smooth"}); } });
@@ -1782,7 +1817,8 @@ function endRun() {
   const ended = run;
   run = null;
   if (!completed) track("run_exit", {mode:ended.mode});
-  if (!ended.res.length || (!completed && ended.mode !== "marathon" && !ended.library)) return ended.library ? openLevels(ended.list[0]) : home();
+  if (!ended.res.length) return ended.library ? openLevels(ended.list[0]) : home();
+  ended.stopped=!completed;
   summary(ended);
 }
 function summary(r){
@@ -1808,12 +1844,13 @@ function summary(r){
   $("u-share").onclick = ()=>share(shareData);
   $("u-copy").onclick = ()=>copyResult(shareData);
   track("result_view", {mode:r.mode, state:r.saved ? "saved" : "current"});
-  $("u-share").hidden = $("u-copy").hidden = !!r.library;
+  $("u-share").hidden = $("u-copy").hidden = !!r.library || !!r.stopped;
   $("u-more").classList.toggle("primary", !!r.library);
   $("u-more").classList.toggle("ghost", !r.library);
   $("u-more").hidden = !!r.library && !hasNext;
-  $("u-more").textContent = r.library ? (nextCampaign===undefined ? "Продолжить игру" : "Перейти в кампанию") : r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
-  $("u-more").onclick = r.library ? ()=>{ if (hasNext) startCampaign(nextLevel ?? nextCampaign,nextCampaign===undefined ? r.skillFilter : null); } : ()=>startRun("marathon");
+  const unfinishedPuzzle=r.stopped && (r.mode==="daily" || r.mode==="archive");
+  $("u-more").textContent = unfinishedPuzzle ? (r.mode==="daily" ? "Продолжить пазл" : "Начать пазл заново") : r.library ? (nextCampaign===undefined ? "Продолжить игру" : "Перейти в кампанию") : r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
+  $("u-more").onclick = unfinishedPuzzle ? ()=>startRun(r.mode,r.n,r.list) : r.library ? ()=>{ if (hasNext) startCampaign(nextLevel ?? nextCampaign,nextCampaign===undefined ? r.skillFilter : null); } : ()=>startRun("marathon");
   $("u-test").hidden = !r.library;
   $("u-test").onclick = ()=>{ if (r.library) startAssessment(campaignTags[selected][0]); };
   $("u-skills").hidden = !r.library;
