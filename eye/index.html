@@ -7,10 +7,16 @@
 <meta name="description" content="Ежедневная игра от Лиды Гаспарян, Senior Product Designer: найди манипуляцию в интерфейсе за 30 секунд и узнай, как она работает.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Глаз дизайнера">
-<meta property="og:description" content="Найди манипуляцию в интерфейсе за 30 секунд. 5 новых экранов каждый день и марафон.">
+<meta property="og:description" content="Найди манипуляцию в интерфейсе за 30 секунд. Ежедневный пазл из 5 экранов и марафон.">
+<meta property="og:url" content="https://lidagasparyan.com/eye/">
 <meta property="og:image" content="https://lidagasparyan.com/eye/og.png">
 <link rel="icon" href="/apple-touch-icon.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- Cloudflare Web Analytics (only on the live domain) -->
+<script>
+(function(){try{var h=location.hostname;if(h==="lidagasparyan.com"||h==="www.lidagasparyan.com"){var s=document.createElement("script");s.type="module";s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"spa":false,"token": "385e94498dfb472db8302e92c6487ee5"}');document.head.appendChild(s);}}catch(e){}})();
+</script>
+<!-- End Cloudflare Web Analytics -->
 <style>
 :root{--bg:#0E1014;--fg:#F3F4F6;--muted:#8D939E;--card:#171A20;--line:#252932;--blue:#2347D6;--ink:#8EA6FF;--bad:#F0525A;--r:20px;
  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
@@ -37,6 +43,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pips{display:flex;gap:6px;margin:0 0 18px}.pips i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
 .pips i.ok{background:#fff}.pips i.no{background:#FF9BA0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:15px 22px;font-weight:700;background:#fff;color:#2347D6;transition:transform .12s}
+.btn{text-decoration:none}
+.share-status{margin:0;color:var(--muted);font-size:.9rem}
+.share-copy{width:100%;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--blue);color:#fff}
 .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
@@ -145,7 +154,7 @@ body.sheet-open{padding-bottom:66vh}
   </div>
   <div class="hero">
     <h1>Найди <em>манипуляцию</em> в&nbsp;интерфейсе.</h1>
-    <p>Каждый день 5 новых экранов. 30 секунд на каждый, чтобы заметить, как тебя пытаются обмануть.</p>
+    <p>Каждый день — подборка из 5 экранов. На каждый — 30 секунд. Экраны могут повторяться.</p>
   </div>
   <div class="daily">
     <div class="k" id="d-k">Пазл дня</div>
@@ -156,8 +165,8 @@ body.sheet-open{padding-bottom:66vh}
   </div>
   <div class="card">
     <div class="k">Марафон</div>
-    <h2>Играй, пока не ошибёшься</h2>
-    <p id="m-sub">Все экраны подряд, 3 жизни. Сколько манипуляций найдёшь?</p>
+    <h2>Сколько экранов пройдёшь?</h2>
+    <p id="m-sub">Экраны в случайном порядке, 3 жизни. Сколько манипуляций найдёшь?</p>
     <button class="btn primary" id="m-play">Начать марафон</button>
   </div>
   <div class="stats">
@@ -167,6 +176,7 @@ body.sheet-open{padding-bottom:66vh}
   </div>
   <div id="arch-w"><div class="sec">Прошлые пазлы</div><div class="list" id="arch"></div></div>
   <button class="btn ghost wide" id="how" style="margin-top:20px">Как играть</button>
+  <a class="btn ghost wide" id="community-home" style="margin-top:10px" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Сообщество в Telegram</a>
   <div class="foot">Автор — <a href="https://lidagasparyan.com/ru/" target="_blank" rel="noopener">Лида Гаспарян</a>, Senior Product Designer.<br>Все бренды на экранах вымышлены.</div>
 </section>
 
@@ -191,6 +201,10 @@ body.sheet-open{padding-bottom:66vh}
   <div class="rl" id="u-list"></div>
   <div class="acts">
     <button class="btn primary wide" id="u-share">Поделиться результатом</button>
+    <button class="btn ghost wide" id="u-copy">Скопировать результат</button>
+    <p class="share-status" id="u-share-status" role="status" hidden></p>
+    <textarea class="share-copy" id="u-share-copy" aria-label="Текст результата для копирования" readonly hidden></textarea>
+    <a class="btn ghost wide" id="community-summary" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a>
     <button class="btn ghost wide" id="u-more">Начать марафон</button>
     <button class="btn ghost wide" id="u-home">На главную</button>
   </div>
@@ -208,7 +222,7 @@ body.sheet-open{padding-bottom:66vh}
     <button class="btn primary wide" id="r-next">Дальше</button>
     <button class="btn ghost wide" id="r-quit">Выйти</button>
   </div>
-  <div class="author">Разбор — <a href="https://lidagasparyan.com/ru/" target="_blank" rel="noopener">Лида Гаспарян</a>.<span id="r-subw"> Видел такую уловку в жизни? <a href="#" id="r-submit">Пришли скрин</a></span></div>
+  <div class="author">Разбор — <a href="https://lidagasparyan.com/ru/" target="_blank" rel="noopener">Лида Гаспарян</a>.</div>
 </div></div>
 
 <div class="howto" id="howto"><div class="sheet on"><div class="in">
@@ -227,7 +241,7 @@ body.sheet-open{padding-bottom:66vh}
 const CONFIG = {
   launch: "2026-12-07",                       // day 1 of the daily puzzle
   shareLink: "https://t.me/designerseyebot/eye", // Mini App link (BotFather short name: eye)
-  submitLink: "",                             // t.me link where players send tricks (set after the channel exists)
+  webLink: "https://lidagasparyan.com/eye/",
   seconds: 30, penalty: 3,                    // per screen
   rounds: 5,                                  // screens in the daily puzzle
   lives: 3                                    // marathon lives
@@ -444,22 +458,178 @@ if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor(
 const scheme = tg && tg.colorScheme ? tg.colorScheme : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 document.documentElement.dataset.theme = scheme;
 const haptic = (t)=>{ try { tg && tg.HapticFeedback && (t==="ok"?tg.HapticFeedback.notificationOccurred("success"):t==="bad"?tg.HapticFeedback.notificationOccurred("error"):tg.HapticFeedback.impactOccurred("light")); } catch(e){} };
-const KEY="eye-v2";
-let st = {days:{}, streak:0, lastDaily:0, found:0, bestRun:0};
-try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)||"{}")); } catch(e){}
-function save(){ const s=JSON.stringify(st); try{localStorage.setItem(KEY,s);}catch(e){} try{ tg && tg.CloudStorage && tg.CloudStorage.setItem(KEY,s); }catch(e){} }
-if (tg && tg.CloudStorage) { try { tg.CloudStorage.getItem(KEY,(e,v)=>{ if(!e&&v){ try{ const c=JSON.parse(v); if((c.found||0)>=(st.found||0)){ st=Object.assign(st,c); renderHome(); } }catch(_){} } }); } catch(e){} }
+const KEY = "eye-v2";
+const DRAFT_KEY = KEY + "-daily-draft";
+const cloud = tg && tg.CloudStorage && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.9"))
+  ? tg.CloudStorage : null;
+
+function readLocal(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; }
+}
+function writeLocal(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch (_) {}
+}
+function count(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+function validRound(r) {
+  return r && Number.isInteger(r.idx) && r.idx >= 0 && r.idx < L.length
+    && typeof r.found === "boolean" && Number.isFinite(r.t) && r.t >= 0 && r.t <= CONFIG.seconds
+    && Number.isSafeInteger(r.miss) && r.miss >= 0;
+}
+function result(rounds, late) {
+  const found = rounds.filter(r => r.found);
+  return {score:found.length, t:+found.reduce((sum,r)=>sum+r.t,0).toFixed(1), rounds, ...(late ? {late:1} : {})};
+}
+function normalize(raw) {
+  const data = raw || {};
+  const days = {};
+  for (const [n, entry] of Object.entries(data.days || {})) {
+    if (/^[1-9]\d*$/.test(n) && Number.isSafeInteger(+n) && entry && Array.isArray(entry.rounds)
+      && entry.rounds.length === CONFIG.rounds && entry.rounds.every(validRound)) {
+      days[n] = result(entry.rounds.map(({idx, found, t, miss})=>({idx, found, t, miss})), entry.late);
+    }
+  }
+  return {days, streak:count(data.streak), lastDaily:count(data.lastDaily), found:count(data.found), bestRun:count(data.bestRun)};
+}
+function preferResult(a, b) {
+  if (!a || !!a.late !== !!b.late) return !a || a.late ? b : a;
+  return b.score > a.score || (b.score === a.score && b.t < a.t) ? b : a;
+}
+function mergeProgress(a, b) {
+  const days = {...a.days};
+  for (const [n, entry] of Object.entries(b.days)) days[n] = preferResult(days[n], entry);
+  const lastDaily = Math.max(a.lastDaily, b.lastDaily);
+  let streak = 0;
+  for (let n=lastDaily; n>0; n--) {
+    const anchor = Math.max(a.lastDaily===n ? a.streak : 0, b.lastDaily===n ? b.streak : 0);
+    if (anchor) {
+      streak += anchor;
+      // Another device may have filled a gap just before this known streak.
+      n -= anchor - 1;
+    } else if (days[n] && !days[n].late) streak++;
+    else break;
+  }
+  return {days, lastDaily, streak, found:Math.max(a.found,b.found), bestRun:Math.max(a.bestRun,b.bestRun)};
+}
+function cloudPayload(state) {
+  const data = {...state, days:{...state.days}};
+  const oldestFirst = Object.keys(data.days).map(Number).sort((a,b)=>a-b);
+  let value = JSON.stringify(data);
+  for (const n of oldestFirst) {
+    if (value.length <= 4096) break;
+    delete data.days[n];
+    value = JSON.stringify(data);
+  }
+  return value;
+}
+let st = normalize(readLocal(KEY));
+let draft = readLocal(DRAFT_KEY);
+let syncing = false;
+let syncPending = false;
+let syncTimer;
+let writePending = false;
+function mergeLocal(remote) {
+  st = mergeProgress(mergeProgress(st, normalize(readLocal(KEY))), remote);
+  writeLocal(KEY, st);
+}
+function syncProgress() {
+  if (!cloud) return;
+  syncPending = true;
+  if (syncing) return;
+  syncPending = false;
+  syncing = true;
+  function finish() {
+    syncing = false;
+    if (syncPending) syncProgress();
+  }
+  try {
+    cloud.getItem(KEY, (err, value)=>{
+      if (err) return finish();
+      let remote;
+      try { remote = normalize(value ? JSON.parse(value) : null); }
+      catch (_) { remote = normalize(null); }
+      mergeLocal(remote);
+      renderHome();
+      const payload = cloudPayload(st);
+      if (!writePending && (!value || payload === JSON.stringify(remote))) return finish();
+      writePending = false;
+      try {
+        cloud.setItem(KEY, payload, (error, stored)=>{
+          if (error || !stored) writePending = true;
+          finish();
+        });
+      } catch (_) { writePending = true; finish(); }
+    });
+  } catch (_) { finish(); }
+}
+function save() {
+  mergeLocal(normalize(null));
+  writePending = true;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncProgress, 300);
+}
+window.addEventListener("storage", e=>{
+  if (e.key === KEY) {
+    st = mergeProgress(st, normalize(readLocal(KEY)));
+    renderHome();
+  }
+  if (e.key === DRAFT_KEY) {
+    draft = readLocal(DRAFT_KEY);
+    renderHome();
+  }
+});
 
 /* ---------- days ---------- */
-const DAY=86400000;
-function localDate(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
-const today = localDate(new Date());
-const launch = new Date(CONFIG.launch+"T00:00:00");
-const dayNo = Math.max(1, Math.floor((today-launch)/DAY)+1);
-const dayLevels = (n)=>{ const a=[]; for(let k=0;k<CONFIG.rounds;k++) a.push(((n-1)*CONFIG.rounds+k)%L.length); return a; };
+const DAY = 86400000;
+const launchDay = Date.parse(CONFIG.launch + "T00:00:00Z") / DAY;
+function currentDay(date = new Date()) {
+  const calendarDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY;
+  return Math.max(1, calendarDay - launchDay + 1);
+}
+function dayLevels(n) {
+  // 20 screens in a 4 × 5 grid. Each four-day cycle uses all 20 once.
+  // Each column shifts by at most one step at the boundary, so adjacent days never overlap.
+  const groups = L.length / CONFIG.rounds;
+  const cycle = Math.floor((n - 1) / groups);
+  const group = (n - 1) % groups;
+  const periods = [1, 2, 3, 5, 7];
+  return Array.from({length:CONFIG.rounds}, (_,column)=>{
+    const row = (group + Math.floor(cycle / periods[column])) % groups;
+    return row * CONFIG.rounds + column;
+  });
+}
+function dailyDraft(n, list) {
+  return draft && draft.n === n && Array.isArray(draft.rounds)
+    && draft.rounds.length < list.length
+    && draft.rounds.every((r,i)=>validRound(r) && r.idx === list[i]) ? draft.rounds.slice() : [];
+}
+function updateDraft(value) {
+  draft = value;
+  writeLocal(DRAFT_KEY, draft);
+}
+
 const fmt = (n)=> n.toFixed(1).replace(".",",");
 const shuffle = (a)=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const plural=(n,a,b,c)=>{ const m=n%10,h=n%100; return n+" "+(m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c); };
+
+/* ---------- funnel ---------- */
+const params = new URLSearchParams(location.search);
+const surface = tg ? "telegram" : "web";
+function track(event, fields = {}) {
+  // Local integration hook. Cloudflare Web Analytics has no custom-event API.
+  // Call sites supply only fixed categories, never player data or raw URLs.
+  window.dispatchEvent(new CustomEvent("designers-eye:funnel", {
+    detail:{event, surface, ...fields}
+  }));
+}
+function openTelegram(e, url) {
+  if (!tg || typeof tg.openTelegramLink !== "function" || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  try { tg.openTelegramLink(url); e.preventDefault(); } catch (_) {}
+}
 
 /* ---------- views ---------- */
 const $=(id)=>document.getElementById(id);
@@ -467,29 +637,39 @@ function show(v){ document.querySelectorAll(".view").forEach(x=>x.classList.togg
   if (tg && tg.BackButton) { v==="v-home" ? tg.BackButton.hide() : tg.BackButton.show(); } }
 function pips(el, rounds){ el.innerHTML=""; for(let k=0;k<CONFIG.rounds;k++){ const i=document.createElement("i"); const r=rounds&&rounds[k]; if(r) i.className=r.found?"ok":"no"; el.appendChild(i); } }
 function renderHome(){
-  const d = st.days[dayNo];
+  const dayNo = currentDay();
+  const entry = st.days[dayNo];
+  const d = entry && !entry.late ? entry : null;
+  const partial = d ? [] : dailyDraft(dayNo, dayLevels(dayNo));
   $("d-k").textContent = "Пазл дня · №"+dayNo;
   $("d-title").textContent = d ? "Найдено "+d.score+" из "+CONFIG.rounds : CONFIG.rounds+" экранов";
-  $("d-sub").textContent = d ? (d.score? "За "+fmt(d.t)+" сек. ":"")+"Новые экраны завтра. А пока — марафон." : "30 секунд на каждый. Разбор после каждого экрана.";
-  pips($("d-pips"), d && d.rounds);
-  $("d-play").textContent = d ? "Мои итоги" : "Играть";
-  $("s-streak").textContent = st.streak||0;
+  $("d-sub").textContent = d ? (d.score? "За "+fmt(d.t)+" сек. ":"")+"Следующий пазл завтра. А пока — марафон." : partial.length ? "Пройдено "+partial.length+" из "+CONFIG.rounds+". Можно продолжить." : "30 секунд на каждый. Разбор после каждого экрана.";
+  pips($("d-pips"), d ? d.rounds : partial);
+  $("d-play").textContent = d ? "Мои итоги" : partial.length ? "Продолжить" : "Играть";
+  $("s-streak").textContent = st.lastDaily >= dayNo-1 ? st.streak : 0;
   $("s-best").textContent = st.bestRun||0;
   $("s-found").textContent = st.found||0;
-  $("m-sub").textContent = st.bestRun ? "Все экраны подряд, 3 жизни. Твой рекорд — "+plural(st.bestRun,"манипуляция","манипуляции","манипуляций")+"." : "Все экраны подряд, 3 жизни. Сколько манипуляций найдёшь?";
+  $("m-sub").textContent = st.bestRun ? "Экраны в случайном порядке, 3 жизни. Твой рекорд — "+plural(st.bestRun,"манипуляция","манипуляции","манипуляций")+"." : "Экраны в случайном порядке, 3 жизни. Сколько манипуляций найдёшь?";
   const a=$("arch"); a.innerHTML=""; let cnt=0;
   for (let n=dayNo-1; n>=1 && cnt<30; n--, cnt++) { const r=st.days[n];
     const b=document.createElement("button"); b.className="row";
-    b.innerHTML=`<span>Пазл №${n}<small>${dayLevels(n).map(i=>L[i].app).join(" · ")}</small></span><span class="sc">${r? r.score+"/"+CONFIG.rounds : "›"}</span>`;
-    b.onclick=()=>startRun("archive", n); a.appendChild(b); }
+    b.innerHTML=`<span>Пазл №${n}<small>${(r ? r.rounds.map(round=>round.idx) : dayLevels(n)).map(i=>L[i].app).join(" · ")}</small></span><span class="sc">${r? r.score+"/"+CONFIG.rounds : "›"}</span>`;
+    b.onclick=()=>startRun("archive", n, r && r.rounds.map(round=>round.idx)); a.appendChild(b); }
   $("arch-w").style.display = cnt? "" : "none";
 }
 
 /* ---------- run ---------- */
 let run=null, g=null;
-function startRun(mode, n, list){
-  if (mode==="daily" && st.days[n]) { summary({mode, n, res:st.days[n].rounds.map(r=>Object.assign({},r)), saved:true}); return; }
-  run = {mode, n, list: list || (mode==="marathon" ? shuffle(L.map((_,i)=>i)) : dayLevels(n)), i:0, res:[], lives:CONFIG.lives};
+function startRun(mode, n, list) {
+  const existing = mode === "daily" && st.days[n];
+  if (existing && !existing.late) {
+    summary({mode, n, res:existing.rounds, saved:true});
+    return;
+  }
+  const levels = list || (mode==="marathon" ? shuffle(L.map((_,i)=>i)) : dayLevels(n));
+  const res = mode === "daily" ? dailyDraft(n, levels) : [];
+  run = {mode, n, list:levels, i:res.length, res, lives:CONFIG.lives};
+  track(res.length ? "run_resume" : "run_start", {mode});
   startRound();
 }
 function meta(){
@@ -499,15 +679,23 @@ function meta(){
   let h='<div class="prog">'; for(let k=0;k<run.list.length;k++){ const r=run.res[k]; h+=`<i class="${r?(r.found?"ok":"no"):(k===run.i?"cur":"")}"></i>`; } m.innerHTML=h+"</div>";
 }
 function startRound(){
-  if (run.mode==="marathon" && run.i>=run.list.length) { run.list=run.list.concat(shuffle(L.map((_,i)=>i))); }
+  if (run.mode === "marathon" && run.i >= run.list.length) {
+    const nextDeck = shuffle(L.map((_,i)=>i));
+    if (nextDeck[0] === run.list[run.list.length - 1]) {
+      [nextDeck[0], nextDeck[1]] = [nextDeck[1], nextDeck[0]];
+    }
+    run.list = nextDeck;
+    run.i = 0;
+  }
   const idx=run.list[run.i], lv=L[idx]; show("v-play");
-  $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.i+1) : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
+  $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
   $("p-app").textContent = lv.app; meta();
   $("p-task").innerHTML = lv.task+" <b>Найди манипуляцию и нажми на неё.</b>";
   const ph=$("phone"); ph.innerHTML = `<div class="m">${lv.html()}</div>`;
   const stop = lv.init ? lv.init(ph) : null;
   g = {idx, t0:performance.now(), pen:0, miss:0, done:false, stop};
   ph.onclick = (e)=>{ if(!g||g.done) return; const hot=e.target.closest("[data-hot]");
+    if (left() <= 0) return finishRound(false, ph.querySelector("[data-hot]"));
     if (hot) finishRound(true, hot); else { g.pen+=CONFIG.penalty; g.miss++; haptic("bad");
       const r=ph.getBoundingClientRect(); const m=document.createElement("div"); m.className="miss"; m.style.left=(e.clientX-r.left)+"px"; m.style.top=(e.clientY-r.top)+"px"; ph.appendChild(m); setTimeout(()=>m.remove(),700);
       const p=document.createElement("div"); p.className="pen"; p.textContent="−"+CONFIG.penalty+" сек"; ph.appendChild(p); setTimeout(()=>p.remove(),1000); } };
@@ -519,7 +707,8 @@ function tick(){ if(!g||g.done) return; const l=Math.max(0,left());
   $("p-time").textContent = Math.ceil(l); $("p-timer").classList.toggle("low", l<8);
   $("p-arc").style.strokeDashoffset = ARC*(1-l/CONFIG.seconds);
   if (l<=0) return finishRound(false, $("phone").querySelector("[data-hot]"));
-  requestAnimationFrame(tick); }
+  const round = g;
+  requestAnimationFrame(()=>{ if (g === round) tick(); }); }
 function ringOn(hot){ const ph=$("phone"), r=ph.getBoundingClientRect(), h=hot.getBoundingClientRect();
   const ring=document.createElement("div"); ring.className="ring";
   Object.assign(ring.style,{left:(h.left-r.left-5)+"px",top:(h.top-r.top-5)+"px",width:(h.width+10)+"px",height:(h.height+10)+"px"}); ph.appendChild(ring); }
@@ -528,9 +717,23 @@ function finishRound(found, hot){
   const t = Math.min(CONFIG.seconds, (performance.now()-g.t0)/1000 + g.pen);
   haptic(found?"ok":"bad"); ringOn(hot);
   const res={idx:g.idx, found, t:+t.toFixed(1), miss:g.miss};
-  run.res.push(res); if (found) { st.found=(st.found||0)+1; save(); } else if (run.mode==="marathon") run.lives--;
+  run.res.push(res);
+  if (found) {
+    st.found = Math.max(st.found, normalize(readLocal(KEY)).found) + 1;
+    if (run.mode === "marathon") {
+      const score = run.res.filter(r=>r.found).length;
+      if (score > st.bestRun) { st.bestRun = score; run.record = true; }
+    }
+  } else if (run.mode === "marathon") run.lives--;
+  const complete = lastRound();
+  if (complete) recordRun();
+  else if (run.mode === "daily") updateDraft({n:run.n, rounds:run.res});
+  if (found || complete) save();
+  track("round_finish", {mode:run.mode, outcome:found ? "found" : "timeout"});
+  if (complete) track("run_complete", {mode:run.mode});
   meta();
-  setTimeout(()=>openSheet(res), 850);
+  const round = g;
+  setTimeout(()=>{ if (g === round) openSheet(res); }, 850);
 }
 function lastRound(){ return run.mode==="marathon" ? run.lives<=0 : run.i>=run.list.length-1; }
 function openSheet(res){
@@ -545,19 +748,29 @@ function openSheet(res){
 }
 function hideSheet(){ $("sheet").classList.remove("on"); document.body.classList.remove("sheet-open"); }
 function next(){ hideSheet(); if (lastRound()) return endRun(); run.i++; startRound(); }
-function endRun(){
-  g=null; if(!run) return home();
-  if (!run.res.length) { run=null; return home(); }
-  const score=run.res.filter(r=>r.found).length;
-  if (run.mode==="daily" && run.res.length===run.list.length) {
-    const t=+run.res.filter(r=>r.found).reduce((s,r)=>s+r.t,0).toFixed(1);
-    st.days[run.n]={score, t, rounds:run.res};
-    if (st.lastDaily===run.n-1) st.streak=(st.streak||0)+1; else if (st.lastDaily!==run.n) st.streak=1; st.lastDaily=run.n;
-  } else if (run.mode==="archive" && run.res.length===run.list.length) {
-    const t=+run.res.filter(r=>r.found).reduce((s,r)=>s+r.t,0).toFixed(1);
-    if (!st.days[run.n] || score>st.days[run.n].score) st.days[run.n]={score, t, rounds:run.res, late:1};
-  } else if (run.mode==="marathon") { if (score>(st.bestRun||0)) { st.bestRun=score; run.record=1; } }
-  save(); const r=run; run=null; summary(r);
+function recordRun() {
+  if (run.mode === "daily") {
+    st.days[run.n] = preferResult(st.days[run.n], result(run.res, false));
+    if (run.n > st.lastDaily) {
+      st.streak = st.lastDaily === run.n - 1 ? st.streak + 1 : 1;
+      st.lastDaily = run.n;
+    }
+    if (draft && draft.n === run.n) updateDraft(null);
+  } else if (run.mode === "archive") {
+    st.days[run.n] = preferResult(st.days[run.n], result(run.res, true));
+  }
+}
+function endRun() {
+  if (!run) return home();
+  const completed = run.res.length > 0 && g && g.done && lastRound();
+  if (g && !g.done && g.stop) g.stop();
+  g = null;
+  hideSheet();
+  const ended = run;
+  run = null;
+  if (!completed) track("run_exit", {mode:ended.mode});
+  if (!ended.res.length || (!completed && ended.mode !== "marathon")) return home();
+  summary(ended);
 }
 function summary(r){
   const res=r.res, score=res.filter(x=>x.found).length, t=res.filter(x=>x.found).reduce((s,x)=>s+x.t,0);
@@ -566,36 +779,107 @@ function summary(r){
   if (r.mode==="marathon") { $("u-score").innerHTML = score+" <span>"+(score%10===1&&score%100!==11?"находка":"найдено")+"</span>";
     $("u-sub").textContent = r.record ? "Новый рекорд! Подряд, пока не кончились жизни." : "Рекорд — "+(st.bestRun||0)+". Попробуешь побить?"; }
   else { $("u-score").innerHTML = score+" <span>из "+res.length+"</span>";
-    $("u-sub").textContent = score ? "Время на найденные: "+fmt(t)+" сек." : "Сегодня не вышло — посмотри разборы, завтра будет проще."; }
+    $("u-sub").textContent = score ? "Время на найденные: "+fmt(t)+" сек." : "В этот раз — ни одной находки."; }
   $("u-list").innerHTML = res.map(x=>`<div><span>${L[x.idx].name}<small style="display:block;color:var(--muted);font-size:.78rem">${L[x.idx].app}</small></span><em class="${x.found?"ok":"no"}">${x.found?fmt(x.t)+"с":"✕"}</em></div>`).join("");
-  $("u-share").onclick = ()=>share(r, score, t);
+  const shareData = makeShare(r, score, t);
+  $("u-share-status").hidden = true;
+  $("u-share-copy").hidden = true;
+  $("u-share").onclick = ()=>share(shareData);
+  $("u-copy").onclick = ()=>copyResult(shareData);
+  track("result_view", {mode:r.mode, state:r.saved ? "saved" : "current"});
   $("u-more").textContent = r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
 }
 function home(){ hideSheet(); g=null; run=null; renderHome(); show("v-home"); }
-function share(r, score, t){
-  const line = r.res.map(x=>x.found?"🟦":"🟥").join("");
-  const txt = r.mode==="marathon"
-    ? `👁 Глаз дизайнера · марафон\nНашёл(ла) ${plural(score,"манипуляцию","манипуляции","манипуляций")} подряд.\nСможешь больше?`
-    : `👁 Глаз дизайнера${r.n>0?" · пазл №"+r.n:""}\n${line} ${score}/${r.res.length}${score?" за "+fmt(t)+" сек":""}\nСможешь лучше?`;
-  const url = "https://t.me/share/url?url="+encodeURIComponent(CONFIG.shareLink)+"&text="+encodeURIComponent(txt);
+function makeShare(r, score, t) {
+  const squares = r.res.map(x=>x.found ? "🟦" : "🟥").join("");
+  const text = r.mode === "marathon"
+    ? `👁 Глаз дизайнера · марафон\nМой результат: ${plural(score,"манипуляция","манипуляции","манипуляций")}.\nСможешь больше?`
+    : `👁 Глаз дизайнера${r.n>0 ? " · пазл №"+r.n : ""}\n${squares} ${score}/${r.res.length}${score ? " за "+fmt(t)+" сек." : ""}\nСможешь лучше?`;
+  const url = tg ? CONFIG.shareLink + "?startapp=share" : CONFIG.webLink + "?from=share";
+  return {text, url};
+}
+function shareStatus(message) {
+  const status = $("u-share-status");
+  status.textContent = message;
+  status.hidden = false;
+}
+async function copyResult(data) {
+  track("share_click", {method:"copy"});
+  const copy = $("u-share-copy");
+  const value = data.text + "\n\n" + data.url;
+  try {
+    await navigator.clipboard.writeText(value);
+    copy.hidden = true;
+    shareStatus("Результат скопирован");
+    track("share_handoff", {method:"copy"});
+  } catch (_) {
+    copy.value = value;
+    copy.hidden = false;
+    copy.focus();
+    copy.select();
+    shareStatus("Скопируй выделенный текст результата");
+  }
+}
+async function share(data) {
+  const method = tg ? "telegram" : navigator.share ? "native" : "telegram";
+  track("share_click", {method});
   haptic();
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-  else if (navigator.share) navigator.share({title:"Глаз дизайнера", text:txt, url:CONFIG.shareLink}).catch(()=>{});
-  else window.open(url,"_blank");
+  if (method === "native") {
+    try {
+      await navigator.share({title:"Глаз дизайнера", ...data});
+      track("share_handoff", {method});
+    } catch (err) {
+      if (err.name !== "AbortError") shareStatus("Поделиться через меню не удалось. Можно скопировать результат.");
+    }
+    return;
+  }
+  const url = "https://t.me/share/url?url="+encodeURIComponent(data.url)+"&text="+encodeURIComponent(data.text);
+  if (tg && tg.openTelegramLink) {
+    try { tg.openTelegramLink(url); track("share_handoff", {method}); return; } catch (_) {}
+  }
+  const popup = window.open("", "_blank");
+  if (popup) {
+    popup.opener = null;
+    popup.location.replace(url);
+    track("share_handoff", {method});
+  } else shareStatus("Меню Telegram не открылось. Можно скопировать результат.");
+}
+for (const placement of ["home", "summary"]) {
+  const link = $("community-"+placement);
+  link.addEventListener("click", e=>{
+    track("community_click", {placement});
+    openTelegram(e, link.href);
+  });
 }
 $("r-next").onclick = next;
 $("r-quit").onclick = ()=>{ hideSheet(); endRun(); };
 $("u-home").onclick = home;
 $("u-more").onclick = ()=> startRun("marathon");
 $("m-play").onclick = ()=> startRun("marathon");
-$("d-play").onclick = ()=> startRun("daily", dayNo);
-if (!CONFIG.submitLink) $("r-subw").style.display="none";
-$("r-submit").onclick = (e)=>{ e.preventDefault(); if(!CONFIG.submitLink) return; tg && tg.openTelegramLink ? tg.openTelegramLink(CONFIG.submitLink) : window.open(CONFIG.submitLink,"_blank"); };
+$("d-play").onclick = ()=> startRun("daily", currentDay());
 $("how").onclick = ()=> $("howto").classList.add("on");
 $("how-ok").onclick = ()=>{ $("howto").classList.remove("on"); try{localStorage.setItem(KEY+"-how","1");}catch(e){} };
-if (tg && tg.BackButton) tg.BackButton.onClick(()=>{ if(g&&!g.done){ g.done=true; g.stop&&g.stop(); } if($("sheet").classList.contains("on")||run) { hideSheet(); endRun(); } else home(); });
+if (tg && tg.BackButton) tg.BackButton.onClick(()=> run ? endRun() : home());
 try { if(!localStorage.getItem(KEY+"-how")) $("howto").classList.add("on"); } catch(e){}
-const q=new URLSearchParams(location.search); if (q.get("level")) { try{localStorage.setItem(KEY+"-how","1");}catch(e){} $("howto").classList.remove("on"); setTimeout(()=>startRun("single", 0, [(+q.get("level")-1)%L.length]),50); }
+const shared = params.get("from") === "share" || !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param === "share");
+track("game_view", {entry:shared ? "share" : "other"});
+const level = Number(params.get("level"));
+if (Number.isSafeInteger(level) && level >= 1 && level <= L.length) {
+  try { localStorage.setItem(KEY+"-how","1"); } catch (_) {}
+  $("howto").classList.remove("on");
+  startRun("single", 0, [level-1]);
+}
+window.addEventListener("pageshow", ()=>{
+  renderHome();
+  syncProgress();
+});
+window.addEventListener("focus", renderHome);
+document.addEventListener("visibilitychange", ()=>{
+  if (!document.hidden) {
+    renderHome();
+    syncProgress();
+  } else if (writePending) syncProgress();
+});
 renderHome();
 </script>
 </body>
