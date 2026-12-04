@@ -160,6 +160,12 @@ body.sheet-open{padding-bottom:66vh}
     <h1>Найди <em>манипуляцию</em> в&nbsp;интерфейсе.</h1>
     <p>Каждый день — подборка из 5 экранов. На каждый — 30 секунд. Экраны могут повторяться.</p>
   </div>
+  <div class="card" id="shared-challenge" hidden>
+    <div class="k">Вызов от друга</div>
+    <h2 id="shared-title"></h2>
+    <p id="shared-desc"></p>
+    <button class="btn primary" id="shared-play">Принять вызов</button>
+  </div>
   <div class="daily">
     <div class="k" id="d-k">Пазл дня</div>
     <h2 id="d-title">5 экранов</h2>
@@ -970,6 +976,15 @@ const plural=(n,a,b,c)=>{ const m=n%10,h=n%100; return n+" "+(m===1&&h!==11?a:m>
 /* ---------- funnel ---------- */
 const params = new URLSearchParams(location.search);
 const surface = tg ? "telegram" : "web";
+const telegramStart = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+function sharedPuzzle(webDay, startParam, today) {
+  const telegramDay = /^day_(\d{1,6})$/.exec(startParam || "");
+  const raw = telegramDay ? telegramDay[1] : webDay;
+  if (!/^\d{1,6}$/.test(raw || "")) return null;
+  const day = Number(raw);
+  return day > 0 && day <= today ? day : null;
+}
+const challengeDay = sharedPuzzle(params.get("puzzle"), telegramStart, currentDay());
 function track(event, fields = {}) {
   // Local integration hook. Cloudflare Web Analytics has no custom-event API.
   // Call sites supply only fixed categories, never player data or raw URLs.
@@ -997,6 +1012,16 @@ function renderHome(){
   $("d-sub").textContent = d ? (d.score? "За "+fmt(d.t)+" сек. ":"")+"Следующий пазл завтра. А пока — марафон." : partial.length ? "Пройдено "+partial.length+" из "+CONFIG.rounds+". Можно продолжить." : "30 секунд на каждый. Разбор после каждого экрана.";
   pips($("d-pips"), d ? d.rounds : partial);
   $("d-play").textContent = d ? "Мои итоги" : partial.length ? "Продолжить" : "Играть";
+  if (challengeDay) {
+    const isToday = challengeDay === dayNo;
+    const played = isToday && st.days[dayNo] && !st.days[dayNo].late;
+    $("shared-challenge").hidden = false;
+    $("shared-title").textContent = "Пазл №" + challengeDay;
+    $("shared-desc").textContent = isToday
+      ? "Те же 5 экранов, что у друга. На каждый — 30 секунд."
+      : "Те же 5 экранов из архива. Результат не меняет серию дней.";
+    $("shared-play").textContent = played ? "Мои итоги" : isToday && partial.length ? "Продолжить вызов" : "Принять вызов";
+  }
   $("s-streak").textContent = st.lastDaily >= dayNo-1 ? st.streak : 0;
   $("s-best").textContent = st.bestRun||0;
   $("s-found").textContent = st.found||0;
@@ -1135,6 +1160,7 @@ function summary(r){
   const shareData = makeShare(r, score, t);
   $("u-share-status").hidden = true;
   $("u-share-copy").hidden = true;
+  $("u-share").textContent = shareData.samePuzzle ? "Бросить вызов другу" : "Поделиться результатом";
   $("u-share").onclick = ()=>share(shareData);
   $("u-copy").onclick = ()=>copyResult(shareData);
   track("result_view", {mode:r.mode, state:r.saved ? "saved" : "current"});
@@ -1146,8 +1172,11 @@ function makeShare(r, score, t) {
   const text = r.mode === "marathon"
     ? `👁 Глаз дизайнера · марафон\nМой результат: ${plural(score,"манипуляция","манипуляции","манипуляций")}.\nСможешь больше?`
     : `👁 Глаз дизайнера${r.n>0 ? " · пазл №"+r.n : ""}\n${squares} ${score}/${r.res.length}${score ? " за "+fmt(t)+" сек." : ""}\nСможешь лучше?`;
-  const url = tg ? CONFIG.shareLink + "?startapp=share" : CONFIG.webLink + "?from=share";
-  return {text, url};
+  const samePuzzle = (r.mode === "daily" || r.mode === "archive") && r.n > 0;
+  const url = tg
+    ? CONFIG.shareLink + "?startapp=" + (samePuzzle ? "day_" + r.n : "share")
+    : CONFIG.webLink + "?from=share" + (samePuzzle ? "&puzzle=" + r.n : "");
+  return {text, url, samePuzzle};
 }
 function shareStatus(message) {
   const status = $("u-share-status");
@@ -1177,7 +1206,7 @@ async function share(data) {
   haptic();
   if (method === "native") {
     try {
-      await navigator.share({title:"Глаз дизайнера", ...data});
+      await navigator.share({title:"Глаз дизайнера", text:data.text, url:data.url});
       track("share_handoff", {method});
     } catch (err) {
       if (err.name !== "AbortError") shareStatus("Поделиться через меню не удалось. Можно скопировать результат.");
@@ -1208,11 +1237,17 @@ $("u-home").onclick = home;
 $("u-more").onclick = ()=> startRun("marathon");
 $("m-play").onclick = ()=> startRun("marathon");
 $("d-play").onclick = ()=> startRun("daily", currentDay());
+$("shared-play").onclick = ()=>{
+  if (!challengeDay) return;
+  const isToday = challengeDay === currentDay();
+  track("challenge_click", {mode:isToday ? "daily" : "archive"});
+  startRun(isToday ? "daily" : "archive", challengeDay);
+};
 $("how").onclick = ()=> $("howto").classList.add("on");
 $("how-ok").onclick = ()=>{ $("howto").classList.remove("on"); try{localStorage.setItem(KEY+"-how","1");}catch(e){} };
 if (tg && tg.BackButton) tg.BackButton.onClick(()=> run ? endRun() : home());
-try { if(!localStorage.getItem(KEY+"-how")) $("howto").classList.add("on"); } catch(e){}
-const shared = params.get("from") === "share" || !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param === "share");
+try { if(!challengeDay && !localStorage.getItem(KEY+"-how")) $("howto").classList.add("on"); } catch(e){}
+const shared = !!challengeDay || params.get("from") === "share" || telegramStart === "share";
 track("game_view", {entry:shared ? "share" : "other"});
 const level = Number(params.get("level"));
 if (Number.isSafeInteger(level) && level >= 1 && level <= L.length) {
