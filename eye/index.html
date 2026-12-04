@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pips i.ok{background:#fff}.pips i.no{background:#FF9BA0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:15px 22px;font-weight:700;background:#fff;color:#2347D6;transition:transform .12s}
 .btn{text-decoration:none}
+.btn[hidden]{display:none}
 .share-status{margin:0;color:var(--muted);font-size:.9rem}
 .share-copy{width:100%;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
 .btn:active{transform:scale(.97)}
@@ -63,6 +64,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px}
 .row small{color:var(--muted);display:block;font-size:.78rem}
 .row .sc{font:600 .9rem var(--mono);color:var(--ink);white-space:nowrap}
+.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
+.level-number{min-height:46px;padding:0 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:700 .95rem var(--mono)}
+.level-number:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.level-heading{margin:20px 0 0}
 .foot{margin-top:28px;color:var(--muted);font-size:.8rem;text-align:center}
 .foot a{color:inherit}
 /* play */
@@ -174,6 +179,12 @@ body.sheet-open{padding-bottom:66vh}
     <button class="btn" id="d-play">Играть</button>
   </div>
   <div class="card">
+    <div class="k">Свободная игра</div>
+    <h2 id="levels-count">Все уровни</h2>
+    <p>Выбери любой экран. Не нужно ждать нового пазла дня.</p>
+    <button class="btn primary" id="levels-open">Выбрать уровень</button>
+  </div>
+  <div class="card">
     <div class="k">Марафон</div>
     <h2>Сколько экранов пройдёшь?</h2>
     <p id="m-sub">Экраны в случайном порядке, 3 жизни. Сколько манипуляций найдёшь?</p>
@@ -188,6 +199,14 @@ body.sheet-open{padding-bottom:66vh}
   <button class="btn ghost wide" id="how" style="margin-top:20px">Как играть</button>
   <a class="btn ghost wide" id="community-home" style="margin-top:10px" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Сообщество в Telegram</a>
   <div class="foot">Автор — <a href="https://lidagasparyan.com/ru/" target="_blank" rel="noopener">Лида Гаспарян</a>, Senior Product Designer.<br>Все бренды на экранах вымышлены.</div>
+</section>
+
+<!-- LEVELS -->
+<section class="view" id="v-levels" aria-labelledby="levels-heading">
+  <button class="btn ghost" id="levels-back">На главную</button>
+  <h1 class="level-heading" id="levels-heading" tabindex="-1">Все уровни</h1>
+  <p>Выбери экран, чтобы начать. На каждый — 30 секунд.</p>
+  <div class="level-grid" id="level-grid"></div>
 </section>
 
 <!-- PLAY -->
@@ -1036,7 +1055,7 @@ function renderHome(){
 
 /* ---------- run ---------- */
 let run=null, g=null;
-function startRun(mode, n, list) {
+function startRun(mode, n, list, library=false) {
   const existing = mode === "daily" && st.days[n];
   if (existing && !existing.late) {
     summary({mode, n, res:existing.rounds, saved:true});
@@ -1044,9 +1063,28 @@ function startRun(mode, n, list) {
   }
   const levels = list || (mode==="marathon" ? shuffle(L.map((_,i)=>i)) : dayLevels(n));
   const res = mode === "daily" ? dailyDraft(n, levels) : [];
-  run = {mode, n, list:levels, i:res.length, res, lives:CONFIG.lives};
+  run = {mode, n, list:levels, i:res.length, res, lives:CONFIG.lives, library};
   track(res.length ? "run_resume" : "run_start", {mode});
   startRound();
+}
+function openLevels(selected) {
+  const grid = $("level-grid");
+  if (!grid.children.length) {
+    L.forEach((level, i)=>{
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "level-number";
+      button.textContent = i + 1;
+      button.setAttribute("aria-label", "Уровень " + (i + 1) + ": " + level.app);
+      button.onclick = ()=>startRun("single", 0, [i], true);
+      grid.appendChild(button);
+    });
+  }
+  hideSheet();
+  g = null;
+  run = null;
+  show("v-levels");
+  (grid.children[selected] || $("levels-heading")).focus();
 }
 function meta(){
   const m=$("p-meta");
@@ -1064,7 +1102,7 @@ function startRound(){
     run.i = 0;
   }
   const idx=run.list[run.i], lv=L[idx]; show("v-play");
-  $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
+  $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+(idx+1)+" из "+L.length : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
   $("p-app").textContent = lv.app; meta();
   $("p-task").innerHTML = lv.task+" <b>Найди манипуляцию и нажми на неё.</b>";
   const ph=$("phone"); ph.innerHTML = `<div class="m">${lv.html()}</div>`;
@@ -1094,7 +1132,7 @@ function finishRound(found, hot){
   haptic(found?"ok":"bad"); ringOn(hot);
   const res={idx:g.idx, found, t:+t.toFixed(1), miss:g.miss};
   run.res.push(res);
-  if (found) {
+  if (found && !run.library) {
     st.found = Math.max(st.found, normalize(readLocal(KEY)).found) + 1;
     if (run.mode === "marathon") {
       const score = run.res.filter(r=>r.found).length;
@@ -1145,13 +1183,15 @@ function endRun() {
   const ended = run;
   run = null;
   if (!completed) track("run_exit", {mode:ended.mode});
-  if (!ended.res.length || (!completed && ended.mode !== "marathon")) return home();
+  if (!ended.res.length || (!completed && ended.mode !== "marathon")) return ended.library ? openLevels(ended.list[0]) : home();
   summary(ended);
 }
 function summary(r){
   const res=r.res, score=res.filter(x=>x.found).length, t=res.filter(x=>x.found).reduce((s,x)=>s+x.t,0);
   show("v-sum");
-  $("u-kind").textContent = r.mode==="marathon" ? "Марафон" : r.mode==="single" ? "Тренировка" : "Пазл №"+r.n;
+  const selected = r.library ? res[0].idx : null;
+  const hasNext = r.library && selected + 1 < L.length;
+  $("u-kind").textContent = r.library ? "Уровень " + (selected + 1) : r.mode==="marathon" ? "Марафон" : r.mode==="single" ? "Тренировка" : "Пазл №"+r.n;
   if (r.mode==="marathon") { $("u-score").innerHTML = score+" <span>"+(score%10===1&&score%100!==11?"находка":"найдено")+"</span>";
     $("u-sub").textContent = r.record ? "Новый рекорд! Подряд, пока не кончились жизни." : "Рекорд — "+(st.bestRun||0)+". Попробуешь побить?"; }
   else { $("u-score").innerHTML = score+" <span>из "+res.length+"</span>";
@@ -1164,7 +1204,14 @@ function summary(r){
   $("u-share").onclick = ()=>share(shareData);
   $("u-copy").onclick = ()=>copyResult(shareData);
   track("result_view", {mode:r.mode, state:r.saved ? "saved" : "current"});
-  $("u-more").textContent = r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
+  $("u-share").hidden = $("u-copy").hidden = !!r.library;
+  $("u-more").classList.toggle("primary", !!r.library);
+  $("u-more").classList.toggle("ghost", !r.library);
+  $("u-more").hidden = !!r.library && !hasNext;
+  $("u-more").textContent = r.library ? "Следующий уровень" : r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
+  $("u-more").onclick = r.library ? ()=>startRun("single", 0, [selected+1], true) : ()=>startRun("marathon");
+  $("u-home").textContent = r.library ? "Все уровни" : "На главную";
+  $("u-home").onclick = r.library ? ()=>openLevels(selected) : home;
 }
 function home(){ hideSheet(); g=null; run=null; renderHome(); show("v-home"); }
 function makeShare(r, score, t) {
@@ -1234,7 +1281,10 @@ for (const placement of ["home", "summary"]) {
 $("r-next").onclick = next;
 $("r-quit").onclick = ()=>{ hideSheet(); endRun(); };
 $("u-home").onclick = home;
-$("u-more").onclick = ()=> startRun("marathon");
+$("levels-count").textContent = "Все " + L.length + " уровней";
+$("levels-heading").textContent = "Все " + L.length + " уровней";
+$("levels-open").onclick = ()=>openLevels();
+$("levels-back").onclick = home;
 $("m-play").onclick = ()=> startRun("marathon");
 $("d-play").onclick = ()=> startRun("daily", currentDay());
 $("shared-play").onclick = ()=>{
@@ -1245,7 +1295,11 @@ $("shared-play").onclick = ()=>{
 };
 $("how").onclick = ()=> $("howto").classList.add("on");
 $("how-ok").onclick = ()=>{ $("howto").classList.remove("on"); try{localStorage.setItem(KEY+"-how","1");}catch(e){} };
-if (tg && tg.BackButton) tg.BackButton.onClick(()=> run ? endRun() : home());
+if (tg && tg.BackButton) tg.BackButton.onClick(()=>{
+  if (run) return endRun();
+  if ($("v-sum").classList.contains("on")) return $("u-home").onclick();
+  home();
+});
 try { if(!challengeDay && !localStorage.getItem(KEY+"-how")) $("howto").classList.add("on"); } catch(e){}
 const shared = !!challengeDay || params.get("from") === "share" || telegramStart === "share";
 track("game_view", {entry:shared ? "share" : "other"});
