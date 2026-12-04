@@ -584,6 +584,7 @@ fieldset.field > legend + * { clear: both; }
 @media (prefers-reduced-motion:reduce){.cta2-pill i,.cta2-star,.cta2-marquee>div{animation:none}}
 </style><button class="skip" id="skip" type="button">Перейти к содержимому</button>
 <div aria-hidden="true" id="progress"></div>
+<style id="portfolio-compact-nav">@media(max-width:1280px){.site-nav a:not(.btn){padding-inline:9px}.site-nav a:not(.btn):not([aria-current="page"])::after{display:none}}@media(max-width:760px){.site-nav a:not(.btn){padding-inline:8px}}.portfolio-games{margin-top:24px}.mini-games-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:20px;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:clamp(14px,3vw,28px);margin-top:18px}.mini-games-card img{width:100%;height:auto;border-radius:10px;display:block;background:#0e1116}.mini-games-card .label{margin-block:0 7px}.mini-games-card h2{margin:0 0 8px}.mini-games-card p{margin:0 0 16px}.mini-games-card .actions{gap:8px;flex-wrap:wrap}.about-system{margin-block:28px;border:1px solid var(--line);border-radius:var(--r);padding:16px clamp(12px,3vw,24px);background:var(--surface);scroll-margin-top:110px}.about-system summary{cursor:pointer;font:650 1.22rem var(--display)}.about-system .ds-wrap{padding-top:13px}.about-system .ds-nav{flex-wrap:wrap}.about-system .ds-block{scroll-margin-top:125px}@media(max-width:660px){.mini-games-card{grid-template-columns:1fr}.mini-games-card img{max-width:480px}}</style>
 <header class="site-header">
 <div class="wrap">
 <a class="brand" href="/ru/">Lida Gasparyan</a>
@@ -591,7 +592,7 @@ fieldset.field > legend + * { clear: both; }
 <a data-nav="work" href="/ru/work/">Работы</a>
 <a data-nav="leadership" href="/ru/leadership/">Лидерство</a>
 <a data-nav="about" href="/ru/about/">Обо мне</a>
-<a data-nav="design-system" href="/ru/design-system/">Дизайн-система</a>
+<a data-nav="mini-games" href="/ru/mini-games/">Мини-игры</a>
 <a class="nav-shop" data-nav="shop" href="/ru/shop/"><svg aria-hidden="true" class="nav-bag" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><path d="M6 7h12l-1 13H7z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg>Магазин</a>
 <a data-nav="contact" href="/ru/contact/">Контакты</a>
 </nav>
@@ -830,7 +831,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 })();
 (function () {
   var I = window.__i18n, T = I.T;
-  var ROUTES = ["home", "work", "case-10web", "case-copilot", "case-42smm", "case-regardify", "case-centrallapp", "case-matheapp", "case-luufen", "case-websites", "case-merrytour", "case-penza", "case-papaya", "case-reemtea", "case-reemdried", "case-jigsaw", "case-honey", "case-uxstudy", "case-cvds", "case-10webds", "case-connectai", "leadership", "lead-summit", "lead-lermontov", "lead-treeme", "case-aiimage", "case-10web-more", "case-groundline", "case-treeme", "case-tcf-emails", "case-friends-mvp", "case-mf5", "case-zeppelin", "case-up2", "case-greensuitcase", "case-bardzunq", "case-fermalytics", "case-sky", "case-abc-domain", "case-regardify-brand", "case-games", "case-lermontov", "about", "book", "shop", "merch", "contact", "design-system"], PFX = document.documentElement.getAttribute('data-lang') === 'ru' ? '/ru' : '';
+  var ROUTES = ["home", "work", "case-10web", "case-copilot", "case-42smm", "case-regardify", "case-centrallapp", "case-matheapp", "case-luufen", "case-websites", "case-merrytour", "case-penza", "case-papaya", "case-reemtea", "case-reemdried", "case-jigsaw", "case-honey", "case-uxstudy", "case-cvds", "case-10webds", "case-connectai", "leadership", "lead-summit", "lead-lermontov", "lead-treeme", "case-aiimage", "case-10web-more", "case-groundline", "case-treeme", "case-tcf-emails", "case-friends-mvp", "case-mf5", "case-zeppelin", "case-up2", "case-greensuitcase", "case-bardzunq", "case-fermalytics", "case-sky", "case-abc-domain", "case-regardify-brand", "case-games", "case-lermontov", "about", "book", "shop", "merch", "contact", "design-system", "mini-games"], PFX = document.documentElement.getAttribute('data-lang') === 'ru' ? '/ru' : '';
   var routes = {}, pages = document.querySelectorAll('[data-route]');
   pages.forEach(function (p) { routes[p.getAttribute('data-route')] = p; });
   // reuse each screenshot once: cards and samples copy the source from the case studies

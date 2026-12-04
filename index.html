@@ -584,14 +584,15 @@ fieldset.field > legend + * { clear: both; }
 @media (prefers-reduced-motion:reduce){.cta2-pill i,.cta2-star,.cta2-marquee>div{animation:none}}
 </style><button class="skip" id="skip" type="button">Skip to content</button>
 <div aria-hidden="true" id="progress"></div>
-<header class="site-header">
+<style id="portfolio-compact-nav">@media(max-width:1280px){.site-nav a:not(.btn){padding-inline:9px}.site-nav a:not(.btn):not([aria-current="page"])::after{display:none}}@media(max-width:760px){.site-nav a:not(.btn){padding-inline:8px}}.portfolio-games{margin-top:24px}.mini-games-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:20px;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:clamp(14px,3vw,28px);margin-top:18px}.mini-games-card img{width:100%;height:auto;border-radius:10px;display:block;background:#0e1116}.mini-games-card .label{margin-block:0 7px}.mini-games-card h2{margin:0 0 8px}.mini-games-card p{margin:0 0 16px}.mini-games-card .actions{gap:8px;flex-wrap:wrap}.about-system{margin-block:28px;border:1px solid var(--line);border-radius:var(--r);padding:16px clamp(12px,3vw,24px);background:var(--surface);scroll-margin-top:110px}.about-system summary{cursor:pointer;font:650 1.22rem var(--display)}.about-system .ds-wrap{padding-top:13px}.about-system .ds-nav{flex-wrap:wrap}.about-system .ds-block{scroll-margin-top:125px}@media(max-width:660px){.mini-games-card{grid-template-columns:1fr}.mini-games-card img{max-width:480px}}</style>
+<style id="portfolio-nav-phone">@media(max-width:760px){.site-nav{gap:0;padding:3px}.site-nav a:not(.btn){padding:8px 6px;font-size:.8rem}.site-nav a:not(.btn)::after{display:none}.site-nav a:not(.btn)[aria-current="page"]{background:var(--accent-soft)}.nav-bag{display:none}}.mini-games-card .actions{display:flex;flex-wrap:wrap;gap:8px}.mini-games-art{position:relative;isolation:isolate;min-height:150px;aspect-ratio:1.85;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#151e35;color:#b6c4ff}.mini-games-art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 20%,#364c90,transparent 69%);z-index:-1}.mini-games-art svg{width:clamp(60px,22%,120px);height:auto}.mini-games-art .game-plate{position:absolute;top:12px;left:13px;font:600 .66rem var(--mono);letter-spacing:.11em;color:#d1dafc}</style><header class="site-header">
 <div class="wrap">
 <a class="brand" href="/">Lida Gasparyan</a>
 <nav aria-label="Main" class="site-nav">
 <a data-nav="work" href="/work/">Work</a>
 <a data-nav="leadership" href="/leadership/">Leadership</a>
 <a data-nav="about" href="/about/">About</a>
-<a data-nav="design-system" href="/design-system/">Design system</a>
+<a data-nav="mini-games" href="/mini-games/">Mini games</a>
 <a class="nav-shop" data-nav="shop" href="/shop/"><svg aria-hidden="true" class="nav-bag" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><path d="M6 7h12l-1 13H7z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg>Shop</a>
 <a data-nav="contact" href="/contact/">Contact</a>
 </nav>
@@ -643,6 +644,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 <div><h3>Graphic design</h3><p>Brand applications for print and events: cards, folders, banners and signage.</p></div>
 </div>
 </section>
+<section class="band portfolio-games" aria-labelledby="mini-games-preview"><h2 id="mini-games-preview">Mini games</h2><article class="mini-games-card"><div><p class="label">UX practice game</p><h2>Designer’s Eye</h2><p>Spot UX problems, test your skills, and build screens from components.</p><div class="actions"><a class="btn primary" href="/mini-games/">Explore mini games</a></div></div><div class="mini-games-art" aria-hidden="true"><span class="game-plate">UX / 01</span><svg viewBox="0 0 100 100"><path fill="currentColor" d="M38 27 38 4h24v23l-4 13 11-8 22-8 7 24-22 8H63l10 8 14 18-19 14-14-19-4-12-5 12-14 19-19-14 15-19 10-7H24L2 48l7-24 22 8 12 8z"/></svg></div></article></section>
 <section aria-labelledby="h-tools" class="band">
 <div class="head"><h2 id="h-tools">Tools I work in</h2></div>
 <div class="tools"><span class="tag">Figma</span><span class="tag">FigJam</span><span class="tag">Adobe Creative Suite</span><span class="tag">AI-powered design tools (Claude)</span><span class="tag">Procreate</span><span class="tag">CapCut</span><span class="tag">Miro</span><span class="tag">Notion</span><span class="tag">Google Workspace</span><span class="tag">Google Data Studio</span><span class="tag">Trello</span><span class="tag">Asana</span><span class="tag">Atlassian</span><span class="tag">Jira</span><span class="tag">Slack</span></div>
@@ -776,7 +778,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 })();
 (function () {
   var I = window.__i18n, T = I.T;
-  var ROUTES = ["home", "work", "case-10web", "case-copilot", "case-42smm", "case-regardify", "case-centrallapp", "case-matheapp", "case-luufen", "case-websites", "case-merrytour", "case-penza", "case-papaya", "case-reemtea", "case-reemdried", "case-jigsaw", "case-honey", "case-uxstudy", "case-cvds", "case-10webds", "case-connectai", "leadership", "lead-summit", "lead-lermontov", "lead-treeme", "case-aiimage", "case-10web-more", "case-groundline", "case-treeme", "case-tcf-emails", "case-friends-mvp", "case-mf5", "case-zeppelin", "case-up2", "case-greensuitcase", "case-bardzunq", "case-fermalytics", "case-sky", "case-abc-domain", "case-regardify-brand", "case-games", "case-lermontov", "about", "book", "shop", "merch", "contact", "design-system"], PFX = document.documentElement.getAttribute('data-lang') === 'ru' ? '/ru' : '';
+  var ROUTES = ["home", "work", "case-10web", "case-copilot", "case-42smm", "case-regardify", "case-centrallapp", "case-matheapp", "case-luufen", "case-websites", "case-merrytour", "case-penza", "case-papaya", "case-reemtea", "case-reemdried", "case-jigsaw", "case-honey", "case-uxstudy", "case-cvds", "case-10webds", "case-connectai", "leadership", "lead-summit", "lead-lermontov", "lead-treeme", "case-aiimage", "case-10web-more", "case-groundline", "case-treeme", "case-tcf-emails", "case-friends-mvp", "case-mf5", "case-zeppelin", "case-up2", "case-greensuitcase", "case-bardzunq", "case-fermalytics", "case-sky", "case-abc-domain", "case-regardify-brand", "case-games", "case-lermontov", "about", "book", "shop", "merch", "contact", "design-system", "mini-games"], PFX = document.documentElement.getAttribute('data-lang') === 'ru' ? '/ru' : '';
   var routes = {}, pages = document.querySelectorAll('[data-route]');
   pages.forEach(function (p) { routes[p.getAttribute('data-route')] = p; });
   // reuse each screenshot once: cards and samples copy the source from the case studies

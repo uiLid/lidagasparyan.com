@@ -584,14 +584,15 @@ fieldset.field > legend + * { clear: both; }
 @media (prefers-reduced-motion:reduce){.cta2-pill i,.cta2-star,.cta2-marquee>div{animation:none}}
 </style><button class="skip" id="skip" type="button">Skip to content</button>
 <div aria-hidden="true" id="progress"></div>
-<header class="site-header">
+<style id="portfolio-compact-nav">@media(max-width:1280px){.site-nav a:not(.btn){padding-inline:9px}.site-nav a:not(.btn):not([aria-current="page"])::after{display:none}}@media(max-width:760px){.site-nav a:not(.btn){padding-inline:8px}}.portfolio-games{margin-top:24px}.mini-games-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:20px;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:clamp(14px,3vw,28px);margin-top:18px}.mini-games-card img{width:100%;height:auto;border-radius:10px;display:block;background:#0e1116}.mini-games-card .label{margin-block:0 7px}.mini-games-card h2{margin:0 0 8px}.mini-games-card p{margin:0 0 16px}.mini-games-card .actions{gap:8px;flex-wrap:wrap}.about-system{margin-block:28px;border:1px solid var(--line);border-radius:var(--r);padding:16px clamp(12px,3vw,24px);background:var(--surface);scroll-margin-top:110px}.about-system summary{cursor:pointer;font:650 1.22rem var(--display)}.about-system .ds-wrap{padding-top:13px}.about-system .ds-nav{flex-wrap:wrap}.about-system .ds-block{scroll-margin-top:125px}@media(max-width:660px){.mini-games-card{grid-template-columns:1fr}.mini-games-card img{max-width:480px}}</style>
+<style id="portfolio-nav-phone">@media(max-width:760px){.site-nav{gap:0;padding:3px}.site-nav a:not(.btn){padding:8px 6px;font-size:.8rem}.site-nav a:not(.btn)::after{display:none}.site-nav a:not(.btn)[aria-current="page"]{background:var(--accent-soft)}.nav-bag{display:none}}.mini-games-card .actions{display:flex;flex-wrap:wrap;gap:8px}.mini-games-art{position:relative;isolation:isolate;min-height:150px;aspect-ratio:1.85;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#151e35;color:#b6c4ff}.mini-games-art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 20%,#364c90,transparent 69%);z-index:-1}.mini-games-art svg{width:clamp(60px,22%,120px);height:auto}.mini-games-art .game-plate{position:absolute;top:12px;left:13px;font:600 .66rem var(--mono);letter-spacing:.11em;color:#d1dafc}</style><header class="site-header">
 <div class="wrap">
 <a class="brand" href="/">Lida Gasparyan</a>
 <nav aria-label="Main" class="site-nav">
 <a data-nav="work" href="/work/">Work</a>
 <a data-nav="leadership" href="/leadership/">Leadership</a>
 <a data-nav="about" href="/about/">About</a>
-<a data-nav="design-system" href="/design-system/">Design system</a>
+<a data-nav="mini-games" href="/mini-games/">Mini games</a>
 <a class="nav-shop" data-nav="shop" href="/shop/"><svg aria-hidden="true" class="nav-bag" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><path d="M6 7h12l-1 13H7z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg>Shop</a>
 <a data-nav="contact" href="/contact/">Contact</a>
 </nav>
@@ -688,6 +689,122 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 <ul aria-label="Disciplines" class="skills"><li class="tag">Product design</li><li class="tag">Interface design</li><li class="tag">Onboarding</li><li class="tag">AI interaction</li><li class="tag">Graphic design</li></ul>
 </div>
 </div>
+<details class="about-system" id="about-design-system"><summary>Design system</summary><div class="ds-wrap"><p class="ds-desc">The tokens and live components behind this portfolio.</p><div aria-label="Sections of this page" class="ds-nav" role="group">
+<button aria-pressed="false" class="chip" data-scroll="ds-principles" type="button">Principles</button>
+<button aria-pressed="false" class="chip" data-scroll="ds-tokens" type="button">Tokens</button>
+<button aria-pressed="false" class="chip" data-scroll="ds-atoms" type="button">Atoms</button>
+<button aria-pressed="false" class="chip" data-scroll="ds-molecules" type="button">Molecules</button>
+<button aria-pressed="false" class="chip" data-scroll="ds-organisms" type="button">Organisms</button>
+<button aria-pressed="false" class="chip" data-scroll="ds-templates" type="button">Templates</button>
+<button aria-pressed="false" class="chip" data-scroll="ds-pages" type="button">Pages</button>
+</div>
+<section class="ds-block" id="ds-principles">
+<h2>Principles</h2>
+<ul class="rules">
+<li><b>Show the work first.</b> Screens carry the story. Interface chrome stays black, white and grey, and the one green accent from my Be You brand is kept for actions and current state.</li>
+<li><b>One route to everything.</b> Four destinations and one action in the header: Work, About, Design system, Contact, and Book a call. Case studies live under Work and link to each other.</li>
+<li><b>Say where you are.</b> The current page is marked in the header, every inner page has a breadcrumb, and case studies end with previous and next links.</li>
+<li><b>Same template every time.</b> Each case study uses one structure: summary, facts, screens with captions, next study. Readers learn it once.</li>
+<li><b>Readable by default.</b> Body text is 17 px at about 65 characters per line, contrast holds in light and dark, targets are at least 44 px, and focus is always visible.</li>
+</ul>
+</section>
+<section class="ds-block" id="ds-tokens">
+<h2>Tokens <span class="mono">Level 0</span></h2>
+<p class="ds-desc">Named values that every component reads. Changing a token changes the whole site, in both themes.</p>
+<p class="label">Colour</p>
+<div class="spec">
+<div class="spec-item"><div class="swatch" style="background:var(--bg)"></div><b>Background</b><span class="name">--bg</span></div>
+<div class="spec-item"><div class="swatch" style="background:var(--surface)"></div><b>Surface</b><span class="name">--surface</span></div>
+<div class="spec-item"><div class="swatch" style="background:var(--fg)"></div><b>Text</b><span class="name">--fg</span></div>
+<div class="spec-item"><div class="swatch" style="background:var(--muted)"></div><b>Muted text</b><span class="name">--muted</span></div>
+<div class="spec-item"><div class="swatch" style="background:var(--line)"></div><b>Line</b><span class="name">--line</span></div>
+<div class="spec-item"><div class="swatch" style="background:var(--accent)"></div><b>Accent</b><span class="name">--accent</span></div>
+<div class="spec-item"><div class="swatch" style="background:var(--accent-soft)"></div><b>Accent, soft</b><span class="name">--accent-soft</span></div>
+</div>
+<p class="label" style="margin-top:12px">Type</p>
+<div>
+<div class="type-row"><span class="mono">Display · 700 · clamp 2.3 to 4.6 rem</span><span style="font:700 clamp(2rem,5vw,3.2rem)/1.05 var(--display);letter-spacing:-0.03em">Bricolage Grotesque</span></div>
+<div class="type-row"><span class="mono">Heading · 600 · 1.3 to 2.2 rem</span><span style="font:600 1.6rem/1.15 var(--display)">Case study heading</span></div>
+<div class="type-row"><span class="mono">Body · 400 · 17 px / 1.6</span><span>Hanken Grotesk carries all running text. It stays at about 65 characters per line so captions are easy to read.</span></div>
+<div class="type-row"><span class="mono">Label · mono · 12 px caps</span><span class="label">IBM Plex Mono for labels and facts</span></div>
+</div>
+<p class="label" style="margin-top:12px">Spacing and shape</p>
+<div class="spec">
+<div class="spec-item"><div class="space-row"><span class="mono">4</span><div class="space-bar" style="width:4px"></div></div><div class="space-row"><span class="mono">8</span><div class="space-bar" style="width:8px"></div></div><div class="space-row"><span class="mono">12</span><div class="space-bar" style="width:12px"></div></div><div class="space-row"><span class="mono">16</span><div class="space-bar" style="width:16px"></div></div><div class="space-row"><span class="mono">24</span><div class="space-bar" style="width:24px"></div></div><div class="space-row"><span class="mono">32</span><div class="space-bar" style="width:32px"></div></div><div class="space-row"><span class="mono">48</span><div class="space-bar" style="width:48px"></div></div><div class="space-row"><span class="mono">72</span><div class="space-bar" style="width:72px"></div></div><span class="name">--s1 to --s8, 4 px base</span></div>
+<div class="spec-item"><div class="swatch" style="border-radius:var(--r);background:var(--accent-soft)"></div><b>Radius 8 px</b><span class="name">--r, for buttons, cards, images</span></div>
+<div class="spec-item"><div class="swatch" style="border-radius:999px;background:var(--accent-soft)"></div><b>Pill</b><span class="name">999px, for tags and chips</span></div>
+</div>
+</section>
+<section class="ds-block" id="ds-atoms">
+<h2>Atoms <span class="mono">Level 1</span></h2>
+<p class="ds-desc">The smallest parts. Each has one job and no knowledge of the page it sits in.</p>
+<p class="label">Buttons</p>
+<div class="stage"><a class="btn primary" href="#about-design-system">Primary</a><a class="btn" href="#about-design-system">Secondary</a><button aria-label="Icon button" class="icon-btn" type="button"><svg aria-hidden="true" height="18" viewbox="0 0 18 18" width="18"><circle cx="9" cy="9" fill="none" r="7.5" stroke="currentColor" stroke-width="1.6"></circle><path d="M9 1.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"></path></svg></button></div>
+<p class="note">Primary is used once per view for the main next step. Minimum height 44 px.</p>
+<p class="label">Tags, chips and links</p>
+<div class="stage"><span class="tag accent">Product design</span><span class="tag">Dashboard</span><button aria-pressed="true" class="chip" type="button">Selected</button><button aria-pressed="false" class="chip" type="button">Not selected</button><a class="link" href="#about-design-system">Text link</a></div>
+<p class="note">Tags describe. Chips filter and carry a pressed state. Links are accent-coloured and underlined on hover.</p>
+<p class="label">Form fields</p>
+<div class="stage stack" style="max-width:420px"><div class="field"><label for="ds-in">Text field</label><input class="input" id="ds-in" placeholder="Placeholder"/></div><div class="field"><label for="ds-sel">Select</label><select class="input" id="ds-sel"><option>Option</option></select></div><div class="field"><label for="ds-bad">Field with an error</label><input aria-invalid="true" class="input" id="ds-bad" value="x"/><span class="err">Message says what to fix.</span></div><div class="choices"><input checked="" id="ds-r1" name="ds-r" type="radio"/><label for="ds-r1">Selected choice</label><input id="ds-r2" name="ds-r" type="radio"/><label for="ds-r2">Choice</label></div></div>
+<p class="note">Labels sit above fields and stay visible. Errors appear under the field and say how to fix it. Fields are at least 46 px tall.</p>
+<p class="label">Image frame</p>
+<div class="stage"><div class="shot" style="width:min(100%,320px)"><img alt="Sample screen in the image frame" data-use="regardify-signup" height="911" src="/img/regardify-signup.webp" width="1280"/></div></div>
+<p class="note">A 1 px line and 8 px radius separate light screenshots from the page background.</p>
+</section>
+<section class="ds-block" id="ds-molecules">
+<h2>Molecules <span class="mono">Level 2</span></h2>
+<p class="ds-desc">Atoms combined into a small unit with one purpose.</p>
+<p class="label">Fact list</p>
+<div class="stage"><dl class="meta" style="margin:0"><dt>Discipline</dt><dd>Product design, interface design</dd></dl><dl class="meta" style="margin:0 0 0 32px"><dt>Screen size</dt><dd>1280 px</dd></dl></div>
+<p class="label">Breadcrumb</p>
+<div class="stage"><nav aria-label="Example breadcrumb" class="crumbs"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/work/">Work</a><span aria-hidden="true">/</span><span aria-current="page">10Web dashboard</span></nav></div>
+<p class="label">Project card</p>
+<div class="stage" style="display:block"><a class="card" href="/case-regardify/" style="max-width:420px"><div class="thumb"><img alt="" data-use="regardify-weekly" height="760" src="/img/regardify-weekly.webp" width="1280"/></div><div><h3>Regardify</h3><p>A calendar and task app for personal and shared workspaces.</p></div><div class="tags"><span class="tag accent">Product design</span><span class="tag">Calendar app</span></div></a></div>
+<p class="label">Figure with caption</p>
+<div class="stage" style="display:block"><figure class="fig" style="max-width:640px"><div class="shot"><img alt="Feedback dialog sample" data-use="copilot-feedback" height="620" src="/img/copilot-feedback.webp" width="1280"/></div><figcaption><h3>Caption heading</h3><p>One sentence on what the screen does for the person using it.</p></figcaption></figure></div>
+<p class="label">Pager</p>
+<div class="stage" style="display:block"><nav aria-label="Example pager" class="pager"><a class="prev" href="/case-copilot/"><span class="mono">Previous</span><span class="t">10Web AI Co-Pilot</span></a><a class="next" href="/case-regardify/"><span class="mono">Next</span><span class="t">Regardify</span></a></nav></div>
+<p class="label">List row</p>
+<div class="stage" style="display:block"><a class="row-link" href="/work/"><span class="t">Row title</span><span class="k">Category</span><span class="go">View ↗</span></a></div>
+</section>
+<section class="ds-block" id="ds-organisms">
+<h2>Organisms <span class="mono">Level 3</span></h2>
+<p class="ds-desc">Complete sections made of molecules and atoms. They repeat across pages.</p>
+<div class="spec">
+<div class="spec-item"><b>Site header</b><span class="ds-desc">Name, four destinations with a current-page marker, one primary action, theme switch. Sticky on wide screens.</span><span class="name">.site-header</span></div>
+<div class="spec-item"><b>Case hero</b><span class="ds-desc">Breadcrumb, discipline label, title, one-sentence summary and a row of facts.</span><span class="name">.case-hero</span></div>
+<div class="spec-item"><b>Project grid</b><span class="ds-desc">Project cards in two columns on wide screens and one on phones. Used on Home and Work.</span><span class="name">.grid.two</span></div>
+<div class="spec-item"><b>Screen story</b><span class="ds-desc">A stack of figures, each with a heading and a short caption. Sections are spaced 44 to 80 px apart.</span><span class="name">.shots</span></div>
+<div class="spec-item"><b>Call to action</b><span class="ds-desc">An accent band with one sentence and one button, placed at the end of a page.</span><span class="name">.cta</span></div>
+<div class="spec-item"><b>Site footer</b><span class="ds-desc">Name, the four destinations and external profiles.</span><span class="name">.site-footer</span></div>
+</div>
+<p class="label">Call to action sample</p>
+<div class="cta" style="margin-top:0"><h2>One sentence, one button.</h2><a class="btn" href="#about-design-system">Button</a></div>
+</section>
+<section class="ds-block" id="ds-templates">
+<h2>Templates <span class="mono">Level 4</span></h2>
+<p class="ds-desc">Page skeletons with no content, showing how organisms are arranged.</p>
+<div class="spec">
+<div class="spec-item"><b>Home</b><div class="tpl"><i class="ink">Header</i><i class="tall">Hero: headline, lead, two buttons</i><i>Selected work</i><div class="two"><i class="tall">Card</i><i class="tall">Card</i></div><i>What I do</i><i class="ink">Call to action</i></div></div>
+<div class="spec-item"><b>Index</b><div class="tpl"><i class="ink">Header</i><i>Breadcrumb, title</i><i>Filters</i><div class="two"><i class="tall">Card</i><i class="tall">Card</i></div><i>Link rows</i></div></div>
+<div class="spec-item"><b>Case study</b><div class="tpl"><i class="ink">Header</i><i>Breadcrumb</i><i class="tall">Case hero with facts</i><i>Context</i><i class="tall">Figure + caption</i><i class="tall">Figure + caption</i><i>Pager</i></div></div>
+<div class="spec-item"><b>Text page</b><div class="tpl"><i class="ink">Header</i><i>Breadcrumb, title</i><div class="two"><i class="tall">Prose</i><i class="tall">Tags</i></div><i class="ink">Call to action</i></div></div>
+</div>
+</section>
+<section class="ds-block" id="ds-pages">
+<h2>Pages <span class="mono">Level 5</span></h2>
+<p class="ds-desc">Templates filled with real content. This is the site map.</p>
+<div>
+<a class="row-link" href="/"><span class="t">Home</span><span class="k">Home template</span><span class="go">Open</span></a>
+<a class="row-link" href="/work/"><span class="t">Work</span><span class="k">Index template, with filter</span><span class="go">Open</span></a>
+<a class="row-link" href="/case-10web/"><span class="t">Case studies (30)</span><span class="k">Case study template: 10Web dashboard, AI Co-Pilot, 42SMM, Regardify, CentrallApp, MatheApp, Luufen, websites and landing pages, Merry Tour, Kamenka, Papaya, Reem tea, Reem freeze-dried, jigsaw, honey.am, UX laws, CV system, 10Web design system, ConnectAI</span><span class="go">Open</span></a>
+<a class="row-link" href="/about/"><span class="t">About</span><span class="k">Text page template</span><span class="go">Open</span></a>
+<a class="row-link" href="/book/"><span class="t">Book a call</span><span class="k">Form template: project brief and time request</span><span class="go">Open</span></a>
+<a class="row-link" href="/contact/"><span class="t">Contact</span><span class="k">Text page template</span><span class="go">Open</span></a>
+<a class="row-link" href="#about-design-system"><span class="t">Design system</span><span class="k">This page</span><span class="go">You are here</span></a>
+</div>
+</section>
+</div></details>
 <section class="cta2" aria-labelledby="cta2-h"><svg class="cta2-star" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="44" y="4" width="12" height="92" rx="6" transform="rotate(0 50 50)"/><rect x="44" y="4" width="12" height="92" rx="6" transform="rotate(60 50 50)"/><rect x="44" y="4" width="12" height="92" rx="6" transform="rotate(120 50 50)"/></g></svg><div class="cta2-in"><span class="cta2-pill"><i aria-hidden="true"></i>Available for work · Remote, worldwide</span><h2 id="cta2-h">Have a role or project in mind?</h2><p>Open to full-time remote or in-house roles and to freelance projects: product design, UI/UX, design systems, websites and branding.</p><div class="cta2-actions"><a class="cta2-btn main" href="/book/">Book a call<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="cta2-btn" href="https://www.linkedin.com/in/lidagasparyan" target="_blank" rel="noopener">LinkedIn</a><a class="cta2-btn" href="/cv/">CV</a></div><p class="cta2-note">Yerevan · UTC+4 · English, Russian, Armenian</p></div><div class="cta2-marquee" aria-hidden="true"><div><span>Product design<b>✱</b></span><span>UI/UX<b>✱</b></span><span>Design systems<b>✱</b></span><span>Dashboards<b>✱</b></span><span>Framer websites<b>✱</b></span><span>Branding<b>✱</b></span><span>Onboarding<b>✱</b></span><span>Prototypes<b>✱</b></span><span>Product design<b>✱</b></span><span>UI/UX<b>✱</b></span><span>Design systems<b>✱</b></span><span>Dashboards<b>✱</b></span><span>Framer websites<b>✱</b></span><span>Branding<b>✱</b></span><span>Onboarding<b>✱</b></span><span>Prototypes<b>✱</b></span></div></div></section>
 </div>
 <!-- BOOK -->
@@ -761,7 +878,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 })();
 (function () {
   var I = window.__i18n, T = I.T;
-  var ROUTES = ["home", "work", "case-10web", "case-copilot", "case-42smm", "case-regardify", "case-centrallapp", "case-matheapp", "case-luufen", "case-websites", "case-merrytour", "case-penza", "case-papaya", "case-reemtea", "case-reemdried", "case-jigsaw", "case-honey", "case-uxstudy", "case-cvds", "case-10webds", "case-connectai", "leadership", "lead-summit", "lead-lermontov", "lead-treeme", "case-aiimage", "case-10web-more", "case-groundline", "case-treeme", "case-tcf-emails", "case-friends-mvp", "case-mf5", "case-zeppelin", "case-up2", "case-greensuitcase", "case-bardzunq", "case-fermalytics", "case-sky", "case-abc-domain", "case-regardify-brand", "case-games", "case-lermontov", "about", "book", "shop", "merch", "contact", "design-system"], PFX = document.documentElement.getAttribute('data-lang') === 'ru' ? '/ru' : '';
+  var ROUTES = ["home", "work", "case-10web", "case-copilot", "case-42smm", "case-regardify", "case-centrallapp", "case-matheapp", "case-luufen", "case-websites", "case-merrytour", "case-penza", "case-papaya", "case-reemtea", "case-reemdried", "case-jigsaw", "case-honey", "case-uxstudy", "case-cvds", "case-10webds", "case-connectai", "leadership", "lead-summit", "lead-lermontov", "lead-treeme", "case-aiimage", "case-10web-more", "case-groundline", "case-treeme", "case-tcf-emails", "case-friends-mvp", "case-mf5", "case-zeppelin", "case-up2", "case-greensuitcase", "case-bardzunq", "case-fermalytics", "case-sky", "case-abc-domain", "case-regardify-brand", "case-games", "case-lermontov", "about", "book", "shop", "merch", "contact", "design-system", "mini-games"], PFX = document.documentElement.getAttribute('data-lang') === 'ru' ? '/ru' : '';
   var routes = {}, pages = document.querySelectorAll('[data-route]');
   pages.forEach(function (p) { routes[p.getAttribute('data-route')] = p; });
   // reuse each screenshot once: cards and samples copy the source from the case studies
