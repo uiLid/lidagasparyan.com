@@ -473,6 +473,29 @@ body.with-bottom-nav{padding-bottom:calc(var(--nav-height) + var(--nav-inset) + 
   body.with-bottom-nav{padding-bottom:calc(var(--nav-height) + var(--nav-inset) + 36px)}
 }
 
+
+/* Lavender: progression. Mint: daily practice. Amber: achievements and marathon. */
+:root{
+  --practice-ink:#92dfcb;--practice-surface:#142320;--practice-line:#2e5149;--practice-track:#304a43;
+  --reward-ink:#f2c57f;--reward-surface:#252018;--reward-chip:#33291c;--reward-line:#56422a;
+}
+html[data-theme=light]{
+  --practice-ink:#126454;--practice-surface:#edf8f4;--practice-line:#b6d9ce;--practice-track:#c1dacf;
+  --reward-ink:#784e11;--reward-surface:#fff8eb;--reward-chip:#faecd0;--reward-line:#e5cca2;
+}
+#v-home .daily-secondary,.profile-daily-goal{background:var(--practice-surface);border-color:var(--practice-line)}
+#v-home .daily-secondary .k{color:var(--practice-ink)}
+#v-home .daily-secondary .pips i,.profile-goal-pips i{background:var(--practice-track)}
+#v-home .daily-secondary .pips i.ok,.profile-goal-pips .filled{background:var(--practice-ink)}
+#v-home .daily-secondary .pips i.no{background:var(--bad)}
+#v-home #m-play .mode-icon{background:var(--reward-chip);border-color:var(--reward-line);color:var(--reward-ink)}
+.profile-daily-goal .profile-goal-head strong{color:var(--practice-ink)}
+.profile-daily-goal .profile-goal-button{background:var(--practice-ink);color:var(--practice-surface)}
+.profile-rewards{background:var(--reward-surface);border-color:var(--reward-line)}
+.profile-rewards .profile-section-head span{color:var(--reward-ink)}
+.profile-achievements .unlocked{background:var(--reward-chip);border-color:var(--reward-line);color:var(--reward-ink)}
+.profile-achievements .locked{background:var(--card)}
+
 </style>
 </head>
 <body>
@@ -594,13 +617,13 @@ body.with-bottom-nav{padding-bottom:calc(var(--nav-height) + var(--nav-inset) + 
     <div class="profile-stat"><dt>Решено экранов</dt><dd id="profile-solved">0</dd></div>
     <div class="profile-stat"><dt>Серия пазлов</dt><dd id="profile-streak">0</dd></div>
   </dl>
-  <section class="profile-panel" aria-labelledby="profile-goal-title">
+  <section class="profile-panel profile-daily-goal" aria-labelledby="profile-goal-title">
     <div class="profile-goal-head"><h2 id="profile-goal-title">Цель на сегодня</h2><strong id="profile-goal"></strong></div>
     <p id="profile-goal-note"></p>
     <div id="profile-goal-pips" class="profile-goal-pips" aria-hidden="true"><i></i><i></i><i></i></div>
     <button type="button" class="btn primary profile-goal-button" id="profile-play"></button>
   </section>
-  <section class="profile-panel" aria-labelledby="profile-achievements-title">
+  <section class="profile-panel profile-rewards" aria-labelledby="profile-achievements-title">
     <div class="profile-section-head"><h2 id="profile-achievements-title">Достижения</h2><span id="profile-badge-count"></span></div>
     <ul id="profile-achievements" class="profile-achievements"></ul>
   </section>
