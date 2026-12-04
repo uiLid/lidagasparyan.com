@@ -496,6 +496,58 @@ html[data-theme=light]{
 .profile-achievements .unlocked{background:var(--reward-chip);border-color:var(--reward-line);color:var(--reward-ink)}
 .profile-achievements .locked{background:var(--card)}
 
+/* ===== v3: one action colour (Be You blue), compact HUD, screen variety, game feel ===== */
+:root{--accent:#2347D6;--on-accent:#fff;--focus:#9DB0FF;--ink:#9DB0FF;--feature:#141B2E;--feature-line:#26335A;
+  --practice-ink:#9DB0FF;--practice-surface:var(--card);--practice-line:var(--line);--practice-track:var(--line);
+  --reward-ink:#9DB0FF;--reward-surface:var(--card);--reward-chip:#1A2342;--reward-line:#2B3A66}
+html[data-theme=light]{--accent:#2347D6;--on-accent:#fff;--focus:#2347D6;--ink:#2347D6;--feature:#EDF1FF;--feature-line:#CCD7FF;
+  --practice-ink:#2347D6;--practice-surface:var(--card);--practice-line:var(--line);--practice-track:var(--line);
+  --reward-ink:#2347D6;--reward-surface:var(--card);--reward-chip:#E6ECFF;--reward-line:#C9D5FF}
+.btn.primary,.campaign-feature #campaign-next,.profile-daily-goal .profile-goal-button{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.profile-hero{background:var(--feature)}
+/* HUD: close · title + progress · pause · timer, in one row */
+.hud{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:12;background:var(--bg);padding:6px 0 10px;margin-bottom:4px}
+.hud-ic{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--muted)}
+.hud-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.hud-ic:active{transform:scale(.94)}
+.hud-mid{flex:1;min-width:0;display:grid;gap:4px;overflow:hidden}
+.hud-title{display:flex;align-items:baseline;gap:6px;min-width:0;font-weight:700;font-size:.95rem;white-space:nowrap}
+.hud-app{color:var(--muted);font-weight:500;font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
+.hud-stage{display:flex;align-items:center;gap:8px}
+.hud-stage[hidden]{display:none}
+.hud-stage progress{flex:1;height:6px;border:0;border-radius:99px;background:var(--line);appearance:none;-webkit-appearance:none;overflow:hidden}
+.hud-stage progress::-webkit-progress-bar{background:var(--line);border-radius:99px}
+.hud-stage progress::-webkit-progress-value{background:var(--accent);border-radius:99px;transition:width .3s}
+.hud-stage progress::-moz-progress-bar{background:var(--accent);border-radius:99px}
+.hud-stage small{flex:none;font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.hud-stage progress{min-width:0;flex:1 1 0;width:auto}
+.hud-stage small[hidden]{display:none}
+.hud .timer{width:48px;height:48px}.hud .timer svg{width:48px;height:48px}.hud .timer b{font-size:1rem}
+.hud #p-meta .prog{margin-top:0}.hud #p-meta .lives{margin-top:0}
+.play-actions[hidden]{display:none}
+.coach{display:block;margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--feature);border:1px solid var(--feature-line);color:var(--fg);font-size:.85rem}
+/* summary */
+.sum-acts{gap:8px}
+.sum-links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;margin-top:4px}
+.sum-links .btn{font-size:.85rem;padding:8px 10px;min-height:44px}
+.sum-links [hidden]{display:none}
+/* mock screen variety */
+.m-chev{color:#b4b4b4;font-size:18px;line-height:1}
+.m-fine{color:#8b8b8b;font-size:11px;line-height:1.35;text-align:center;padding:6px 4px}
+.m-btn2{background:transparent;border:1.5px solid;margin-top:-4px}
+.m-hero{height:86px;border-radius:14px;display:grid;place-items:center;font:800 34px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.m-search{border-radius:10px;background:#f1f2f4;color:#9a9a9a;padding:10px 12px;font-size:13px}
+.m-tabs{display:flex;justify-content:space-around;padding:12px 18px 16px;border-top:1px solid #eee;margin-top:auto}
+.m-tabs i{width:22px;height:22px;border-radius:7px;background:#e3e5e9}
+/* game feel */
+.phone.shake{animation:shake .35s ease}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.hit{animation:hit .5s ease}
+@keyframes hit{40%{transform:scale(1.04)}}
+.float-xp{position:absolute;z-index:8;pointer-events:none;transform:translateX(-50%);white-space:nowrap;font:800 .9rem/1 var(--font);color:#fff;background:#2347D6;padding:8px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(35,71,214,.45);animation:floatup 1.15s ease forwards}
+@keyframes floatup{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}20%{opacity:1;transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+@media(prefers-reduced-motion:reduce){.phone.shake,.hit,.float-xp{animation:none}.float-xp{opacity:0}}
 </style>
 </head>
 <body>
@@ -650,20 +702,15 @@ html[data-theme=light]{
 
 <!-- PLAY -->
 <section class="view" id="v-play">
-  <div class="top">
-    <div class="lv"><span id="p-lv">Пазл</span><small id="p-app"></small><div id="p-meta"></div></div>
+  <div class="hud">
+    <button class="hud-ic" id="p-stop" aria-label="Закончить игру"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="hud-mid">
+      <div class="hud-title"><span id="p-lv">Пазл</span><span class="hud-app" id="p-app"></span></div>
+      <div class="hud-stage" id="p-report"><progress id="p-progress" aria-label="Прогресс этапа"></progress><small id="p-stage"></small><small id="p-left" hidden></small></div>
+      <div id="p-meta"></div>
+    </div>
+    <div class="play-actions" id="p-actions"><button class="hud-ic" id="p-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button></div>
     <div class="timer" id="p-timer"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="tb" cx="28" cy="28" r="24"/><circle class="tf" id="p-arc" cx="28" cy="28" r="24"/></svg><b id="p-time">30</b></div>
-  </div>
-  <div class="play-controls">
-    <div class="play-stage" id="p-report">
-      <strong id="p-stage">Этап</strong>
-      <small id="p-left"></small>
-      <progress id="p-progress" aria-label="Прогресс этапа"></progress>
-    </div>
-    <div class="play-actions" id="p-actions">
-      <button class="btn ghost" id="p-pause">Пауза</button>
-      <button class="btn ghost" id="p-stop" aria-label="Закончить игру">Стоп</button>
-    </div>
   </div>
   <div class="card" id="play-pause" hidden>
     <h2 tabindex="-1" id="pause-heading">Пауза</h2>
@@ -685,16 +732,18 @@ html[data-theme=light]{
   <div class="score" id="u-score"></div>
   <p class="sumsub" id="u-sub"></p>
   <p class="profile-earned" id="u-xp" hidden></p>
-  <div class="acts">
-    <button class="btn primary wide" id="u-share">Поделиться результатом</button>
-    <button class="btn ghost wide" id="u-copy">Скопировать результат</button>
+  <div class="acts sum-acts">
+    <button class="btn primary wide" id="u-more">Продолжить игру</button>
+    <button class="btn ghost wide" id="u-share">Поделиться результатом</button>
     <p class="share-status" id="u-share-status" role="status" hidden></p>
     <textarea class="share-copy" id="u-share-copy" aria-label="Текст результата для копирования" readonly hidden></textarea>
-    <button class="btn primary wide" id="u-more">Продолжить игру</button>
-    <button class="btn ghost wide" id="u-test" hidden>Тест по этому навыку</button>
-    <button class="btn ghost wide" id="u-skills" hidden>Мои навыки</button>
-    <button class="btn ghost wide" id="u-home">На главную</button>
-    <a class="btn ghost wide" id="community-summary" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a>
+    <div class="sum-links">
+      <button class="btn quiet" id="u-test" hidden>Тест по навыку</button>
+      <button class="btn quiet" id="u-skills" hidden>Мои навыки</button>
+      <button class="btn quiet" id="u-copy">Скопировать</button>
+      <button class="btn quiet" id="u-home">На главную</button>
+      <a class="btn quiet" id="community-summary" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Обсудить ↗</a>
+    </div>
   </div>
   <details class="session-details" id="u-details" open><summary>Разбор экранов</summary><div class="rl" id="u-list"></div></details>
 </section>
@@ -999,11 +1048,11 @@ const LEVEL_GROUPS = [
     fix: "Если срок настоящий, указать его точно и объяснить, что изменится по его окончании.",
     layout: "offer",
     screens: [
-      ["Тёплый свет","Ты сравниваешь настольные лампы.","Лампа «Луна»","До конца скидки 03:00 · таймер запускается при каждом открытии","Тёплый свет","Гарантия 2 года","В корзину"],
-      ["Смена","Ты выбираешь курс английского.","Разговорный английский","Цена исчезнет через 01:15 · новый отсчёт при каждом визите","8 занятий","Вечерняя группа","Записаться"],
-      ["Лапа","Ты выбираешь корм для кошки.","Корм для взрослых кошек","Купон сгорит через 00:59 · таймер начинается заново после обновления","Упаковка 2 кг","Курица и рис","В корзину"],
-      ["Лодка","Ты сравниваешь сап-туры.","Маршрут вдоль берега","Осталось 02:00 на бронь · время сбрасывается при повторном входе","Маршрут 4 км","Доска и жилет включены","Забронировать"],
-      ["Город цветов","Ты выбираешь букет на выходные.","Букет «Полдень»","Скидка только 05:00 · отсчёт запускается заново при возврате","11 тюльпанов","Открытка в комплекте","Заказать"]
+      ["Тёплый свет","Ты сравниваешь настольные лампы.","Лампа «Луна»","До конца скидки 03:00","Тёплый свет","Гарантия 2 года","В корзину"],
+      ["Смена","Ты выбираешь курс английского.","Разговорный английский","Цена исчезнет через 01:15","8 занятий","Вечерняя группа","Записаться"],
+      ["Лапа","Ты выбираешь корм для кошки.","Корм для взрослых кошек","Купон сгорит через 00:59","Упаковка 2 кг","Курица и рис","В корзину"],
+      ["Лодка","Ты сравниваешь сап-туры.","Маршрут вдоль берега","Осталось 02:00 на бронь","Маршрут 4 км","Доска и жилет включены","Забронировать"],
+      ["Город цветов","Ты выбираешь букет на выходные.","Букет «Полдень»","Скидка ещё 05:00","11 тюльпанов","Открытка в комплекте","Заказать"]
     ]
   },
   {
@@ -1051,11 +1100,11 @@ const LEVEL_GROUPS = [
     fix: "Различать рекламу и результаты и ставить читаемую метку «Реклама» у объявления.",
     layout: "results",
     screens: [
-      ["Ключи рядом","Ты ищешь ближайшую мастерскую по ключам.","Поиск мастерских","Ключ24 · партнёрская рекомендация","Ключи на углу · 200 м","Мастерская №7 · 350 м","Показать на карте"],
-      ["Новая работа","Ты ищешь вакансию с удалённым графиком.","Вакансии дизайнера","Дизайнер в Форме · повышенная позиция","Команда Линия · удалённо","Мастерская Тип · гибрид","Сохранить поиск"],
-      ["Зелёная полка","Ты ищешь растение для полутени.","Результаты поиска","Фикус Мини · продвижение продавца","Аспидистра · полутень","Замиокулькас · полутень","Изменить фильтры"],
-      ["Гид по городу","Ты ищешь недорогое кафе рядом.","Кафе рядом","Веранда · предложение партнёра","Чайная №8 · 300 м","Булочная у дома · 450 м","Ещё результаты"],
-      ["Учебник","Ты ищешь бесплатный курс таблиц.","Курсы по таблицам","Таблицы Pro · коммерческая рекомендация","Формулы с нуля · бесплатно","Сводные таблицы · бесплатно","Фильтры"]
+      ["Ключи рядом","Ты ищешь ближайшую мастерскую по ключам.","Поиск мастерских","Ключ24 · 1,2 км · партнёр","Ключи на углу · 200 м","Мастерская №7 · 350 м","Показать на карте"],
+      ["Новая работа","Ты ищешь вакансию с удалённым графиком.","Вакансии дизайнера","Дизайнер в Форме · топ","Команда Линия · удалённо","Мастерская Тип · гибрид","Сохранить поиск"],
+      ["Зелёная полка","Ты ищешь растение для полутени.","Результаты поиска","Фикус Мини · продвижение","Аспидистра · полутень","Замиокулькас · полутень","Изменить фильтры"],
+      ["Гид по городу","Ты ищешь недорогое кафе рядом.","Кафе рядом","Веранда · партнёр","Чайная №8 · 300 м","Булочная у дома · 450 м","Ещё результаты"],
+      ["Учебник","Ты ищешь бесплатный курс таблиц.","Курсы по таблицам","Таблицы Pro · рекомендуем","Формулы с нуля · бесплатно","Сводные таблицы · бесплатно","Фильтры"]
     ]
   },
   {
@@ -1064,11 +1113,11 @@ const LEVEL_GROUPS = [
     fix: "Предлагать дополнение отдельно и добавлять его только по явному нажатию.",
     layout: "checkout",
     screens: [
-      ["Пикник","Ты проверяешь заказ сэндвичей перед оплатой.","Моя корзина","Набор приборов (добавлен автоматически) · 89 ₽","2 сэндвича · 780 ₽","Доставка · 150 ₽","Перейти к оплате"],
-      ["Крафт","Ты проверяешь корзину с набором красок.","Моя корзина","Пробник лака (добавлен автоматически) · 160 ₽","Акриловые краски · 990 ₽","Самовывоз","Оформить"],
-      ["Мастер на час","Ты проверяешь список услуг перед оплатой.","Детали заказа","Пакет расходников (добавлен автоматически) · 399 ₽","Сборка стола · 1 500 ₽","Пятница, 16:00","Оплатить"],
-      ["Зёрна","Ты проверяешь заказ кофе.","Моя корзина","Мерная ложка (добавлена автоматически) · 249 ₽","Кофе 250 г · 650 ₽","Доставка · 180 ₽","К заказу"],
-      ["Портновская","Ты оформляешь заказ на нитки.","Корзина мастерской","Набор игл (добавлен автоматически) · 179 ₽","Нитки · 340 ₽","Самовывоз завтра","Оформить"]
+      ["Пикник","Ты проверяешь заказ сэндвичей перед оплатой.","Моя корзина","Набор приборов · 89 ₽","2 сэндвича · 780 ₽","Доставка · 150 ₽","Перейти к оплате"],
+      ["Крафт","Ты проверяешь корзину с набором красок.","Моя корзина","Пробник лака · 160 ₽","Акриловые краски · 990 ₽","Самовывоз","Оформить"],
+      ["Мастер на час","Ты проверяешь список услуг перед оплатой.","Детали заказа","Пакет расходников · 399 ₽","Сборка стола · 1 500 ₽","Пятница, 16:00","Оплатить"],
+      ["Зёрна","Ты проверяешь заказ кофе.","Моя корзина","Мерная ложка · 249 ₽","Кофе 250 г · 650 ₽","Доставка · 180 ₽","К заказу"],
+      ["Портновская","Ты оформляешь заказ на нитки.","Корзина мастерской","Набор игл · 179 ₽","Нитки · 340 ₽","Самовывоз завтра","Оформить"]
     ]
   },
   {
@@ -1103,11 +1152,11 @@ const LEVEL_GROUPS = [
     fix: "Указать полную сумму списания рядом с кнопкой. Пересчёт можно показать дополнительно.",
     layout: "offer",
     screens: [
-      ["Орбита","Ты ищешь подписку на онлайн-планетарий с помесячной оплатой.","249 ₽ в месяц","Списываются сразу 2 988 ₽ за год, помесячного плана нет","Записи лекций","Ночные эфиры","Подключить"],
-      ["Языковая полка","Ты сравниваешь цены на один урок.","350 ₽ за урок","Доступен только пакет из 16 уроков за 5 600 ₽","Практика диалогов","Занятие 45 минут","Купить"],
-      ["Здоровая спина","Ты сравниваешь цену одной тренировки.","159 ₽ за день","Оплата только за 90 дней, сразу 14 310 ₽","Упражнения для начинающих","Видеоинструкции","Оформить"],
-      ["ВелоЦех","Ты сравниваешь цену часа аренды.","210 ₽ в час","Минимум 6 часов с предоплатой 1 260 ₽","Шлем включён","Станция у парка","Забронировать"],
-      ["Мастерская идей","Ты покупаешь доступ на одну неделю.","99 ₽ в неделю","Единственный вариант оплаты — 52 недели за 5 148 ₽","Уроки в записи","Разборы работ","Купить доступ"]
+      ["Орбита","Ты ищешь подписку на онлайн-планетарий с помесячной оплатой.","249 ₽ в месяц","Оплата за 12 месяцев · 2 988 ₽","Записи лекций","Ночные эфиры","Подключить"],
+      ["Языковая полка","Ты сравниваешь цены на один урок.","350 ₽ за урок","Пакет 16 уроков · 5 600 ₽","Практика диалогов","Занятие 45 минут","Купить"],
+      ["Здоровая спина","Ты сравниваешь цену одной тренировки.","159 ₽ за день","Оплата за 90 дней · 14 310 ₽","Упражнения для начинающих","Видеоинструкции","Оформить"],
+      ["ВелоЦех","Ты сравниваешь цену часа аренды.","210 ₽ в час","Предоплата от 6 часов · 1 260 ₽","Шлем включён","Станция у парка","Забронировать"],
+      ["Мастерская идей","Ты покупаешь доступ на одну неделю.","99 ₽ в неделю","Счёт на 52 недели · 5 148 ₽","Уроки в записи","Разборы работ","Купить доступ"]
     ]
   },
   {
@@ -1129,11 +1178,11 @@ const LEVEL_GROUPS = [
     fix: "Собирать минимум необходимых данных. Дополнительные сведения запрашивать с объяснением и возможностью пропуска.",
     layout: "settings",
     screens: [
-      ["Галерея города","Ты скачиваешь общедоступную карту выставки.","Получить карту","Паспортные данные · обязательное поле","Язык карты","Формат PDF","Скачать"],
-      ["Сцена под открытым небом","Ты смотришь расписание бесплатного фестиваля.","Расписание","Домашний адрес · обязательное поле","Выбрать дату","Выбрать сцену","Показать программу"],
-      ["Районная библиотека","Ты проверяешь время работы библиотеки.","Режим работы","Доступ к контактам · обязателен","Филиал №3","Праздничные часы","Показать часы"],
-      ["Автосправка","Ты читаешь общую инструкцию по замене колеса.","Открыть инструкцию","Номер банковской карты · обязательное поле","Модель автомобиля","Крупный текст","Читать"],
-      ["Уютный двор","Ты хочешь посмотреть публичные фотографии двора.","Фото двора","Точная геолокация · обязательна","Альбом «Субботник»","Сортировка по дате","Открыть альбом"]
+      ["Галерея города","Ты скачиваешь общедоступную карту выставки.","Получить карту","Паспортные данные *","Язык карты","Формат PDF","Скачать"],
+      ["Сцена под открытым небом","Ты смотришь расписание бесплатного фестиваля.","Расписание","Домашний адрес *","Выбрать дату","Выбрать сцену","Показать программу"],
+      ["Районная библиотека","Ты проверяешь время работы библиотеки.","Режим работы","Доступ к контактам *","Филиал №3","Праздничные часы","Показать часы"],
+      ["Автосправка","Ты читаешь общую инструкцию по замене колеса.","Открыть инструкцию","Номер банковской карты *","Модель автомобиля","Крупный текст","Читать"],
+      ["Уютный двор","Ты хочешь посмотреть публичные фотографии двора.","Фото двора","Точная геолокация *","Альбом «Субботник»","Сортировка по дате","Открыть альбом"]
     ]
   },
   {
@@ -1142,11 +1191,11 @@ const LEVEL_GROUPS = [
     fix: "Явно назвать периодические платежи и получить отдельное согласие перед подключением.",
     layout: "checkout",
     screens: [
-      ["Зелёная доставка","Ты заказываешь одну коробку овощей.","Оформление доставки","Этот заказ оформляет доставку и списание каждую неделю","Овощи · 1 090 ₽","Среда, 18:00–21:00","Оплатить коробку"],
-      ["Транспорт Плюс","Ты пополняешь проездной один раз.","Пополнение проездного","Нажатие включает автопополнение на 900 ₽ каждый месяц","Сумма · 900 ₽","Карта проезда №2","Пополнить"],
-      ["Чистая вода","Ты покупаешь один фильтр для кувшина.","Оформление заказа","Следующие фильтры будут отправляться и списываться каждые 30 дней","Фильтр · 799 ₽","Самовывоз","Купить фильтр"],
-      ["Город кофе","Ты покупаешь подарочный набор один раз.","Детали заказа","После покупки автоматически включится ежемесячная коробка","Набор · 1 690 ₽","Подарочная карта","Оплатить набор"],
-      ["Тихий офис","Ты бронируешь переговорную на один вечер.","Бронирование","Бронь оформляется на каждую пятницу с регулярным списанием","Сегодня · 1 500 ₽","Зал на 4 человека","Оплатить вечер"]
+      ["Зелёная доставка","Ты заказываешь одну коробку овощей.","Оформление доставки","Повтор доставки: каждую неделю","Овощи · 1 090 ₽","Среда, 18:00–21:00","Оплатить коробку"],
+      ["Транспорт Плюс","Ты пополняешь проездной один раз.","Пополнение проездного","Автопополнение: 900 ₽ в месяц","Сумма · 900 ₽","Карта проезда №2","Пополнить"],
+      ["Чистая вода","Ты покупаешь один фильтр для кувшина.","Оформление заказа","Повтор: каждые 30 дней","Фильтр · 799 ₽","Самовывоз","Купить фильтр"],
+      ["Город кофе","Ты покупаешь подарочный набор один раз.","Детали заказа","Коробка месяца: включена","Набор · 1 690 ₽","Подарочная карта","Оплатить набор"],
+      ["Тихий офис","Ты бронируешь переговорную на один вечер.","Бронирование","Повтор брони: каждую пятницу","Сегодня · 1 500 ₽","Зал на 4 человека","Оплатить вечер"]
     ]
   },
   {
@@ -1168,11 +1217,11 @@ const LEVEL_GROUPS = [
     fix: "По умолчанию соблюдать выбранный порядок, а спонсорские места явно отделять.",
     layout: "results",
     screens: [
-      ["Ночлег","Ты сортируешь гостиницы по низкой цене.","Сначала дешевле","Гостиница «Сад» · 9 400 ₽ · приоритет партнёра","Отель «Река» · 3 200 ₽","Гостевой дом «Угол» · 3 600 ₽","Фильтры"],
-      ["Вещи рядом","Ты сортируешь столы по расстоянию.","Сначала ближайшие","Стол «Лофт» · 11 км · платный приоритет","Стол у метро · 400 м","Письменный стол · 900 м","Карта"],
-      ["Авиаокно","Ты сортируешь рейсы по длительности.","Сначала быстрые","Рейс с пересадкой · 10 ч · позиция партнёра","Прямой рейс · 4 ч","Рейс через север · 5 ч","Изменить фильтры"],
-      ["Заказ мастера","Ты сортируешь сантехников по оценке.","По убыванию рейтинга","Артём · 3,4 · продвигаемый профиль","Игорь · 4,9","Сергей · 4,8","Ещё мастера"],
-      ["Музыка рядом","Ты ищешь самые ранние концерты.","По дате: сначала ближайшие","Трио «Крыша» · 22 июня · приоритет площадки","Дуэт «Точка» · 8 июня","Квартет на площади · 10 июня","Выбрать даты"]
+      ["Ночлег","Ты сортируешь гостиницы по низкой цене.","Сначала дешевле","Гостиница «Сад» · 9 400 ₽","Отель «Река» · 3 200 ₽","Гостевой дом «Угол» · 3 600 ₽","Фильтры"],
+      ["Вещи рядом","Ты сортируешь столы по расстоянию.","Сначала ближайшие","Стол «Лофт» · 11 км","Стол у метро · 400 м","Письменный стол · 900 м","Карта"],
+      ["Авиаокно","Ты сортируешь рейсы по длительности.","Сначала быстрые","Рейс с пересадкой · 10 ч","Прямой рейс · 4 ч","Рейс через север · 5 ч","Изменить фильтры"],
+      ["Заказ мастера","Ты сортируешь сантехников по оценке.","По убыванию рейтинга","Артём · ★ 3,4","Игорь · 4,9","Сергей · 4,8","Ещё мастера"],
+      ["Музыка рядом","Ты ищешь самые ранние концерты.","По дате: сначала ближайшие","Трио «Крыша» · 22 июня","Дуэт «Точка» · 8 июня","Квартет на площади · 10 июня","Выбрать даты"]
     ]
   },
   {
@@ -1194,11 +1243,11 @@ const LEVEL_GROUPS = [
     fix: "Показывать реальную сопоставимую цену и объяснять, откуда она взялась.",
     layout: "offer",
     screens: [
-      ["Северный ветер","Ты сравниваешь скидку на куртку.","Куртка за 6 000 ₽","Было 12 000 ₽ · по этой цене модель никогда не продавалась","Ветровка","Два цвета","В корзину"],
-      ["Дом света","Ты проверяешь распродажу торшера.","Торшер за 5 500 ₽","Было 9 000 ₽ · сравнение с другой моделью","Тканевый абажур","Лампа входит в комплект","Купить"],
-      ["Проба пера","Ты проверяешь цену письма-курса по акции.","Курс за 2 900 ₽","Было 6 000 ₽ · это цена пакета с консультацией","8 писем","Самостоятельный темп","Открыть курс"],
-      ["Белый чай","Ты проверяешь скидку на чай.","Чай 100 г за 840 ₽","Было 1 690 ₽ · прежняя цена за 250 г","Урожай весны","Листовой чай","Добавить"],
-      ["Мастер бег","Ты сравниваешь скидку на беговые кроссовки.","Кроссовки за 7 400 ₽","Было 11 900 ₽ · взяли прогноз цены на следующий год","Вес 260 г","Для асфальта","В корзину"]
+      ["Северный ветер","Ты сравниваешь скидку на куртку.","Куртка за 6 000 ₽","Было 12 000 ₽ · −50%","Ветровка","Два цвета","В корзину"],
+      ["Дом света","Ты проверяешь распродажу торшера.","Торшер за 5 500 ₽","Было 9 000 ₽ · −40%","Тканевый абажур","Лампа входит в комплект","Купить"],
+      ["Проба пера","Ты проверяешь цену письма-курса по акции.","Курс за 2 900 ₽","Было 6 000 ₽ · −45%","8 писем","Самостоятельный темп","Открыть курс"],
+      ["Белый чай","Ты проверяешь скидку на чай.","Чай 100 г за 840 ₽","Было 1 690 ₽ · −30%","Урожай весны","Листовой чай","Добавить"],
+      ["Мастер бег","Ты сравниваешь скидку на беговые кроссовки.","Кроссовки за 7 400 ₽","Было 11 900 ₽ · −35%","Вес 260 г","Для асфальта","В корзину"]
     ]
   },
   {
@@ -1220,11 +1269,11 @@ const LEVEL_GROUPS = [
     fix: "Подкрепить социальное доказательство проверяемыми данными или убрать утверждение.",
     layout: "offer",
     screens: [
-      ["Снимай дом","Ты проверяешь спрос на квартиру.","Квартира у парка","76 человек бронируют сейчас · число берётся из тестового счётчика","Две комнаты","Просмотр в выходные","Связаться"],
-      ["Фермерская корзина","Ты сравниваешь наборы продуктов.","Набор на неделю","Выбор 98% покупателей · посчитано только среди сотрудников","6 видов овощей","Доставка в субботу","Выбрать"],
-      ["Смелый старт","Ты читаешь отзывы о курсе.","Курс публичных выступлений","5 звёзд от 2 000 учеников · рейтинг по скачиваниям буклета","6 занятий","Разбор выступления","Записаться"],
-      ["Уличная обувь","Ты выбираешь размер обуви.","Модель «Двор»","21 покупатель оформляет эту пару · число одинаково для всех размеров","Замша","Размер 39","Добавить"],
-      ["Клуб настолок","Ты проверяешь загруженность встречи.","Вечер стратегий","Почти все места разобрали · счётчик учитывает открытие страницы","8 столов","Начало в 19:00","Забронировать"]
+      ["Снимай дом","Ты проверяешь спрос на квартиру.","Квартира у парка","76 человек бронируют сейчас","Две комнаты","Просмотр в выходные","Связаться"],
+      ["Фермерская корзина","Ты сравниваешь наборы продуктов.","Набор на неделю","Выбор 98% покупателей","6 видов овощей","Доставка в субботу","Выбрать"],
+      ["Смелый старт","Ты читаешь отзывы о курсе.","Курс публичных выступлений","5 звёзд от 2 000 учеников","6 занятий","Разбор выступления","Записаться"],
+      ["Уличная обувь","Ты выбираешь размер обуви.","Модель «Двор»","21 покупатель оформляет эту пару","Замша","Размер 39","Добавить"],
+      ["Клуб настолок","Ты проверяешь загруженность встречи.","Вечер стратегий","Почти все места разобрали","8 столов","Начало в 19:00","Забронировать"]
     ]
   },
   {
@@ -1248,43 +1297,47 @@ function escapeScreen(value) {
   return value.replace(/[&<>"']/g, char=>entities[char]);
 }
 
-function renderCatalogScreen(layout, fields, variant, color) {
+function renderCatalogScreen(layout, fields, variant, color, opts = {}) {
   const [app, , heading, target, first, second, action] = fields.map(escapeScreen);
-  const card = (text, hot = false)=>`<div class="m-card"${hot ? " data-hot" : ""}>${text}</div>`;
-  const button = (text, hot = false)=>`<div class="m-btn" style="background:${color}"${hot ? " data-hot" : ""}>${text}</div>`;
-  const muted = (text, hot = false)=>`<div class="m-mut" style="padding:10px 6px"${hot ? " data-hot" : ""}>${text}</div>`;
-  const placed = (trap, details = [card(first), card(second)])=>{
-    const order = details.slice();
-    order.splice(variant % (order.length + 1), 0, trap);
-    return order.join("");
-  };
+  const hot = on => on ? " data-hot" : "";
+  // Every row carries the same kind of trailing control, so the answer is never the only row that looks different.
+  const row = (text, right, on = false) => `<div class="m-card m-rowx"${hot(on)}><span>${text}</span>${right}</div>`;
+  const chev = '<span class="m-chev" aria-hidden="true">›</span>';
+  const chk = on => `<span class="m-chk${on ? " on" : ""}" aria-hidden="true">${on ? "✓" : ""}</span>`;
+  const btn = (text, on = false) => `<div class="m-btn" style="background:${color}"${hot(on)}>${text}</div>`;
+  const alt = text => `<div class="m-btn m-btn2" style="color:${color};border-color:${color}">${text}</div>`;
+  const fine = (text, on = false) => `<div class="m-fine"${hot(on)}>${text}</div>`;
+  const mix = (items, trap) => { const o = items.slice(); o.splice(opts.top ? 0 : variant % (o.length + 1), 0, trap); return o.join(""); };
+  const legal = ["Условия сервиса · Политика конфиденциальности", "Оплата защищена · Чек придёт на почту", "Отменить можно в профиле", "Цены указаны с НДС"][variant % 4];
   let body;
   switch (layout) {
     case "option":
-      body = placed(`<div class="m-card m-rowx" data-hot><span>${target}</span><span class="m-chk on" aria-hidden="true">✓</span></div>`) + button(action);
+      body = mix([row(first, chk(true)), row(second, chk(variant % 2 === 0))], row(target, chk(true), true)) + btn(action);
       break;
     case "offer":
-      body = `<div class="m-card eye-offer" style="--accent:${color}"><strong>${heading}</strong><div>${first}</div></div>`
-        + (variant % 2 ? muted(target, true) + card(second) + button(action) : card(second) + button(action) + muted(target, true));
-      break;
-    case "checkout":
-      body = placed(card(target, true)) + button(action);
+      body = `<div class="m-card eye-offer" style="--accent:${color}"><strong>${heading}</strong><div>${first}</div><div class="m-mut">${second}</div></div>`
+        + btn(action) + mix([fine(legal)], fine(target, true));
       break;
     case "dialog":
-      body = card(first) + card(second) + `<div class="eye-dialog">${button(action)}${muted(target, true)}</div>`;
+      body = row(first, chev) + row(second, chev) + `<div class="eye-dialog">${btn(action)}${mix([fine(legal)], fine(target, true))}</div>`;
       break;
     case "settings":
-      body = placed(card(target, true)) + button(action);
+      body = mix([row(first, chev), row(second, chev)], row(target, chev, true)) + btn(action);
       break;
-    case "results":
-      body = placed(card(target, true)) + button(action);
+    case "action": {
+      const parts = target.split(" · ");
+      body = row(first, chev) + row(second, chev) + btn(parts[0], true) + alt(action) + (parts[1] ? fine("«" + parts[0] + "»: " + parts[1]) : fine(legal));
       break;
-    case "action":
-      body = card(first) + card(second) + button(target, true) + card(action);
-      break;
+    }
+    default: // checkout, results
+      body = mix([row(first, chev), row(second, chev)], row(target, chev, true)) + btn(action);
   }
+  const v = variant % 3;
+  const hero = v === 0 ? `<div class="m-hero" style="background:${color}14;color:${color}" aria-hidden="true">${app[0]}</div>` : "";
+  const search = v === 1 && (layout === "results" || layout === "checkout") ? `<div class="m-search" aria-hidden="true">Поиск</div>` : "";
+  const tabs = v === 2 ? `<div class="m-tabs" aria-hidden="true"><i style="background:${color}"></i><i></i><i></i><i></i></div>` : "";
   return `${S}<div class="m-hd"><span class="lg" style="background:${color}">${app[0]}</span>${app}</div>
-    <div class="m-b">${layout === "offer" ? "" : `<strong class="eye-screen-title">${heading}</strong>`}${body}</div>`;
+    <div class="m-b">${search}${hero}${layout === "offer" ? "" : `<strong class="eye-screen-title">${heading}</strong>`}${body}</div>${tabs}`;
 }
 
 const ORIGINAL_LEVEL_COUNT = L.length;
@@ -1292,7 +1345,8 @@ for (const [groupIndex, {name, why, fix, layout, screens}] of LEVEL_GROUPS.entri
   for (const [variant, fields] of screens.entries()) {
     const [app, task] = fields;
     const color = SCREEN_COLORS[(groupIndex + variant) % SCREEN_COLORS.length];
-    L.push({app, task, name, why, fix, html:()=>renderCatalogScreen(layout, fields, variant, color)});
+    const top = /сортировка/i.test(name);
+    L.push({app, task, name, why, fix, html:()=>renderCatalogScreen(layout, fields, variant, color, {top})});
   }
 }
 
@@ -1307,7 +1361,7 @@ const campaignTags = [...originalTags,...LEVEL_GROUPS.flatMap((group, i)=>group.
 const extraCases = [[5,0,"Контраст основного действия","Ты пытаешься сохранить форму. Какой элемент трудно прочитать?","Форма готова","Сохранить","Имя: Анна","Язык: русский","Отмена","Текст почти сливается с фоном, поэтому основное действие трудно найти.","Использовать цвет текста и фон с достаточным контрастом."],[5,1,"Ошибка обозначена только цветом","Ты не можешь отправить форму. Что мешает понять, какое поле исправить?","Настройки профиля","Почта: anna@","Имя: Анна","Город: Ереван","Сохранить","Поле отмечено только цветом, без текста об ошибке.","Добавить конкретное сообщение рядом с полем и связать его с полем формы."],[5,2,"Подпись поля пропадает","Ты вернулась к заполненной форме. У какого поля больше нельзя понять назначение?","Данные доставки","12","Город: Ереван","Улица: Абовяна","Далее","Название поля было только подсказкой. После ввода «12» непонятно, что это за число.","Оставить видимую подпись «Номер дома» над значением."],[4,0,"Неясный текст кнопки","Вы редактируете черновик. Какая надпись не объясняет, изменится ли опубликованный материал?","Изменения в статье","Готово","Черновик изменён","Публичная версия уже есть","Назад","«Готово» не говорит, сохранится черновик или обновится публикация.","Подписывать действия по результату: «Сохранить черновик» и «Обновить публикацию»."],[4,1,"Сообщение без следующего шага","Ты не можешь загрузить файл. Какой элемент не помогает исправить проблему?","Загрузка резюме","Что-то пошло не так","Резюме.pdf · 28 МБ","Документ не загружен","Выбрать другой файл","Это сообщение не объясняет ни причину, ни способ продолжить.","Если причина известна, назвать её: «Файл больше 20 МБ. Выбери файл меньшего размера»."],[4,2,"Непонятный объём удаления","Ты хочешь удалить только свою копию. Где формулировка не даёт понять, кого затронет действие?","Удаление сообщения","Удалить","Чат с коллегой","В этом чате два участника","Отмена","У действия не обозначен объём: только для себя или для всех участников.","Развести варианты и явно назвать последствия каждого."],[3,0,"Декоративный заголовок перехватывает внимание","Ты открыла экран, чтобы узнать время отправления. Какой блок отвлекает от главной задачи?","Твой билет","ПУТЕШЕСТВИЕ НАЧИНАЕТСЯ ЗДЕСЬ!","Отправление: 14:35","Посадка: платформа 2","Открыть билет","Декоративный текст крупнее времени и платформы, хотя не помогает с поездкой.","Сделать время и платформу первыми и самыми заметными."],[3,2,"Вторичное действие выглядит главным","Ты проверяешь адрес перед доставкой. Какое действие зрительно перетягивает внимание?","Адрес доставки","Удалить адрес","Ереван, ул. Абовяна, 12","Сохранить адрес","Назад","Удаление оформлено как самое заметное действие, хотя основная задача — сохранить адрес.","Сделать сохранение основным действием, а удаление отделить и оформить вторичным."],[3,3,"Статус скрыт под рекламным блоком","Ты ищешь причину, почему перевод ещё не дошёл. Какой элемент занял место, где ожидаешь статус?","Детали платежа","Премиум: больше возможностей","Перевод · 12 000 ₽","Ожидает проверки до 18:00","Скачать квитанцию","Промо перехватывает внимание у статуса и срока, нужных в этот момент.","Поставить статус и срок проверки рядом с суммой; рекламу вынести из этой части экрана."]];
 extraCases.forEach(([skill,tier,name,task,heading,target,first,second,action,why,fix],i)=>{
   campaignTags.push([skill,tier]);
-  L.push({app:"Практика", name, task, why, fix, html:()=>{
+  L.push({app:["Анкета","Профиль+","Доставим","Редактор","Работа рядом","Чат-Чат","Билетик","Адреса","ПлатиЛегко"][i]||"Анкета", name, task, why, fix, html:()=>{
     const e = escapeScreen;
     const card = (str, attr="")=>`<div class="m-card" ${attr}>${e(str)}</div>`;
     const targetCard = i === 0 ? `<div class="m-btn" data-hot style="background:#e4e7ed;color:#c3c7d0">${e(target)}</div>`
@@ -1355,12 +1409,15 @@ const morePractice = [
 [5,1,"Активная вкладка без подписи","Какая часть навигации не объясняет, где ты находишься?","Каталог","● ○ ○","Билеты на сегодня","Фильтры","Купить","Состояние передано только точками без названия и программной отметки.","Подписать вкладки и обозначить выбранную как текущую."],
 [5,3,"Движение без управления","Ты пытаешься прочитать объявление до его исчезновения.","Главная страница клуба","Автопрокрутка каждые две секунды · паузы нет","Новости","Расписание","Открыть контакты","Нельзя остановить движение, чтобы дочитать текст.","Добавить паузу, уважать настройку уменьшенного движения и дать ручное управление."]
 ];
+const PRACTICE_APPS=["Букетная","Оливка","Йога рядом","Стол у окна","Списки","Кружки района","Мастер за 15","Курсовед","Полис в путь","Город-гид","Посылкин","Документы онлайн","Отчёты","Заявка","Заказы","Транспорт города","Афиша","Клуб соседей"];
 morePractice.forEach(([skill,tier,name,task,heading,target,first,second,action,why,fix],i)=>{
   campaignTags.push([skill,tier]);
   const layout = skill===1 && i<5 ? "option" : skill===3 || (skill===4 && i%3!==1) ? "action" : skill===0 && i!==1 ? "offer" : "checkout";
-  L.push({app:"Практика навыка",name,task,why,fix,html:()=>renderCatalogScreen(layout,["Практика навыка",task,heading,target,first,second,action],i,SCREEN_COLORS[i%SCREEN_COLORS.length])});
+  const app=PRACTICE_APPS[i]||"Сервис";
+  L.push({app,name,task,why,fix,html:()=>renderCatalogScreen(layout,[app,task,heading,target,first,second,action],i,SCREEN_COLORS[i%SCREEN_COLORS.length])});
 });
 const CAMPAIGN = L.map((_,i)=>i).sort((a,b)=>campaignTags[a][1]-campaignTags[b][1] || a-b);
+const levelNo = i => CAMPAIGN.indexOf(i) + 1; // numbers follow the campaign order, not the internal id
 
 /* ---------- telegram + storage ---------- */
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
@@ -1805,7 +1862,11 @@ function requestRun(mode,n,list,library=false,skillFilter=null) {
     "Читай разбор сколько нужно. Дальше ты переходишь по кнопке."];
   if (sample.some(idx=>L[idx].answers)) items.splice(1,0,"На сложных экранах нужно отметить несколько элементов.");
   if (marathon) items.splice(items.length-1,0,"Если время выйдет до того, как найдёшь все ответы, потеряешь жизнь.");
-  presentRules(title,intro,items,()=>startRun(mode,n,list,library,skillFilter));
+  const seenKey=KEY+"-rules-"+(marathon ? "marathon" : library ? "campaign" : mode==="single" ? "single" : "daily");
+  let known=false; try { known=localStorage.getItem(seenKey)==="1"; } catch (_) {}
+  const go=()=>{ try { localStorage.setItem(seenKey,"1"); } catch (_) {} startRun(mode,n,list,library,skillFilter); };
+  if (known) return go(); // learn by doing: the rules card shows once per mode
+  presentRules(title,intro,items,go);
 }
 function startCampaign(selected,skill=null) {
   const scope=skill===null ? CAMPAIGN : CAMPAIGN.filter(i=>campaignTags[i][0]===skill);
@@ -1845,8 +1906,8 @@ function openLevels(selected) {
       button.type = "button";
       button.className = "level-number";
       button.dataset.state = campaign[i];
-      button.textContent = (campaign[i]===2 ? "✓ " : wasSeen(i) ? "· " : "") + (i+1);
-      button.setAttribute("aria-label", "Уровень " + (i+1) + ": " + L[i].app + (campaign[i]===2 ? ", найдено" : wasSeen(i) ? ", уже просмотрено" : ""));
+      button.textContent = (campaign[i]===2 ? "✓ " : wasSeen(i) ? "· " : "") + levelNo(i);
+      button.setAttribute("aria-label", "Уровень " + levelNo(i) + ": " + L[i].app + (campaign[i]===2 ? ", найдено" : wasSeen(i) ? ", уже просмотрено" : ""));
       button.onclick = ()=>startCampaign(i);
       if (i===selected) focus=button;
       grid.appendChild(button);
@@ -2456,7 +2517,7 @@ function stageProgress(r) {
 function meta(){
   const stage=stageProgress(run);
   $("p-report").hidden=run.mode==="single" && !run.library;
-  $("p-stage").textContent=stage.title+" · "+stage.current+"/"+stage.total;
+  $("p-stage").textContent=stage.current+"/"+stage.total; $("p-report").setAttribute("aria-label",stage.title+": "+stage.current+" из "+stage.total);
   $("p-left").textContent=stage.remaining ? "Осталось: "+stage.remaining : "Этап завершён";
   const meter=$("p-progress"); meter.max=stage.total; meter.value=stage.done;
   const m=$("p-meta");
@@ -2468,11 +2529,13 @@ function meta(){
 function startRound(){
   const idx=run.list[run.i], lv=L[idx]; show("v-play");
   setPausedUI(false); $("p-pause").hidden=false;
-  $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+(idx+1) : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
+  $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+levelNo(idx) : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
   $("p-app").textContent = lv.app; meta();
   const instruction="<b>"+roundPrompt(idx)+"</b>";
+  let coached=true; try { coached=localStorage.getItem(KEY+"-coach")==="1"; } catch (_) {}
   $("p-task").innerHTML = lv.task+" "+instruction+(lv.answers
-    ? '<span class="multi-count" id="multi-count">Найдено 0 из '+lv.answers.length+'</span>' : "");
+    ? '<span class="multi-count" id="multi-count">Найдено 0 из '+lv.answers.length+'</span>' : "")
+    + (coached ? "" : '<span class="coach">Нажимай прямо на элемент внутри экрана телефона. Промах отнимает 3 секунды.</span>');
   const ph=$("phone"); ph.innerHTML = `<div class="m">${lv.html()}</div>`;
   const stop = lv.init ? lv.init(ph) : null;
   markSeen(idx);
@@ -2490,7 +2553,8 @@ function startRound(){
       else haptic("ok");
     } else if (hot) finishRound(true, hot); else { g.pen+=CONFIG.penalty; g.miss++; haptic("bad");
       const r=ph.getBoundingClientRect(); const m=document.createElement("div"); m.className="miss"; m.style.left=(e.clientX-r.left)+"px"; m.style.top=(e.clientY-r.top)+"px"; ph.appendChild(m); setTimeout(()=>m.remove(),700);
-      const p=document.createElement("div"); p.className="pen"; p.textContent="−"+CONFIG.penalty+" сек"; ph.appendChild(p); setTimeout(()=>p.remove(),1000); } };
+      const p=document.createElement("div"); p.className="pen"; p.textContent="−"+CONFIG.penalty+" сек"; ph.appendChild(p); setTimeout(()=>p.remove(),1000);
+      ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); } };
   tick();
 }
 const ARC=2*Math.PI*24;
@@ -2537,6 +2601,9 @@ function finishRound(found, hot){
   } else if (hot) ringOn(hot);
   res.xp=profileRound(res,performance.now()-g.t0);
   run.earned+=res.xp;
+  try { localStorage.setItem(KEY+"-coach","1"); } catch (_) {}
+  run.combo = found ? (run.combo||0)+1 : 0;
+  if (found && hot) celebrate(hot, res.xp, run.combo);
   run.res.push(res);
   if (run.library) saveCampaign(res.idx, found);
   if (found && !run.library) {
@@ -2558,6 +2625,14 @@ function finishRound(found, hot){
   meta();
   const round = g;
   setTimeout(()=>{ if (g === round) openSheet(res); }, 850);
+}
+function celebrate(hot, xp, combo){
+  const ph=$("phone"), r=ph.getBoundingClientRect(), h=hot.getBoundingClientRect();
+  hot.classList.add("hit");
+  const f=document.createElement("div"); f.className="float-xp";
+  f.textContent=(xp ? "+"+xp+" XP" : "Найдено") + (combo>=2 ? " · серия ×"+combo : "");
+  f.style.left=(h.left-r.left+h.width/2)+"px"; f.style.top=Math.max(8,h.top-r.top-34)+"px";
+  ph.appendChild(f); setTimeout(()=>f.remove(),1200);
 }
 function lastRound(){ return (run.mode==="marathon" && run.lives<=0) || run.i>=run.list.length-1; }
 function openSheet(res){
@@ -2624,7 +2699,7 @@ function summary(r){
   const nextCampaign = r.library && r.skillFilter!=null && nextLevel===undefined ? nextUnseen() : undefined;
   const hasNext = nextLevel !== undefined || nextCampaign !== undefined;
   $("u-details").open=!session;
-  $("u-kind").textContent = r.library ? (session ? (r.skillFilter == null ? "Кампания" : CAMPAIGN_SKILLS[r.skillFilter]) : "Уровень " + (selected + 1)) : r.mode==="marathon" ? "Марафон" : r.mode==="single" ? "Тренировка" : "Пазл №"+r.n;
+  $("u-kind").textContent = r.library ? (session ? (r.skillFilter == null ? "Кампания" : CAMPAIGN_SKILLS[r.skillFilter]) : "Уровень " + levelNo(selected)) : r.mode==="marathon" ? "Марафон" : r.mode==="single" ? "Тренировка" : "Пазл №"+r.n;
   if (r.mode==="marathon") { $("u-score").innerHTML = score+" <span>"+(score%10===1&&score%100!==11?"находка":"найдено")+"</span>";
     $("u-sub").textContent = res.length===L.length ? "Все экраны пройдены без повторов." : r.record ? "Новый рекорд! Подряд, пока не кончились жизни." : "Рекорд — "+(st.bestRun||0)+". Попробуешь побить?"; }
   else { $("u-score").innerHTML = score+" <span>из "+res.length+"</span>";
@@ -2640,8 +2715,7 @@ function summary(r){
   $("u-copy").onclick = ()=>copyResult(shareData);
   track("result_view", {mode:r.mode, state:r.saved ? "saved" : "current"});
   $("u-share").hidden = $("u-copy").hidden = !!r.library || !!r.stopped;
-  $("u-more").classList.toggle("primary", !!r.library);
-  $("u-more").classList.toggle("ghost", !r.library);
+  $("u-more").classList.add("primary");
   $("u-more").hidden = !!r.library && !hasNext;
   const unfinishedPuzzle=r.stopped && (r.mode==="daily" || r.mode==="archive");
   $("u-more").textContent = unfinishedPuzzle ? (r.mode==="daily" ? "Продолжить пазл" : "Начать пазл заново") : r.library ? (nextCampaign===undefined ? "Продолжить игру" : "Перейти в кампанию") : r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
