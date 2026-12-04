@@ -115,11 +115,44 @@ button{font:inherit;color:inherit;cursor:pointer}
 .assessment-screen{border-left:4px solid var(--ink)}
 .assessment-answers{display:grid;gap:10px;margin:16px 0}
 .assessment-answers .btn{justify-content:flex-start;text-align:left;line-height:1.35}
-.builder-palette,.builder-layout{display:grid;gap:8px;margin:12px 0}
-.builder-item,.builder-slot{text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;min-height:46px}
-.builder-item[aria-pressed=true]{outline:2px solid var(--ink)}
-.builder-slot{border-style:dashed}
-.builder-feedback{color:var(--muted);margin-top:6px}
+
+.builder-layout,.board-workshop,.board-inspector,.board-presets{display:grid;gap:8px;margin:12px 0}
+.builder-item{text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;min-height:46px}
+.board-title{font-size:1.15rem;margin:18px 0 4px}
+.board-goal{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.board-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.board-tool{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:5px;font-size:.78rem;touch-action:none;user-select:none}
+.board-tool[aria-pressed=true]{outline:2px solid var(--ink)}
+.board-help{color:var(--muted);font-size:.82rem;margin:4px 0}
+.board-phone{width:min(100%,350px);margin:2px auto;border:6px solid #293042;border-radius:22px;background:#fff;color:#20263a;overflow:hidden;box-shadow:0 12px 24px #0003}
+.board-status{display:flex;white-space:pre;justify-content:center;font:600 .66rem var(--mono);padding:7px 10px 1px;color:#344054}
+.board-nav{padding:6px 12px;font-size:.8rem;font-weight:700;border-bottom:1px solid #ececf0}
+.board-scene{height:84px;display:grid;place-items:center;background:#f8eee2}
+.board-scene svg{width:100%;height:84px}
+.board-scene.scene-onboard{background:#e9f5eb}
+.board-scene.scene-address{background:#eff1fc}
+.board-stack{display:grid;gap:4px;padding:8px 10px 11px}
+.board-slot{width:100%;border:1px solid transparent;border-radius:8px;padding:2px;min-height:35px;text-align:left;background:#fff;overflow-wrap:anywhere;color:#20263a}
+.board-empty{border:1px dashed #9caabf;text-align:center;background:#f6f8fc}
+.board-has-part{touch-action:none;user-select:none}
+.board-slot[aria-pressed=true],.board-slot.board-over{outline:2px solid #2347d6;outline-offset:-1px}
+.board-placeholder{font-size:.72rem;color:#4e6077}
+.board-preview{display:block;padding:4px 6px;line-height:1.25;font-size:.82rem}
+.board-title.board-slot{font-size:inherit;margin:0}
+.board-title .board-preview{font-size:1.14rem;font-weight:800}
+.board-primary .board-preview{border-radius:8px;text-align:center;padding:7px;font-weight:700}
+.board-link .board-preview{text-decoration:underline}
+.board-error .board-preview{border-left:3px solid currentColor}
+.board-input-preview{display:block;border:1px solid #a7b0bd;border-radius:6px;padding:4px 6px;margin-top:4px;color:#535e72}
+.board-inspector h3{margin:0}
+.board-inspector label{font-weight:650;font-size:.87rem}
+.board-inspector textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px}
+.board-presets .btn{padding:8px 10px;min-height:44px;justify-content:flex-start;text-align:left;font-size:.84rem}
+.board-colors{display:flex;gap:6px;flex-wrap:wrap}
+.board-colors input,.board-swatch{width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:8px}
+.board-drag-ghost{position:fixed;z-index:200;pointer-events:none;border:1px solid var(--ink);border-radius:8px;background:var(--card);padding:8px;max-width:175px;font-size:.8rem;box-shadow:0 6px 18px #0005}
+.board-checks{padding-left:17px;font-size:.9rem}
+.board-checks li{margin:4px 0}
 .assessment-breakdown{padding-left:20px}
 .assessment-breakdown li{margin:10px 0}
 .assessment-overall{border-color:var(--ink)}
@@ -1424,86 +1457,269 @@ const ASSESSMENT_BANK = [
 ]
 ];
 let assessment = null;
-const BUILD_CASES = [["Карточка товара","Помоги покупателю понять цену и уверенно добавить товар в корзину.","Рюкзак «Город» · фото товара · доставка по городу",[["Заголовок",["Городской рюкзак","Лучшее предложение месяца"],"Название помогает понять, какой товар открыт."],["Цена и условия",["3 900 ₽ · доставка 300 ₽","Всего от 325 ₽ в месяц"],"Покажи полную цену и отдельную стоимость доставки."],["Главное действие",["Добавить в корзину","Да, хочу выгоду"],"CTA задаёт точное ожидание следующего шага."],["Вторичное действие",["Посмотреть размеры","Скрыть условия доставки"],"Вторичное действие помогает принять решение, не прячет условия."]]],["Первый вход в магазин","Дай новому пользователю начать покупки без лишних вопросов и обязательной регистрации.","Приложение «Соседний магазин» · первый запуск",[["Заголовок",["Продукты из магазинов рядом","Добро пожаловать в цифровое будущее"],"Заголовок быстро объясняет, что человек получит."],["Настройка, если нужна",["Указать район для наличия","Ввести паспортные данные"],"Запрашивай данные, которые нужны сейчас; район достаточно точен."],["Главное действие",["Посмотреть товары","Зарегистрироваться, чтобы продолжить"],"Каталог должен быть доступен без обязательного аккаунта."],["Альтернативный путь",["Пропустить выбор района","Нет, я не хочу экономить"],"Нейтральный пропуск сохраняет свободу выбора без упрёка."]]],["Форма адреса из дизайн-системы","Собери форму, где можно исправить ошибку и завершить заказ с клавиатуры.","Оплата · контакт и адрес",[["Поле",["Input с постоянной подписью «Номер дома»","Input, где подпись есть только в placeholder"],"Подпись остаётся после ввода и сообщает назначение поля."],["Состояние ошибки",["Токен Error + текст «Укажи номер дома»","Только красная граница"],"Текст объясняет ошибку даже без различения цвета."],["Главное действие",["Primary · «Сохранить адрес»","Primary · «Всё»"],"Тип действия и ясная подпись сообщают результат."],["Управление фокусом",["Показать фокус и перевести его к первому неверному полю","Спрятать обводку и оставить фокус на кнопке"],"Заметный фокус и переход к ошибке помогают пользоваться формой с клавиатуры."]]]];
-let builder = null;
+
+const BUILD_TYPES = {
+  title:["Заголовок","#20263a","Заг"],detail:["Описание","#36425c","Aa"],primary:["Кнопка","#2347d6","▶"],
+  link:["Ссылка","#2347d6","↗"],input:["Поле","#20263a","▭"],error:["Ошибка","#9e2926","!"]
+};
+const BUILD_CASES = [
+  {title:"Карточка товара",goal:"Дай покупателю понять, что он покупает и сколько заплатит. Добавь понятный путь в корзину.",nav:"Рюкзаки",scene:"product",required:["title","detail","primary"],order:[["title","detail","Назови товар до цены."],["detail","primary","Покажи цену и условия до основной кнопки."]],
+    copy:{title:["Городской рюкзак","Рюкзак «Город»"],detail:["3 900 ₽ · доставка 300 ₽","Рюкзак 3 900 ₽, доставка 300 ₽"],primary:["Добавить в корзину","В корзину"],link:["Проверить размеры","Условия доставки"],input:["Количество"],error:["Выбери количество"]}},
+  {title:"Онбординг магазина",goal:"Дай новому покупателю открыть каталог, не создавая аккаунт. Запрашивай только то, что нужно сейчас.",nav:"Соседний магазин",scene:"onboard",required:["title","detail","primary","link"],order:[["title","primary","Сначала объясни ценность, потом предложи действие."],["primary","link","Сделай пропуск вторичным, но заметным."]],
+    copy:{title:["Продукты из магазинов рядом","Найди продукты рядом с домом"],detail:["Укажи район, чтобы увидеть наличие","Район поможет показать ближайшие магазины"],primary:["Посмотреть товары","Открыть каталог"],link:["Пропустить выбор района","Не сейчас"],input:["Район"],error:["Укажи район или пропусти этот шаг"]}},
+  {title:"Адрес доставки",goal:"Собери понятную форму. Помоги исправить ошибку и сохранить адрес без догадок.",nav:"Доставка",scene:"address",required:["title","input","error","primary"],order:[["input","error","Поставь объяснение после поля."],["error","primary","Сообщи об ошибке до действия сохранения."]],
+    copy:{title:["Адрес доставки","Куда доставить заказ?"],detail:["Город: Ереван","Проверь номер дома"],primary:["Сохранить адрес","Подтвердить адрес доставки"],link:["Выбрать другой адрес"],input:["Номер дома","Дом и корпус"],error:["Укажи номер дома","Не заполнен номер дома"]}}
+];
+const BUILD_COLORS = ["#20263a","#2347d6","#075c50","#944618","#9e2926","#95a0af"];
+const BUILD_SLOTS = 6;
+const BUILDER_KEY = KEY + "-canvas-v1";
+let builder=null, boardDrag=null, boardIgnoreUntil=0;
 function buildNode(tag,txt,cls) {
   const el=document.createElement(tag); el.textContent=txt;
   if (cls) el.className=cls;
   if (tag==="button") el.type="button";
   return el;
 }
-function openBuilder(index=null) {
-  builder=index===null ? null : {index,slots:Array(4).fill(null),choice:null,done:false,order:shuffle(Array.from({length:8},(_,i)=>i))};
+function validBoardColor(value) { return typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value); }
+function boardLuminance(value) {
+  const colors=value.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(n=>n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4));
+  return .2126*colors[0]+.7152*colors[1]+.0722*colors[2];
+}
+function boardContrast(a,b) {
+  const x=boardLuminance(a), y=boardLuminance(b);
+  return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+}
+function boardTextColor(color) { return boardContrast(color,"#ffffff")>=boardContrast(color,"#000000")?"#ffffff":"#000000"; }
+function readBoard(index) {
+  const raw=(readLocal(BUILDER_KEY) || {})[index];
+  return Array.from({length:BUILD_SLOTS},(_,i)=>{
+    const entry=raw?.[i], type=entry?.type;
+    return type && Object.hasOwn(BUILD_TYPES,type) && typeof entry.text==="string" && validBoardColor(entry.color)
+      ? {type,text:entry.text.slice(0,110),color:entry.color}
+      : null;
+  });
+}
+function saveBoard() {
+  if (!builder) return;
+  const decks=readLocal(BUILDER_KEY) || {};
+  decks[builder.index]=builder.slots;
+  writeLocal(BUILDER_KEY,decks);
+}
+function openBuilder(index=null,reset=false) {
+  if (boardDrag) clearBoardDrag();
+  builder=index===null ? null : {index,slots:reset?Array(BUILD_SLOTS).fill(null):readBoard(index),choice:null,selected:null,feedback:false};
+  if (builder && reset) saveBoard();
   renderBuilder();
 }
-function placeBuilder(slot,id) {
-  if (!builder || builder.done || !Number.isInteger(id) || id<0 || id>=8) return;
-  const previous=builder.slots.indexOf(id);
-  if (previous!==-1) builder.slots[previous]=null;
-  builder.slots[slot]=id;
-  builder.choice=null; renderBuilder("slot-"+slot);
+function defaultBoardPart(type,task) { return {type,text:task.copy[type][0],color:BUILD_TYPES[type][1]}; }
+function placeBuilder(dest, selection=builder?.choice) {
+  if (!builder || !selection || !Number.isInteger(dest) || dest<0 || dest>=BUILD_SLOTS) return false;
+  if (selection.type && Object.hasOwn(BUILD_TYPES,selection.type)) {
+    builder.slots[dest]=defaultBoardPart(selection.type,BUILD_CASES[builder.index]);
+  } else if (Number.isInteger(selection.from) && builder.slots[selection.from]) {
+    const item=builder.slots[selection.from];
+    builder.slots[selection.from]=builder.slots[dest];
+    builder.slots[dest]=item;
+  } else return false;
+  builder.selected=dest; builder.choice=null; builder.feedback=false; saveBoard();
+  renderBuilder("builder-slot-"+dest);
+  return true;
+}
+function selectBoardSlot(i) {
+  if (builder.choice && placeBuilder(i)) return;
+  if (!builder.slots[i]) return;
+  builder.selected=i; renderBuilder("builder-slot-"+i);
+}
+function updateBoardPart(changes) {
+  const index=builder?.selected, part=builder?.slots[index];
+  if (!part) return;
+  if (typeof changes.text==="string") part.text=changes.text.slice(0,110);
+  if (validBoardColor(changes.color)) part.color=changes.color;
+  builder.feedback=false; saveBoard();
+  const live=document.getElementById("builder-slot-"+index);
+  if (live) paintBoardPart(live,part,index);
+  const notes=document.getElementById("builder-notes");
+  if (notes) notes.hidden=true;
+}
+function boardChecklist(task,slots) {
+  const filled=slots.filter(Boolean);
+  const position=type=>slots.findIndex(x=>x?.type===type && x.text.trim());
+  return [
+    ...task.required.map(type=>[position(type)>=0,BUILD_TYPES[type][0]+": добавь непустой компонент для этой задачи."]),
+    ...task.order.map(([a,b,tip])=>[position(a)>=0 && position(b)>=0 && position(a)<position(b),tip]),
+    [filled.filter(x=>x.type==="primary").length===1,"Используй одну главную кнопку, чтобы не конкурировали два основных действия."],
+    [!!filled.length && filled.every(x=>x.type==="primary" || boardContrast(x.color,"#ffffff")>=4.5),"Проверь контраст текста на белом фоне (не ниже 4,5:1). Текст основной кнопки подбирается автоматически."]
+  ];
+}
+function paintBoardPart(target,item,index) {
+  target.innerHTML="";
+  target.className="board-slot"+(item?" board-has-part board-"+item.type:" board-empty");
+  target.dataset.boardSlot=String(index);
+  target.setAttribute("aria-label","Место "+(index+1)+(item ? ": "+BUILD_TYPES[item.type][0]+" — "+item.text : ", пусто"));
+  target.setAttribute("aria-pressed",builder.selected===index?"true":"false");
+  target.style.color=item && item.type!=="primary" ? item.color : "";
+  if (item) {
+    target.dataset.boardFrom=String(index);
+    const content=buildNode("span",item.text || "Без текста","board-preview");
+    if (item.type==="primary") { content.style.background=item.color; content.style.color=boardTextColor(item.color); }
+    if (item.type==="input") content.appendChild(buildNode("span","Например…","board-input-preview"));
+    target.appendChild(content);
+  } else {
+    delete target.dataset.boardFrom;
+    target.appendChild(buildNode("span","＋ Место "+(index+1),"board-placeholder"));
+  }
+}
+function boardScene(scene) {
+  const illustrations={
+    product:'<svg viewBox="0 0 260 104" role="img" aria-label="Рюкзак на светлом фоне"><circle cx="130" cy="51" r="49" fill="#ffdaab"/><ellipse cx="130" cy="91" rx="45" ry="7" fill="#edc49e"/><path d="M113 32v-7a17 17 0 0 1 34 0v7" fill="none" stroke="#51342c" stroke-width="6"/><rect x="96" y="27" width="68" height="61" rx="17" fill="#aa5639"/><rect x="105" y="55" width="50" height="26" rx="8" fill="#783f31"/><path d="M110 62h40" stroke="#ffb98a" stroke-width="3"/></svg>',
+    onboard:'<svg viewBox="0 0 260 104" role="img" aria-label="Сумка с продуктами"><circle cx="130" cy="52" r="47" fill="#bee8c7"/><path d="M122 43c-24-7-18-26 0-29 15 7 19 20 0 29" fill="#428f5e"/><circle cx="149" cy="32" r="14" fill="#ff815e"/><path d="M99 37h63l-8 54h-47z" fill="#efd7a0"/><path d="M113 40v-6a17 17 0 0 1 34 0v6" fill="none" stroke="#8b613d" stroke-width="4"/><path d="M107 52h49" stroke="#c69559" stroke-width="2"/></svg>',
+    address:'<svg viewBox="0 0 260 104" role="img" aria-label="Карта с отметкой адреса"><rect x="59" y="8" width="141" height="89" rx="12" fill="#e8ecff"/><path d="M71 32h118m-119 45 120-39M99 18v68m57-68v68" fill="none" stroke="#fff" stroke-width="6"/><path d="M130 80c-13-13-23-26-23-39a23 23 0 0 1 46 0c0 13-10 26-23 39z" fill="#4559c2"/><circle cx="130" cy="41" r="8" fill="#fff"/></svg>'
+  };
+  const el=buildNode("div","","board-scene scene-"+scene);
+  el.innerHTML=illustrations[scene]; return el;
+}
+function clearBoardDrag() {
+  if (!boardDrag) return;
+  boardDrag.ghost?.remove();
+  boardDrag.over?.classList.remove("board-over");
+  boardDrag=null;
+}
+function bindBoardDrag(root) {
+  root.onpointerdown=e=>{
+    if (e.button!==0 || !e.target.closest || !builder) return;
+    const from=e.target.closest("[data-board-type],[data-board-from]");
+    if (!from) return;
+    clearBoardDrag();
+    const selection=from.dataset.boardType ? {type:from.dataset.boardType} : {from:Number(from.dataset.boardFrom)};
+    boardDrag={selection,x:e.clientX,y:e.clientY,id:e.pointerId,source:from,ghost:null,over:null};
+    from.setPointerCapture?.(e.pointerId);
+  };
+  root.onpointermove=e=>{
+    const d=boardDrag;
+    if (!d || d.id!==e.pointerId) return;
+    if (!d.ghost && Math.hypot(e.clientX-d.x,e.clientY-d.y)<7) return;
+    if (!d.ghost) {
+      d.ghost=buildNode("div",d.source.textContent,"board-drag-ghost");
+      document.body.appendChild(d.ghost);
+    }
+    d.ghost.style.left=(e.clientX+10)+"px"; d.ghost.style.top=(e.clientY+10)+"px";
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-board-slot]");
+    if (target!==d.over) {
+      d.over?.classList.remove("board-over"); d.over=target;
+      d.over?.classList.add("board-over");
+    }
+  };
+  root.onpointerup=e=>{
+    const d=boardDrag;
+    if (!d || d.id!==e.pointerId) return;
+    const slot=d.ghost ? document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-board-slot]") : null;
+    if (d.ghost) boardIgnoreUntil=performance.now()+220;
+    clearBoardDrag();
+    if (slot && root.contains(slot)) placeBuilder(Number(slot.dataset.boardSlot),d.selection);
+  };
+  root.onpointercancel=clearBoardDrag;
+}
+function boardInspector(root,task) {
+  const index=builder.selected, item=builder.slots[index];
+  if (!item) return;
+  const panel=buildNode("section","","board-inspector card");
+  panel.appendChild(buildNode("h3","Редактировать: "+BUILD_TYPES[item.type][0]));
+  const label=buildNode("label","Текст компонента"); label.htmlFor="builder-text";
+  const input=buildNode("textarea",""); input.id="builder-text"; input.maxLength=110; input.rows=2; input.value=item.text;
+  input.oninput=()=>updateBoardPart({text:input.value});
+  panel.appendChild(label); panel.appendChild(input);
+  const presets=buildNode("div","","board-presets");
+  task.copy[item.type].forEach(copy=>{
+    const btn=buildNode("button",copy,"btn ghost");
+    btn.onclick=()=>{input.value=copy;updateBoardPart({text:copy});}; presets.appendChild(btn);
+  });
+  panel.appendChild(presets);
+  const colorLabel=buildNode("label",item.type==="primary"?"Цвет кнопки":"Цвет текста");
+  colorLabel.htmlFor="builder-color"; panel.appendChild(colorLabel);
+  const colors=buildNode("div","","board-colors");
+  const picker=buildNode("input",""); picker.id="builder-color"; picker.type="color"; picker.value=item.color;
+  picker.oninput=()=>updateBoardPart({color:picker.value});
+  colors.appendChild(picker);
+  BUILD_COLORS.forEach(color=>{
+    const b=buildNode("button","","board-swatch"); b.style.background=color;
+    b.setAttribute("aria-label","Цвет "+color);
+    b.onclick=()=>{picker.value=color;updateBoardPart({color});}; colors.appendChild(b);
+  });
+  panel.appendChild(colors);
+  const controls=buildNode("div","","board-presets");
+  const move=buildNode("button","Переместить","btn ghost");
+  move.onclick=()=>{builder.choice={from:index};renderBuilder("builder-slot-"+index);}; controls.appendChild(move);
+  const remove=buildNode("button","Удалить","btn ghost");
+  remove.onclick=()=>{builder.slots[index]=null;builder.selected=null;builder.choice=null;builder.feedback=false;saveBoard();renderBuilder("builder-slot-"+index);}; controls.appendChild(remove);
+  panel.appendChild(controls); root.appendChild(panel);
 }
 function renderBuilder(focusId) {
   const root=$("builder-contents"); root.innerHTML="";
   $("builder-back").textContent=builder ? "Все задачи" : "На главную";
   $("builder-back").onclick=builder ? ()=>openBuilder() : home;
   if (!builder) {
-    root.appendChild(buildNode("p","Собери интерфейс из готовых компонентов. Можно перетащить элемент или сначала нажать на него, а затем на нужное место."));
+    root.appendChild(buildNode("p","Собери рабочий макет: выбери задачу, расставь компоненты, настрой цвет и напиши текст."));
     const list=buildNode("div","","builder-layout");
-    BUILD_CASES.forEach(([title,goal],i)=>{
-      const b=buildNode("button",title+": "+goal,"builder-item"); b.onclick=()=>openBuilder(i); list.appendChild(b);
+    BUILD_CASES.forEach((task,i)=>{
+      const b=buildNode("button",task.title+": "+task.goal,"builder-item"); b.onclick=()=>openBuilder(i); list.appendChild(b);
     });
     root.appendChild(list);
   } else {
-    const state=builder, [title,goal,preview,slots]=BUILD_CASES[state.index];
-    const labels=slots.flatMap(row=>row[1]);
-    root.appendChild(buildNode("h2",title));
-    root.appendChild(buildNode("p",goal));
-    const layout=buildNode("section","","card builder-layout");
-    layout.appendChild(buildNode("strong",preview));
-    slots.forEach(([name,choices,why],i)=>{
-      const id=state.slots[i], slot=buildNode("button",name+": "+(id===null?"выбери элемент":labels[id]),"builder-slot");
-      slot.id="slot-"+i; slot.disabled=state.done;
-      slot.onclick=()=>placeBuilder(i,state.choice);
-      slot.addEventListener("dragover",e=>{ if (!state.done) e.preventDefault(); });
-      slot.addEventListener("drop",e=>{
-        e.preventDefault();
-        const data=e.dataTransfer?.getData("application/x-eye-component");
-        if (data && /^\d$/.test(data)) placeBuilder(i,Number(data));
-      });
-      layout.appendChild(slot);
-      if (state.done) layout.appendChild(buildNode("div",(id===i*2?"✓ ":"✕ ")+why,"builder-feedback"));
+    const task=BUILD_CASES[builder.index];
+    root.appendChild(buildNode("h2",task.title,"board-title"));
+    root.appendChild(buildNode("p",task.goal,"board-goal"));
+    const workshop=buildNode("div","","board-workshop");
+    const palette=buildNode("div","","board-palette");
+    Object.entries(BUILD_TYPES).forEach(([type,[label,,icon]])=>{
+      const b=buildNode("button",icon+" "+label,"board-tool");
+      b.dataset.boardType=type; b.id="board-tool-"+type;
+      b.setAttribute("aria-pressed",builder.choice?.type===type?"true":"false");
+      b.onclick=()=>{if(performance.now()<boardIgnoreUntil)return;builder.choice={type};renderBuilder(b.id);};
+      palette.appendChild(b);
     });
-    root.appendChild(layout);
-    if (state.done) {
-      const score=state.slots.filter((id,i)=>id===i*2).length;
-      const result=buildNode("h2","Решение: "+score+" из "+slots.length); result.id="builder-result"; root.appendChild(result);
-      const actions=buildNode("div","","acts");
-      if (state.index+1<BUILD_CASES.length) {
-        const advance=buildNode("button","Следующая задача","btn primary wide"); advance.onclick=()=>openBuilder(state.index+1); actions.appendChild(advance);
+    workshop.appendChild(palette);
+    const help=buildNode("p",builder.choice?.type ? "Выбрано: "+BUILD_TYPES[builder.choice.type][0]+". Нажми на место на экране."
+      : builder.choice ? "Выбери новое место для компонента."
+      : "Перетащи компонент на экран или нажми на компонент, затем на место. Нажми на готовый элемент, чтобы отредактировать.","board-help");
+    help.setAttribute("role","status"); workshop.appendChild(help);
+    const phone=buildNode("section","","board-phone"); phone.setAttribute("aria-label","Макет экрана");
+    phone.appendChild(buildNode("div","9:41                         ▰ ▰ ▮","board-status"));
+    phone.appendChild(buildNode("div","‹   "+task.nav,"board-nav"));
+    phone.appendChild(boardScene(task.scene));
+    const stack=buildNode("div","","board-stack");
+    builder.slots.forEach((item,i)=>{
+      const b=buildNode("button","","board-slot"); b.id="builder-slot-"+i;
+      paintBoardPart(b,item,i);
+      b.onclick=()=>{if(performance.now()>=boardIgnoreUntil)selectBoardSlot(i);};
+      stack.appendChild(b);
+    });
+    phone.appendChild(stack); workshop.appendChild(phone);
+    boardInspector(workshop,task);
+    const check=buildNode("button","Проверить экран","btn primary wide");
+    check.onclick=()=>{builder.feedback=true;renderBuilder("builder-review");}; workshop.appendChild(check);
+    if (builder.feedback) {
+      const checks=boardChecklist(task,builder.slots);
+      const review=buildNode("section","","card"); review.id="builder-notes";
+      const heading=buildNode("h3","Проверки макета: "+checks.filter(x=>x[0]).length+" из "+checks.length);
+      heading.id="builder-review"; heading.tabIndex=-1; review.appendChild(heading);
+      const list=buildNode("ul","","board-checks");
+      checks.forEach(([good,tip])=>list.appendChild(buildNode("li",(good?"✓ ":"○ ")+tip)));
+      review.appendChild(list);
+      review.appendChild(buildNode("p","Проверяем структуру и контраст. Свои формулировки перечитай как пользователь: ясно ли, что произойдёт после нажатия?","board-help"));
+      if (builder.index+1<BUILD_CASES.length) {
+        const nextTask=buildNode("button","Следующая задача","btn ghost"); nextTask.onclick=()=>openBuilder(builder.index+1); review.appendChild(nextTask);
       }
-      const retry=buildNode("button","Попробовать ещё раз","btn ghost wide"); retry.onclick=()=>openBuilder(state.index); actions.appendChild(retry); root.appendChild(actions);
-    } else {
-      root.appendChild(buildNode("h3","Компоненты и тексты"));
-      const choices=buildNode("div","","builder-palette");
-      state.order.forEach(id=>{
-        const b=buildNode("button",labels[id],"builder-item");
-        b.id="item-"+id; b.draggable=true; b.setAttribute("aria-pressed",state.choice===id?"true":"false");
-        b.onclick=()=>{state.choice=id; renderBuilder("item-"+id);};
-        b.addEventListener("dragstart",e=>e.dataTransfer?.setData("application/x-eye-component",String(id)));
-        choices.appendChild(b);
-      });
-      root.appendChild(choices);
-      const check=buildNode("button","Проверить экран","btn primary wide");
-      check.disabled=state.slots.some(id=>id===null);
-      check.onclick=()=>{ if (state.slots.some(id=>id===null)) return; state.done=true; renderBuilder("builder-result"); };
-      root.appendChild(check);
+      const reset=buildNode("button","Очистить макет","btn ghost");
+      reset.onclick=()=>{if(window.confirm("Очистить макет этой задачи?"))openBuilder(builder.index,true);}; review.appendChild(reset);
+      workshop.appendChild(review);
     }
+    root.appendChild(workshop);
+    bindBoardDrag(root);
   }
-  show("v-builder");
+  if (!$("v-builder").classList.contains("on")) show("v-builder");
   const focus=focusId && document.getElementById(focusId);
-  if (focus) { focus.tabIndex=focusId==="builder-result" ? -1 : 0; focus.focus(); }
-  else $("builder-heading").focus();
+  if (focus) focus.focus({preventScroll:focusId!=="builder-review"});
+  else { window.scrollTo(0,0); $("builder-heading").focus(); }
 }
 function readAssessments() {
   const raw=readLocal(ASSESSMENT_KEY) || {};
