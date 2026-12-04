@@ -422,6 +422,25 @@ body.studio-active .app{max-width:1000px}
 .profile-qr svg{display:block;width:100%;height:auto}
 .profile-earned{color:var(--ink)!important;font-weight:720;margin:7px 0}
 
+
+:root{--nav-inset:max(env(safe-area-inset-bottom,0px),var(--telegram-bottom,0px));--nav-height:64px}
+body.with-bottom-nav{padding-bottom:calc(var(--nav-height) + var(--nav-inset) + 24px)}
+.bottom-nav{position:fixed;z-index:16;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:4px 10px calc(4px + var(--nav-inset));}
+.bottom-nav[hidden]{display:none}
+.bottom-nav-inner{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.nav-tab{min-width:0;min-height:55px;padding:3px 1px;display:grid;justify-items:center;align-content:center;gap:2px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:640 .71rem/1.15 var(--font);}
+.nav-tab-icon{display:grid;place-items:center;width:42px;height:28px;border-radius:12px}
+.nav-tab svg{width:20px;height:20px}
+.nav-tab[aria-current=page]{color:var(--ink)}
+.nav-tab[aria-current=page] .nav-tab-icon{background:var(--feature)}
+.nav-tab:hover{color:var(--fg)}
+.nav-tab:focus-visible{outline-offset:0}
+.campaign-feature .acts #levels-open{grid-column:1/-1;justify-self:center}
+@media(min-width:680px){
+  .bottom-nav{width:min(480px,calc(100% - 40px));left:50%;right:auto;transform:translateX(-50%);bottom:12px;border:1px solid var(--line);border-radius:16px;box-shadow:0 7px 28px #0003;padding:4px 8px calc(4px + var(--nav-inset));}
+  body.with-bottom-nav{padding-bottom:calc(var(--nav-height) + var(--nav-inset) + 36px)}
+}
+
 </style>
 </head>
 <body>
@@ -450,7 +469,7 @@ body.studio-active .app{max-width:1000px}
     <div class="acts">
       <button class="btn" id="campaign-next">Играть в кампанию</button>
       <button class="btn quiet" id="levels-open">Все уровни</button>
-      <button class="btn quiet" id="skills-open">Мои навыки</button>
+
     </div>
   </div>
 
@@ -462,8 +481,6 @@ body.studio-active .app{max-width:1000px}
     <button class="btn ghost" id="d-play">Открыть пазл</button>
   </div>
   <div class="home-secondary" aria-label="Другие режимы">
-    <button class="mode-tile" id="profile-open"><span class="mode-icon" aria-hidden="true">◎</span><span><strong>Профиль</strong><small id="home-xp">Опыт и достижения</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
-    <button class="mode-tile" id="builder-open"><span class="mode-icon" aria-hidden="true">⊞</span><span><strong>Собери экран</strong><small>Компоненты, тексты и цвета</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
     <button class="mode-tile" id="m-play"><span class="mode-icon" aria-hidden="true">↯</span><span><strong>Марафон</strong><small id="m-sub">Случайные экраны · 3 жизни</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
   </div>
   <div class="stats">
@@ -606,7 +623,6 @@ body.studio-active .app{max-width:1000px}
     <button class="btn primary wide" id="u-more">Продолжить игру</button>
     <button class="btn ghost wide" id="u-test" hidden>Тест по этому навыку</button>
     <button class="btn ghost wide" id="u-skills" hidden>Мои навыки</button>
-    <button class="btn ghost wide" id="u-profile">Мой профиль</button>
     <button class="btn ghost wide" id="u-home">На главную</button>
     <a class="btn ghost wide" id="community-summary" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a>
   </div>
@@ -614,6 +630,15 @@ body.studio-active .app{max-width:1000px}
 </section>
 
 </div>
+
+<nav class="bottom-nav" id="bottom-nav" aria-label="Навигация по игре" hidden>
+  <div class="bottom-nav-inner">
+    <button type="button" class="nav-tab" id="play-tab" data-tab="play"><span class="nav-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>Играть</span></button>
+    <button type="button" class="nav-tab" id="skills-open" data-tab="skills"><span class="nav-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5h15m-12-4v-3.5m4.5 3.5v-7m4.5 7v-10.5"/></svg></span><span>Навыки</span></button>
+    <button type="button" class="nav-tab" id="builder-open" data-tab="studio"><span class="nav-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M4.5 10h15M10 10v9.5"/></svg></span><span>Студия</span></button>
+    <button type="button" class="nav-tab" id="profile-open" data-tab="profile"><span class="nav-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3"/><path d="M5.5 19c.5-3.2 3-5 6.5-5s6 1.8 6.5 5"/></svg></span><span>Профиль</span></button>
+  </div>
+</nav>
 
 <!-- ROUND SHEET -->
 <div class="sheet" id="sheet"><div class="in">
@@ -1504,11 +1529,26 @@ function openTelegram(e, url) {
 
 /* ---------- views ---------- */
 const $=(id)=>document.getElementById(id);
-function show(v){ syncProfileClock(v); document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v)); document.body.classList.toggle("studio-active",v==="v-builder"); window.scrollTo(0,0);
+function activeView() { return document.querySelector(".view.on")?.id || "v-home"; }
+function syncTabs(view) {
+  const target={ "v-home":"play","v-levels":"play","v-sum":"play","v-skills":"skills",
+    "v-assessment-result":"skills","v-builder":builder ? null : "studio","v-profile":"profile" }[view];
+  const bar=$("bottom-nav");
+  bar.hidden=!target;
+  document.body.classList.toggle("with-bottom-nav",!!target);
+  bar.querySelectorAll("[data-tab]").forEach(button=>{
+    if (button.dataset.tab===target) button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
+}
+function syncBottomInset() {
+  const bottom=Math.max(0,Number(tg?.safeAreaInset?.bottom)||0,Number(tg?.contentSafeAreaInset?.bottom)||0);
+  document.documentElement.style.setProperty("--telegram-bottom",bottom+"px");
+}
+function show(v){ syncProfileClock(v); syncTabs(v); document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v)); document.body.classList.toggle("studio-active",v==="v-builder"); window.scrollTo(0,0);
   if (tg && tg.BackButton) { v==="v-home" ? tg.BackButton.hide() : tg.BackButton.show(); } }
 function pips(el, rounds){ el.innerHTML=""; for(let k=0;k<CONFIG.rounds;k++){ const i=document.createElement("i"); const r=rounds&&rounds[k]; if(r) i.className=r.found?"ok":"no"; el.appendChild(i); } }
 function renderHome(){
-  $("home-xp").textContent = profileTotals().xp+" XP · опыт и достижения";
   const dayNo = currentDay();
   const exhausted = dayNo > DAILY_DAYS;
   const entry = st.days[dayNo];
@@ -2173,7 +2213,7 @@ function renderBuilder(focusId) {
     bindBoardDrag(root);
   }
   if (!$("v-builder").classList.contains("on")) show("v-builder");
-  else syncProfileClock("v-builder");
+  else { syncProfileClock("v-builder"); syncTabs("v-builder"); }
   const focus=focusId && document.getElementById(focusId);
   if (focus) focus.focus({preventScroll:focusId!=="builder-review"});
   else { window.scrollTo(0,0); $("builder-heading").focus(); }
@@ -2617,10 +2657,10 @@ $("u-home").onclick = home;
 $("levels-count").textContent = "Все " + L.length + " уровней";
 $("levels-heading").textContent = "Все " + L.length + " уровней";
 $("levels-open").onclick = ()=>openLevels();
-$("skills-open").onclick = ()=>openSkills();
-$("builder-open").onclick = ()=>openBuilder();
-$("profile-open").onclick = openProfile;
-$("u-profile").onclick = openProfile;
+$("play-tab").onclick = ()=>{ if (activeView()!=="v-home") home(); };
+$("skills-open").onclick = ()=>{ if (activeView()!=="v-skills") openSkills(); };
+$("builder-open").onclick = ()=>{ if (activeView()!=="v-builder") openBuilder(); };
+$("profile-open").onclick = ()=>{ if (activeView()!=="v-profile") openProfile(); };
 $("profile-back").onclick = backFromProfile;
 $("profile-invite").onclick = e=>openTelegram(e,$("profile-invite").href);
 $("assessment-back").onclick = ()=>openSkills();
@@ -2671,7 +2711,10 @@ document.addEventListener("visibilitychange", ()=>{
     if (writePending) syncProgress();
   }
 });
+syncBottomInset();
+if (tg?.onEvent) { tg.onEvent("safeAreaChanged",syncBottomInset); tg.onEvent("contentSafeAreaChanged",syncBottomInset); }
 renderHome();
+syncTabs(activeView());
 </script>
 </body>
 </html>
