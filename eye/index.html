@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Глаз дизайнера — найди манипуляцию в интерфейсе</title>
-<meta name="description" content="Ежедневная игра от Лиды Гаспарян, Senior Product Designer: найди манипуляцию в интерфейсе за 30 секунд и узнай, как она работает.">
+<title>Глаз дизайнера — игра про UX и интерфейсы</title>
+<meta name="description" content="Тренируй дизайнерский взгляд: разбирай интерфейсы от базовых до экспертных, решай пазлы дня и развивай навыки в игре Лиды Гаспарян.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Глаз дизайнера">
-<meta property="og:description" content="Найди манипуляцию в интерфейсе за 30 секунд. Ежедневный пазл из 5 экранов и марафон.">
+<meta property="og:description" content="Что не так с интерфейсом? Играй в полную кампанию, разбирай ошибки и узнавай, какие UX-навыки стоит потренировать.">
 <meta property="og:url" content="https://lidagasparyan.com/eye/">
 <meta property="og:image" content="https://lidagasparyan.com/eye/og.png">
 <link rel="icon" href="/apple-touch-icon.png">
@@ -38,6 +38,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .daily{border-radius:var(--r);padding:22px;color:#fff;background:var(--blue)}
 .k{font:600 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .daily .k{opacity:.75}
+.campaign-feature{background:var(--blue);color:#fff;border:0;padding:22px}
+.campaign-feature .k,.campaign-feature p{color:#fff}
+.campaign-feature p{opacity:.9}
+.campaign-feature h2{font-size:1.5rem;line-height:1.15}
+.campaign-feature .acts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.campaign-feature #campaign-next{grid-column:1/-1}
+.campaign-feature .acts .btn.ghost{border-color:rgba(255,255,255,.5);color:#fff;padding:12px 8px}
+.daily-secondary{margin-top:12px;background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.daily-secondary .pips i{background:var(--line)}
+.daily-secondary .pips i.ok{background:var(--ink)}
+.daily-secondary .pips i.no{background:var(--bad)}
 .daily h2{margin:12px 0 6px;font-size:1.5rem;letter-spacing:-.03em;line-height:1.15}
 .daily p{margin:0 0 18px;opacity:.8;font-size:.95rem}
 .pips{display:flex;gap:6px;margin:0 0 18px}.pips i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
@@ -182,8 +193,8 @@ body.sheet-open{padding-bottom:66vh}
     <div>Глаз дизайнера<small>Be You · Лида Гаспарян</small></div>
   </div>
   <div class="hero">
-    <h1>Найди <em>манипуляцию</em> в&nbsp;интерфейсе.</h1>
-    <p>Каждый день — подборка из 5 экранов. На каждый — 30 секунд. Экраны могут повторяться.</p>
+    <h1>Что не так с <em>интерфейсом?</em></h1>
+    <p>Замечай то, что легко пропустить: скрытые платежи, неясные тексты и барьеры доступности. После каждого экрана узнай, что и почему стоит исправить.</p>
   </div>
   <div class="card" id="shared-challenge" hidden>
     <div class="k">Вызов от друга</div>
@@ -191,27 +202,27 @@ body.sheet-open{padding-bottom:66vh}
     <p id="shared-desc"></p>
     <button class="btn primary" id="shared-play">Принять вызов</button>
   </div>
-  <div class="daily">
+  <div class="card campaign-feature">
+    <div class="k">Кампания</div>
+    <h2 id="levels-count">Все уровни</h2>
+    <p id="campaign-home-status">От первых находок до экспертных кейсов с несколькими ответами.</p>
+    <div class="acts">
+      <button class="btn" id="campaign-next">Играть в кампанию</button>
+      <button class="btn ghost" id="levels-open">Все уровни</button>
+      <button class="btn ghost" id="skills-open">Мои навыки</button>
+    </div>
+  </div>
+  <div class="daily daily-secondary">
     <div class="k" id="d-k">Пазл дня</div>
     <h2 id="d-title">5 экранов</h2>
     <p id="d-sub">…</p>
     <div class="pips" id="d-pips"></div>
-    <button class="btn" id="d-play">Играть</button>
-  </div>
-  <div class="card">
-    <div class="k">Свободная игра</div>
-    <h2 id="levels-count">Все уровни</h2>
-    <p id="campaign-home-status">Начни с основ или выбери любой уровень.</p>
-    <div class="acts">
-      <button class="btn primary" id="campaign-next">Начать кампанию</button>
-      <button class="btn ghost" id="levels-open">Выбрать уровень</button>
-      <button class="btn ghost" id="skills-open">Мои навыки</button>
-    </div>
+    <button class="btn ghost" id="d-play">Открыть пазл</button>
   </div>
   <div class="card">
     <div class="k">Марафон</div>
-    <h2>Сколько экранов пройдёшь?</h2>
-    <p id="m-sub">Экраны в случайном порядке, 3 жизни. Сколько манипуляций найдёшь?</p>
+    <h2>Три жизни на весь забег</h2>
+    <p id="m-sub">Случайные экраны без повторов в одном забеге.</p>
     <button class="btn primary" id="m-play">Начать марафон</button>
   </div>
   <div class="stats">
@@ -290,11 +301,11 @@ body.sheet-open{padding-bottom:66vh}
 <div class="howto" id="howto"><div class="sheet on"><div class="in">
   <div class="pname">Как играть</div>
   <ol>
-    <li>Каждый день — 5 экранов приложений и сайтов.</li>
-    <li>На каждом спрятана одна манипуляция: то, что подталкивает тебя к невыгодному решению.</li>
-    <li>Нажми на неё быстрее, чем закончатся 30 секунд. Промах — минус 3 секунды.</li>
-    <li>После каждого экрана — короткий разбор. В конце — твой счёт.</li>
-    <li>Хочешь ещё — играй марафон, пока не потеряешь 3 жизни.</li>
+    <li>В кампании можно идти от простого к сложному или выбрать любой экран.</li>
+    <li>Отметь проблему за 30 секунд. На некоторых экранах правильных ответов несколько. Промах отнимает 3 секунды.</li>
+    <li>После раунда посмотри разбор: что не так, кого это затрагивает и как можно улучшить экран.</li>
+    <li>В разделе «Мои навыки» виден прогресс и есть упражнения для практики.</li>
+    <li>Пазл дня — отдельная подборка из пяти экранов. Марафон — случайные экраны и три жизни.</li>
   </ol>
   <div class="acts"><button class="btn primary wide" id="how-ok">Понятно</button></div>
 </div></div></div>
@@ -1083,9 +1094,11 @@ window.addEventListener("storage", e=>{
 /* ---------- days ---------- */
 const DAY = 86400000;
 const launchDay = Date.parse(CONFIG.launch + "T00:00:00Z") / DAY;
-function currentDay(date = new Date()) {
-  const calendarDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY;
-  return Math.max(1, calendarDay - launchDay + 1);
+function localCalendarDay(date = new Date()) {
+  return Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()) / DAY;
+}
+function currentDay(date) {
+  return Math.max(1,localCalendarDay(date)-launchDay+1);
 }
 const DAILY_ORDER = Array.from({length:CONFIG.rounds},(_,i)=>i)
   .concat(Array.from({length:DAILY_SEASON_ONE_COUNT},(_,i)=>(ORIGINAL_LEVEL_COUNT+i*23)%DAILY_SEASON_ONE_COUNT).filter(i=>i>=CONFIG.rounds));
@@ -1142,9 +1155,15 @@ function renderHome(){
   const entry = st.days[dayNo];
   const d = entry && !entry.late ? entry : null;
   const partial = d ? [] : dailyDraft(dayNo, dayLevels(dayNo));
-  $("d-k").textContent = "Пазл дня · №"+dayNo;
+  const isPreview = localCalendarDay() < launchDay;
+  $("d-k").textContent = (isPreview ? "Первый пазл" : "Пазл дня") + " · №"+dayNo;
   $("d-title").textContent = d ? "Найдено "+d.score+" из "+CONFIG.rounds : CONFIG.rounds+" экранов";
-  $("d-sub").textContent = d ? (d.score? "За "+fmt(d.t)+" сек. ":"")+"Следующий пазл завтра. А пока — марафон." : partial.length ? "Пройдено "+partial.length+" из "+CONFIG.rounds+". Можно продолжить." : "30 секунд на каждый. Разбор после каждого экрана.";
+  let dailyNext = dayNo===DAILY_DAYS ? "Последняя подборка сезона." : "Новая подборка завтра.";
+  if (isPreview) {
+    const nextDate = new Date((launchDay+dayNo)*DAY);
+    dailyNext = "Следующая подборка — " + new Intl.DateTimeFormat("ru",{day:"numeric",month:"long",timeZone:"UTC"}).format(nextDate) + ".";
+  }
+  $("d-sub").textContent = d ? (d.score ? "Время: "+fmt(d.t)+" сек. " : "") + dailyNext : partial.length ? "Пройдено "+partial.length+" из "+CONFIG.rounds+". Можно продолжить." : "30 секунд на экран. После каждого — разбор.";
   if (exhausted) {
     $("d-k").textContent = "Пазл дня";
     $("d-title").textContent = "Все подборки сезона вышли";
@@ -1153,9 +1172,9 @@ function renderHome(){
   $("d-play").hidden = $("d-pips").hidden = exhausted;
   const progress = campaignCounts(CAMPAIGN);
   const fresh = nextUnseen();
-  $("campaign-home-status").textContent = progress.attempted ? "Найдено " + progress.solved + " из " + progress.total + " · просмотрено в кампании: " + progress.attempted : fresh===undefined ? "Новых экранов нет. Выбери любой, чтобы потренироваться." : "Начни с основ или выбери любой уровень.";
+  $("campaign-home-status").textContent = progress.attempted ? "Найдено " + progress.solved + " из " + progress.total + " · просмотрено в кампании: " + progress.attempted : fresh===undefined ? "Новых экранов нет. Выбери любой, чтобы потренироваться." : "От первых находок до экспертных кейсов с несколькими ответами.";
   $("campaign-next").hidden = fresh===undefined;
-  $("campaign-next").textContent = progress.attempted ? "Продолжить кампанию" : "Начать кампанию";
+  $("campaign-next").textContent = progress.attempted ? "Продолжить кампанию" : "Играть в кампанию";
   $("campaign-next").onclick = ()=>{ const idx=nextUnseen(); if (idx!==undefined) startRun("single",0,[idx],true); };
   pips($("d-pips"), d ? d.rounds : partial);
   $("d-play").textContent = d ? "Мои итоги" : partial.length ? "Продолжить" : "Играть";
@@ -1172,7 +1191,7 @@ function renderHome(){
   $("s-streak").textContent = st.lastDaily >= dayNo-1 ? st.streak : 0;
   $("s-best").textContent = st.bestRun||0;
   $("s-found").textContent = st.found||0;
-  $("m-sub").textContent = st.bestRun ? "Экраны в случайном порядке, 3 жизни. Твой рекорд — "+plural(st.bestRun,"манипуляция","манипуляции","манипуляций")+"." : "Экраны в случайном порядке, 3 жизни. Сколько манипуляций найдёшь?";
+  $("m-sub").textContent = st.bestRun ? "Случайные экраны без повторов. Твой рекорд — "+plural(st.bestRun,"манипуляция","манипуляции","манипуляций")+"." : "Случайные экраны без повторов в одном забеге.";
   const a=$("arch"); a.innerHTML=""; let cnt=0;
   for (let n=Math.min(dayNo-1,DAILY_DAYS); n>=1 && cnt<30; n--, cnt++) { const r=st.days[n];
     const b=document.createElement("button"); b.className="row";
