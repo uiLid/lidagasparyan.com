@@ -910,6 +910,7 @@ const KEY = "eye-v2";
 const DRAFT_KEY = KEY + "-daily-draft";
 const CAMPAIGN_KEY = KEY + "-campaign-v1";
 const PRIORITY_KEY = KEY + "-expert-priority-v1";
+const SEEN_KEY = KEY + "-seen-v1";
 const cloud = tg && tg.CloudStorage && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.9"))
   ? tg.CloudStorage : null;
 
@@ -949,8 +950,23 @@ function campaignCounts(ids) {
   const attempted = ids.filter(i=>campaign[i]>0).length;
   return {solved,attempted,total:ids.length};
 }
-const nextUnseen = (ids=CAMPAIGN)=>ids.find(i=>campaign[i]===0);
-const nextPractice = ids=>nextUnseen(ids) ?? ids.find(i=>campaign[i]===1);
+function readSeen() {
+  const value=readLocal(SEEN_KEY);
+  return new Set(Array.isArray(value) ? value.filter(i=>Number.isInteger(i)&&i>=0&&i<L.length) : []);
+}
+let seen = readSeen();
+function markSeen(idx) {
+  if (seen.has(idx)) return;
+  for (const old of readSeen()) seen.add(old);
+  seen.add(idx);
+  writeLocal(SEEN_KEY,[...seen]);
+}
+function wasSeen(idx) {
+  return seen.has(idx) || campaign[idx]>0 || Object.values(st.days).some(entry=>entry.rounds.some(r=>r.idx===idx))
+    || !!(draft && Array.isArray(draft.rounds) && draft.rounds.some(r=>r && r.idx===idx));
+}
+const nextUnseen = (ids=CAMPAIGN)=>ids.find(i=>!wasSeen(i));
+const nextPractice = ids=>nextUnseen(ids) ?? ids.find(i=>campaign[i]<2);
 function count(value) {
   return Number.isSafeInteger(value) && value >= 0 ? value : 0;
 }
@@ -1057,6 +1073,7 @@ window.addEventListener("storage", e=>{
     renderHome();
   }
   if (e.key === CAMPAIGN_KEY) { campaign = readCampaign(); renderHome(); }
+  if (e.key === SEEN_KEY) { for (const i of readSeen()) seen.add(i); renderHome(); }
   if (e.key === DRAFT_KEY) {
     draft = readLocal(DRAFT_KEY);
     renderHome();
@@ -1136,7 +1153,7 @@ function renderHome(){
   $("d-play").hidden = $("d-pips").hidden = exhausted;
   const progress = campaignCounts(CAMPAIGN);
   const fresh = nextUnseen();
-  $("campaign-home-status").textContent = progress.attempted ? "Найдено " + progress.solved + " из " + progress.total + " · просмотрено " + progress.attempted : "Начни с основ или выбери любой уровень.";
+  $("campaign-home-status").textContent = progress.attempted ? "Найдено " + progress.solved + " из " + progress.total + " · просмотрено в кампании: " + progress.attempted : fresh===undefined ? "Новых экранов нет. Выбери любой, чтобы потренироваться." : "Начни с основ или выбери любой уровень.";
   $("campaign-next").hidden = fresh===undefined;
   $("campaign-next").textContent = progress.attempted ? "Продолжить кампанию" : "Начать кампанию";
   $("campaign-next").onclick = ()=>{ const idx=nextUnseen(); if (idx!==undefined) startRun("single",0,[idx],true); };
@@ -1194,8 +1211,8 @@ function openLevels(selected) {
       button.type = "button";
       button.className = "level-number";
       button.dataset.state = campaign[i];
-      button.textContent = (campaign[i]===2 ? "✓ " : campaign[i]===1 ? "· " : "") + (i+1);
-      button.setAttribute("aria-label", "Уровень " + (i+1) + ": " + L[i].app + (campaign[i]===2 ? ", найдено" : campaign[i]===1 ? ", уже сыграно" : ""));
+      button.textContent = (campaign[i]===2 ? "✓ " : wasSeen(i) ? "· " : "") + (i+1);
+      button.setAttribute("aria-label", "Уровень " + (i+1) + ": " + L[i].app + (campaign[i]===2 ? ", найдено" : wasSeen(i) ? ", уже просмотрено" : ""));
       button.onclick = ()=>startRun("single",0,[i],true);
       if (i===selected) focus=button;
       grid.appendChild(button);
@@ -1225,7 +1242,7 @@ function openSkills(fromSummary=false) {
     const target=nextPractice(ids);
     if (target!==undefined) {
       const action=document.createElement("button"); action.className="btn ghost";
-      action.textContent=campaign[target] ? "Повторить пропущенное" : "Тренировать навык";
+      action.textContent=wasSeen(target) ? "Повторить знакомый экран" : "Тренировать навык";
       action.onclick=()=>startRun("single",0,[target],true,k);
       card.appendChild(action);
     }
@@ -1257,6 +1274,7 @@ function startRound(){
     : lv.task+" <b>Найди проблему и нажми на неё.</b>";
   const ph=$("phone"); ph.innerHTML = `<div class="m">${lv.html()}</div>`;
   const stop = lv.init ? lv.init(ph) : null;
+  markSeen(idx);
   if (run.library && campaign[idx] === 0) saveCampaign(idx, false);
   g = {idx, t0:performance.now(), pen:0, miss:0, done:false, stop, picked:lv.answers ? [] : null};
   ph.onclick = (e)=>{ if(!g||g.done) return; const hot=e.target.closest("[data-hot]");
