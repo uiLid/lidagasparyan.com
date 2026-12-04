@@ -26,6 +26,14 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--fon
 body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{max-width:440px;margin:0 auto}
+.play-controls{display:flex;justify-content:flex-end;margin:0 0 10px}
+.play-controls .btn,.round-controls .btn{padding:10px 12px;min-height:44px}
+.round-controls{margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.round-controls #r-next{grid-column:1/-1}
+.round-status{margin:8px 0 0;color:var(--muted);font-size:.82rem}
+.session-details{margin-top:20px}
+.session-details summary{color:var(--muted);cursor:pointer;margin-bottom:8px}
+#play-pause[hidden],#phone[hidden],#p-task[hidden],#r-status[hidden]{display:none}
 .view{display:none}.view.on{display:block;animation:in .3s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
@@ -290,7 +298,8 @@ body.sheet-open{padding-bottom:66vh}
     <h2 id="assessment-score"></h2>
     <p id="assessment-level"></p>
     <p id="assessment-next"></p>
-    <button class="btn primary" id="assessment-practice">Тренировать навык</button>
+    <div class="acts"><button class="btn primary wide" id="assessment-next-test">Следующий тест</button>
+    <button class="btn ghost wide" id="assessment-practice">Тренировать навык</button></div>
   </div>
   <h2>Разбор ответов</h2>
   <ol class="assessment-breakdown" id="assessment-review"></ol>
@@ -301,6 +310,15 @@ body.sheet-open{padding-bottom:66vh}
   <div class="top">
     <div class="lv"><span id="p-lv">Пазл</span><small id="p-app"></small><div id="p-meta"></div></div>
     <div class="timer" id="p-timer"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="tb" cx="28" cy="28" r="24"/><circle class="tf" id="p-arc" cx="28" cy="28" r="24"/></svg><b id="p-time">30</b></div>
+  </div>
+  <div class="play-controls"><button class="btn ghost" id="p-pause">Пауза</button></div>
+  <div class="card" id="play-pause" hidden>
+    <h2 tabindex="-1" id="pause-heading">Пауза</h2>
+    <p>Время остановлено. Продолжи, когда будешь готов.</p>
+    <div class="acts">
+      <button class="btn primary wide" id="p-resume">Продолжить</button>
+      <button class="btn ghost wide" id="p-stop">Закончить игру</button>
+    </div>
   </div>
   <p class="task" id="p-task"></p>
   <div class="phone" id="phone"></div>
@@ -314,18 +332,18 @@ body.sheet-open{padding-bottom:66vh}
   </div>
   <div class="score" id="u-score"></div>
   <p class="sumsub" id="u-sub"></p>
-  <div class="rl" id="u-list"></div>
   <div class="acts">
     <button class="btn primary wide" id="u-share">Поделиться результатом</button>
     <button class="btn ghost wide" id="u-copy">Скопировать результат</button>
     <p class="share-status" id="u-share-status" role="status" hidden></p>
     <textarea class="share-copy" id="u-share-copy" aria-label="Текст результата для копирования" readonly hidden></textarea>
-    <a class="btn ghost wide" id="community-summary" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a>
-    <button class="btn ghost wide" id="u-more">Начать марафон</button>
+    <button class="btn primary wide" id="u-more">Продолжить игру</button>
     <button class="btn ghost wide" id="u-test" hidden>Тест по этому навыку</button>
     <button class="btn ghost wide" id="u-skills" hidden>Мои навыки</button>
     <button class="btn ghost wide" id="u-home">На главную</button>
+    <a class="btn ghost wide" id="community-summary" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a>
   </div>
+  <details class="session-details" id="u-details" open><summary>Разбор экранов</summary><div class="rl" id="u-list"></div></details>
 </section>
 
 </div>
@@ -334,13 +352,15 @@ body.sheet-open{padding-bottom:66vh}
 <div class="sheet" id="sheet"><div class="in">
   <div class="res"><b id="r-big"></b><span id="r-small"></span></div>
   <div class="pname" id="r-name"></div>
+  <p class="round-status" id="r-status" hidden></p>
+  <div class="round-controls">
+    <button class="btn primary" id="r-next">Дальше</button>
+    <button class="btn ghost" id="r-auto">Оставить разбор</button>
+    <button class="btn ghost" id="r-quit">Стоп</button>
+  </div>
   <h3>Как это работает</h3><p id="r-why"></p>
   <ol id="r-expert" class="expert-list" hidden></ol>
   <h3>Как сделать честно</h3><p id="r-fix"></p>
-  <div class="acts">
-    <button class="btn primary wide" id="r-next">Дальше</button>
-    <button class="btn ghost wide" id="r-quit">Выйти</button>
-  </div>
   <div class="author">Разбор — <a href="https://lidagasparyan.com/ru/" target="_blank" rel="noopener">Лида Гаспарян</a>.</div>
 </div></div>
 
@@ -349,7 +369,7 @@ body.sheet-open{padding-bottom:66vh}
   <ol>
     <li>В кампании можно идти от простого к сложному или выбрать любой экран.</li>
     <li>Отметь проблему за 30 секунд. На некоторых экранах правильных ответов несколько. Промах отнимает 3 секунды.</li>
-    <li>После раунда посмотри разбор: что не так, кого это затрагивает и как можно улучшить экран.</li>
+    <li>Следующий экран открывается автоматически. Чтобы дочитать разбор, нажми «Оставить разбор». Во время игры можно поставить таймер на паузу или закончить сессию.</li>
     <li>В разделе «Мои навыки» виден прогресс и есть упражнения для практики.</li>
     <li>Пазл дня — отдельная подборка из пяти экранов. Марафон — случайные экраны и три жизни.</li>
   </ol>
@@ -994,6 +1014,7 @@ const CAMPAIGN_KEY = KEY + "-campaign-v1";
 const PRIORITY_KEY = KEY + "-expert-priority-v1";
 const SEEN_KEY = KEY + "-seen-v1";
 const ASSESSMENT_KEY = KEY + "-assessment-v1";
+const AUTO_KEY = KEY + "-auto-advance";
 const cloud = tg && tg.CloudStorage && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.9"))
   ? tg.CloudStorage : null;
 
@@ -1247,7 +1268,7 @@ function renderHome(){
   $("campaign-home-status").textContent = progress.attempted ? "Найдено " + progress.solved + " из " + progress.total + " · просмотрено в кампании: " + progress.attempted : fresh===undefined ? "Новых экранов нет. Выбери любой, чтобы потренироваться." : "От первых находок до экспертных кейсов с несколькими ответами.";
   $("campaign-next").hidden = fresh===undefined;
   $("campaign-next").textContent = progress.attempted ? "Продолжить кампанию" : "Играть в кампанию";
-  $("campaign-next").onclick = ()=>{ const idx=nextUnseen(); if (idx!==undefined) startRun("single",0,[idx],true); };
+  $("campaign-next").onclick = ()=>startCampaign();
   pips($("d-pips"), d ? d.rounds : partial);
   $("d-play").textContent = d ? "Мои итоги" : partial.length ? "Продолжить" : "Играть";
   if (challengeDay) {
@@ -1273,7 +1294,15 @@ function renderHome(){
 }
 
 /* ---------- run ---------- */
-let run=null, g=null;
+let run=null, g=null, autoTimer=null, autoAdvance=readLocal(AUTO_KEY)!==false;
+function startCampaign(selected,skill=null) {
+  const scope=skill===null ? CAMPAIGN : CAMPAIGN.filter(i=>campaignTags[i][0]===skill);
+  const first=selected ?? nextUnseen(scope);
+  if (first===undefined || !scope.includes(first)) return openLevels();
+  const pivot=scope.indexOf(first);
+  const queue=[first,...scope.slice(pivot+1).concat(scope.slice(0,pivot)).filter(i=>!wasSeen(i))];
+  startRun("single",0,queue,true,skill);
+}
 function startRun(mode, n, list, library=false, skillFilter=null) {
   const existing = mode === "daily" && st.days[n];
   if (existing && !existing.late) {
@@ -1304,7 +1333,7 @@ function openLevels(selected) {
       button.dataset.state = campaign[i];
       button.textContent = (campaign[i]===2 ? "✓ " : wasSeen(i) ? "· " : "") + (i+1);
       button.setAttribute("aria-label", "Уровень " + (i+1) + ": " + L[i].app + (campaign[i]===2 ? ", найдено" : wasSeen(i) ? ", уже просмотрено" : ""));
-      button.onclick = ()=>startRun("single",0,[i],true);
+      button.onclick = ()=>startCampaign(i);
       if (i===selected) focus=button;
       grid.appendChild(button);
     });
@@ -1431,7 +1460,11 @@ function renderBuilder(focusId) {
     if (state.done) {
       const score=state.slots.filter((id,i)=>id===i*2).length;
       const result=buildNode("h2","Решение: "+score+" из "+slots.length); result.id="builder-result"; root.appendChild(result);
-      const retry=buildNode("button","Попробовать ещё раз","btn ghost"); retry.onclick=()=>openBuilder(state.index); root.appendChild(retry);
+      const actions=buildNode("div","","acts");
+      if (state.index+1<BUILD_CASES.length) {
+        const advance=buildNode("button","Следующая задача","btn primary wide"); advance.onclick=()=>openBuilder(state.index+1); actions.appendChild(advance);
+      }
+      const retry=buildNode("button","Попробовать ещё раз","btn ghost wide"); retry.onclick=()=>openBuilder(state.index); actions.appendChild(retry); root.appendChild(actions);
     } else {
       root.appendChild(buildNode("h3","Компоненты и тексты"));
       const choices=buildNode("div","","builder-palette");
@@ -1521,10 +1554,13 @@ function showAssessmentResult(skill,answers,practice=false) {
   $("assessment-level").textContent="Игровой уровень: "+ASSESSMENT_LEVELS[level]+". "+bands.map((n,i)=>ASSESSMENT_LEVELS[i+1]+" "+n+"/2").join(" · ");
   const gap=bands.findIndex(n=>n<2);
   $("assessment-next").textContent=gap<0 ? "Все ответы верны. Попробуй другой навык." : "Для роста: разбери задания уровня "+ASSESSMENT_LEVELS[gap+1]+" и потренируй этот навык.";
+  const nextSkill=readAssessments().findIndex(item=>!item.baseline);
+  $("assessment-next-test").hidden=nextSkill<0;
+  $("assessment-next-test").onclick=()=>{ if (nextSkill>=0) startAssessment(nextSkill); };
   const btn=$("assessment-practice"), target=nextPractice(CAMPAIGN.filter(i=>campaignTags[i][0]===skill));
   btn.hidden=target===undefined;
   btn.textContent = target!==undefined && wasSeen(target) ? "Повторить знакомый экран" : "Тренировать навык";
-  btn.onclick=()=>{ if (target!==undefined) startRun("single",0,[target],true,skill); };
+  btn.onclick=()=>{ if (target!==undefined) startCampaign(target,skill); };
   const breakdown=$("assessment-review"); breakdown.innerHTML="";
   bank.forEach((item,i)=>{
     const line=document.createElement("li");
@@ -1565,7 +1601,7 @@ function openSkills(fromSummary=false) {
     if (target!==undefined) {
       const action=document.createElement("button"); action.className="btn ghost";
       action.textContent=wasSeen(target) ? "Повторить знакомый экран" : "Тренировать навык";
-      action.onclick=()=>startRun("single",0,[target],true,k);
+      action.onclick=()=>startCampaign(target,k);
       card.appendChild(action);
     }
     root.appendChild(card);
@@ -1584,11 +1620,13 @@ function openSkills(fromSummary=false) {
 function meta(){
   const m=$("p-meta");
   if (run.mode==="marathon") { m.innerHTML=`<div class="lives">${"<b>♥</b>".repeat(run.lives)}${"♡".repeat(CONFIG.lives-run.lives)} · ${run.res.filter(r=>r.found).length}</div>`; return; }
+  if (run.library) { m.textContent = "Экран "+(run.i+1)+" из "+run.list.length; return; }
   if (run.mode==="single") { m.innerHTML=""; return; }
   let h='<div class="prog">'; for(let k=0;k<run.list.length;k++){ const r=run.res[k]; h+=`<i class="${r?(r.found?"ok":"no"):(k===run.i?"cur":"")}"></i>`; } m.innerHTML=h+"</div>";
 }
 function startRound(){
   const idx=run.list[run.i], lv=L[idx]; show("v-play");
+  setPausedUI(false); $("p-pause").hidden=false;
   $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+(idx+1)+" из "+L.length : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
   $("p-app").textContent = lv.app; meta();
   $("p-task").innerHTML = lv.answers
@@ -1598,8 +1636,8 @@ function startRound(){
   const stop = lv.init ? lv.init(ph) : null;
   markSeen(idx);
   if (run.library && campaign[idx] === 0) saveCampaign(idx, false);
-  g = {idx, t0:performance.now(), pen:0, miss:0, done:false, stop, picked:lv.answers ? [] : null};
-  ph.onclick = (e)=>{ if(!g||g.done) return; const hot=e.target.closest("[data-hot]");
+  g = {idx, t0:performance.now(), pen:0, miss:0, done:false, stop, pausedAt:null, loop:0, picked:lv.answers ? [] : null};
+  ph.onclick = (e)=>{ if(!g||g.done||g.pausedAt!==null) return; const hot=e.target.closest("[data-hot]");
     if (left() <= 0) return finishRound(false, ph.querySelector("[data-hot]"));
     if (hot && g.picked) {
       const answer=Number(hot.dataset.answer);
@@ -1615,18 +1653,36 @@ function startRound(){
   tick();
 }
 const ARC=2*Math.PI*24;
-function left(){ return CONFIG.seconds - (performance.now()-g.t0)/1000 - g.pen; }
-function tick(){ if(!g||g.done) return; const l=Math.max(0,left());
+function setPausedUI(paused) {
+  $("play-pause").hidden=!paused;
+  $("phone").hidden=$("p-task").hidden=paused;
+  $("p-pause").hidden=paused;
+}
+function pauseRound(focus=true) {
+  if (!g || g.done || g.pausedAt!==null) return;
+  g.pausedAt=performance.now(); g.loop++;
+  setPausedUI(true);
+  if (focus) $("pause-heading").focus();
+}
+function resumeRound() {
+  if (!g || g.done || g.pausedAt===null) return;
+  g.t0+=performance.now()-g.pausedAt; g.pausedAt=null; g.loop++;
+  setPausedUI(false);
+  tick(); $("p-pause").focus({preventScroll:true});
+}
+function left(){ return CONFIG.seconds - ((g.pausedAt ?? performance.now())-g.t0)/1000 - g.pen; }
+function tick(){ if(!g||g.done||g.pausedAt!==null) return; const l=Math.max(0,left());
   $("p-time").textContent = Math.ceil(l); $("p-timer").classList.toggle("low", l<8);
   $("p-arc").style.strokeDashoffset = ARC*(1-l/CONFIG.seconds);
   if (l<=0) return finishRound(false, $("phone").querySelector("[data-hot]"));
-  const round = g;
-  requestAnimationFrame(()=>{ if (g === round) tick(); }); }
+  const round = g, loop=g.loop;
+  requestAnimationFrame(()=>{ if (g === round && round.loop===loop) tick(); }); }
 function ringOn(hot){ const ph=$("phone"), r=ph.getBoundingClientRect(), h=hot.getBoundingClientRect();
   const ring=document.createElement("div"); ring.className="ring";
   Object.assign(ring.style,{left:(h.left-r.left-5)+"px",top:(h.top-r.top-5)+"px",width:(h.width+10)+"px",height:(h.height+10)+"px"}); ph.appendChild(ring); }
 function finishRound(found, hot){
-  g.done=true; g.stop && g.stop();
+  if (!run || !g || g.done || g.pausedAt!==null) return;
+  g.done=true; $("p-pause").hidden=true; g.stop && g.stop();
   const t = Math.min(CONFIG.seconds, (performance.now()-g.t0)/1000 + g.pen);
   haptic(found?"ok":"bad");
   const res={idx:g.idx, found, t:+t.toFixed(1), miss:g.miss};
@@ -1678,12 +1734,33 @@ function openSheet(res){
     });
   }
   $("r-next").textContent = lastRound() ? "Итоги" : "Следующий экран";
-  $("r-quit").textContent = run.mode==="marathon" ? "Закончить марафон" : "Выйти";
+  $("r-quit").textContent = run.mode==="marathon" ? "Стоп" : "Закончить игру";
   document.body.classList.add("sheet-open"); $("sheet").classList.add("on"); $("sheet").scrollTop=0;
+  updateRoundAdvance(!document.hidden);
   requestAnimationFrame(()=>{ const ring=$("phone").querySelector(".ring"); if(ring){ const y=ring.getBoundingClientRect().top+window.scrollY-70; window.scrollTo({top:Math.max(0,y),behavior:"smooth"}); } });
 }
-function hideSheet(){ $("sheet").classList.remove("on"); document.body.classList.remove("sheet-open"); }
-function next(){ hideSheet(); if (lastRound()) return endRun(); run.i++; startRound(); }
+function clearAutoAdvance() { if (autoTimer!==null) clearTimeout(autoTimer); autoTimer=null; }
+function updateRoundAdvance(active=true) {
+  clearAutoAdvance();
+  const status=$("r-status"), toggle=$("r-auto");
+  const preview=run && run.mode==="single" && !run.library;
+  toggle.hidden=!!preview;
+  toggle.textContent=autoAdvance && active ? "Оставить разбор" : "Включить автопереход";
+  status.hidden=!!preview;
+  if (!run || !g || !g.done || preview) return;
+  if (!autoAdvance || !active || document.hidden) {
+    status.textContent="Разбор остаётся открытым.";
+    return;
+  }
+  const delay=g.picked ? 8 : 5;
+  status.textContent=(lastRound() ? "Итоги" : "Следующий экран")+" через "+delay+" сек.";
+  const round=g;
+  autoTimer=setTimeout(()=>{
+    if (g===round && run && !document.hidden && $("sheet").classList.contains("on")) next();
+  },delay*1000);
+}
+function hideSheet(){ clearAutoAdvance(); $("sheet").classList.remove("on"); document.body.classList.remove("sheet-open"); }
+function next(){ if (!run || !g || !g.done) return; hideSheet(); if (lastRound()) return endRun(); run.i++; startRound(); }
 function recordRun() {
   if (run.mode === "daily") {
     st.days[run.n] = preferResult(st.days[run.n], result(run.res, false));
@@ -1705,22 +1782,25 @@ function endRun() {
   const ended = run;
   run = null;
   if (!completed) track("run_exit", {mode:ended.mode});
-  if (!ended.res.length || (!completed && ended.mode !== "marathon")) return ended.library ? openLevels(ended.list[0]) : home();
+  if (!ended.res.length || (!completed && ended.mode !== "marathon" && !ended.library)) return ended.library ? openLevels(ended.list[0]) : home();
   summary(ended);
 }
 function summary(r){
   const res=r.res, score=res.filter(x=>x.found).length, t=res.filter(x=>x.found).reduce((s,x)=>s+x.t,0);
   show("v-sum");
-  const selected = r.library ? res[0].idx : null;
+  const selected = r.library ? res[res.length-1].idx : null;
+  const session = !!r.library && (res.length>1 || r.list.length>1);
   const scope = r.skillFilter == null ? CAMPAIGN : CAMPAIGN.filter(i=>campaignTags[i][0]===r.skillFilter);
   const nextLevel = r.library ? nextUnseen(scope) : undefined;
-  const hasNext = nextLevel !== undefined;
-  $("u-kind").textContent = r.library ? "Уровень " + (selected + 1) : r.mode==="marathon" ? "Марафон" : r.mode==="single" ? "Тренировка" : "Пазл №"+r.n;
+  const nextCampaign = r.library && r.skillFilter!=null && nextLevel===undefined ? nextUnseen() : undefined;
+  const hasNext = nextLevel !== undefined || nextCampaign !== undefined;
+  $("u-details").open=!session;
+  $("u-kind").textContent = r.library ? (session ? (r.skillFilter == null ? "Кампания" : CAMPAIGN_SKILLS[r.skillFilter]) : "Уровень " + (selected + 1)) : r.mode==="marathon" ? "Марафон" : r.mode==="single" ? "Тренировка" : "Пазл №"+r.n;
   if (r.mode==="marathon") { $("u-score").innerHTML = score+" <span>"+(score%10===1&&score%100!==11?"находка":"найдено")+"</span>";
     $("u-sub").textContent = res.length===L.length ? "Все экраны пройдены без повторов." : r.record ? "Новый рекорд! Подряд, пока не кончились жизни." : "Рекорд — "+(st.bestRun||0)+". Попробуешь побить?"; }
   else { $("u-score").innerHTML = score+" <span>из "+res.length+"</span>";
     $("u-sub").textContent = score ? "Время на найденные: "+fmt(t)+" сек." : "В этот раз — ни одной находки."; }
-  $("u-list").innerHTML = res.map(x=>`<div><span>${L[x.idx].name}<small style="display:block;color:var(--muted);font-size:.78rem">${L[x.idx].app}</small></span><em class="${x.found?"ok":"no"}">${x.found?fmt(x.t)+"с":"✕"}</em></div>`).join("");
+  $("u-list").innerHTML = res.map(x=>`<div><span>${L[x.idx].name}<small style="display:block;color:var(--muted);font-size:.78rem">${L[x.idx].app}</small></span><em class="${x.found?"ok":"no"}">${x.picked ? x.picked.length+"/"+L[x.idx].answers.length : x.found ? fmt(x.t)+"с" : "✕"}</em></div>`).join("");
   const shareData = makeShare(r, score, t);
   $("u-share-status").hidden = true;
   $("u-share-copy").hidden = true;
@@ -1732,19 +1812,19 @@ function summary(r){
   $("u-more").classList.toggle("primary", !!r.library);
   $("u-more").classList.toggle("ghost", !r.library);
   $("u-more").hidden = !!r.library && !hasNext;
-  $("u-more").textContent = r.library ? "Следующий уровень" : r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
-  $("u-more").onclick = r.library ? ()=>{ if (hasNext) startRun("single",0,[nextLevel],true,r.skillFilter); } : ()=>startRun("marathon");
+  $("u-more").textContent = r.library ? (nextCampaign===undefined ? "Продолжить игру" : "Перейти в кампанию") : r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
+  $("u-more").onclick = r.library ? ()=>{ if (hasNext) startCampaign(nextLevel ?? nextCampaign,nextCampaign===undefined ? r.skillFilter : null); } : ()=>startRun("marathon");
   $("u-test").hidden = !r.library;
   $("u-test").onclick = ()=>{ if (r.library) startAssessment(campaignTags[selected][0]); };
   $("u-skills").hidden = !r.library;
   $("u-skills").onclick = ()=>openSkills(true);
   if (r.library) {
-    if (res[0].picked) {
+    if (!session && res[0].picked) {
       const answers=L[selected].answers;
       $("u-score").innerHTML=res[0].picked.length+" <span>из "+answers.length+"</span>";
       $("u-sub").textContent=answers[res[0].picked[0]]?.[3] ? "Сначала ты отметила или отметил самый важный риск." : "В разборе отмечен риск с наибольшими последствиями.";
     }
-    $("u-sub").textContent += " Навык: " + CAMPAIGN_SKILLS[campaignTags[selected][0]] + ".";
+    if (r.skillFilter!=null || !session) $("u-sub").textContent += " Навык: " + CAMPAIGN_SKILLS[campaignTags[selected][0]] + ".";
   }
   $("u-home").textContent = r.library ? "Все уровни" : "На главную";
   $("u-home").onclick = r.library ? ()=>openLevels(selected) : home;
@@ -1815,7 +1895,16 @@ for (const placement of ["home", "summary"]) {
   });
 }
 $("r-next").onclick = next;
-$("r-quit").onclick = ()=>{ hideSheet(); endRun(); };
+$("r-quit").onclick = endRun;
+$("p-pause").onclick = ()=>pauseRound();
+$("p-resume").onclick = resumeRound;
+$("p-stop").onclick = endRun;
+$("r-auto").onclick = ()=>{
+  if (!run || !g || !g.done) return;
+  autoAdvance=autoTimer===null;
+  writeLocal(AUTO_KEY,autoAdvance);
+  updateRoundAdvance();
+};
 $("u-home").onclick = home;
 $("levels-count").textContent = "Все " + L.length + " уровней";
 $("levels-heading").textContent = "Все " + L.length + " уровней";
@@ -1836,14 +1925,14 @@ $("shared-play").onclick = ()=>{
 $("how").onclick = ()=> $("howto").classList.add("on");
 $("how-ok").onclick = ()=>{ $("howto").classList.remove("on"); try{localStorage.setItem(KEY+"-how","1");}catch(e){} };
 if (tg && tg.BackButton) tg.BackButton.onClick(()=>{
-  if (run) return endRun();
+  if (run) return g && !g.done && g.pausedAt===null ? pauseRound() : endRun();
   if ($("v-builder").classList.contains("on")) return $("builder-back").onclick();
   if ($("v-assessment").classList.contains("on") || $("v-assessment-result").classList.contains("on")) return openSkills();
   if ($("v-skills").classList.contains("on")) return $("skills-back").onclick();
   if ($("v-sum").classList.contains("on")) return $("u-home").onclick();
   home();
 });
-try { if(!challengeDay && !localStorage.getItem(KEY+"-how")) $("howto").classList.add("on"); } catch(e){}
+// Instructions remain available on demand; do not block the first play.
 const shared = !!challengeDay || params.get("from") === "share" || telegramStart === "share";
 track("game_view", {entry:shared ? "share" : "other"});
 const level = Number(params.get("level"));
@@ -1861,7 +1950,12 @@ document.addEventListener("visibilitychange", ()=>{
   if (!document.hidden) {
     renderHome();
     syncProgress();
-  } else if (writePending) syncProgress();
+    if (g && g.done && $("sheet").classList.contains("on")) updateRoundAdvance(false);
+  } else {
+    clearAutoAdvance();
+    pauseRound(false);
+    if (writePending) syncProgress();
+  }
 });
 renderHome();
 </script>
