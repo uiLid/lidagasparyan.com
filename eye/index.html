@@ -75,6 +75,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .level-section h2{font-size:1.1rem;margin:0}
 .skill-list{display:grid;gap:10px;margin:18px 0}
 .skill-list .card{margin:0}
+.multi-count{display:block;margin-top:5px;font-weight:700;color:var(--ink)}
+.m .expert-row{width:100%;font:inherit;text-align:left;cursor:pointer}
+.m .expert-row:focus-visible{outline:2px solid #1652dc;outline-offset:2px}
+.m .answer-picked{outline:3px solid #2564fa;outline-offset:-3px}
+.m .answer-missed{outline:2px dashed #bb3442;outline-offset:-2px}
+.expert-list{padding-left:20px;font-size:.93rem}
+.expert-list li{margin:7px 0}
+.m .expert-price{background:#fff1df;color:#482605}
+.m .expert-muted{color:#697382;font-size:.78rem;font-weight:500}
+.m .expert-error{border:2px solid #c73843}
 .skill-list progress{width:100%;height:12px;accent-color:var(--ink);margin-bottom:10px}
 .campaign-note{color:var(--muted);font-size:.9rem}
 #v-levels[hidden],#d-play[hidden]{display:none}
@@ -268,6 +278,7 @@ body.sheet-open{padding-bottom:66vh}
   <div class="res"><b id="r-big"></b><span id="r-small"></span></div>
   <div class="pname" id="r-name"></div>
   <h3>Как это работает</h3><p id="r-why"></p>
+  <ol id="r-expert" class="expert-list" hidden></ol>
   <h3>Как сделать честно</h3><p id="r-fix"></p>
   <div class="acts">
     <button class="btn primary wide" id="r-next">Дальше</button>
@@ -872,6 +883,21 @@ extraCases.forEach(([skill,tier,name,task,heading,target,first,second,action,why
     return S+`<div class="m-hd">${e(heading)}</div><div class="m-b">${details.join("")}${card(action)}</div>`;
   }});
 });
+const expertCases = [{"skill":0,"app":"БилетМаркет","name":"Покупка билета","task":"Ты покупаешь один билет. Сначала отметь то, что важнее всего проверить перед оплатой, затем найди остальные проблемы.","why":"Здесь конкурируют ценовая прозрачность, добровольность выбора и визуальное давление.","fix":"Покажи итоговую цену рядом с основным действием, убери предвыбор доплаты и не скрывай возможность вернуться.","rows":[["standard","Билет · концерт в 19:00"],["option","✓ Защита билета автоматически включена · +350 ₽","Платная защита выбрана без согласия."],["standard","Оплата сохранённой картой"],["price","Итого к списанию 4 990 ₽ · в кнопке по-прежнему 3 900 ₽","Разные суммы могут привести к неожиданному списанию.",true],["primary","Оплатить 3 900 ₽"],["muted","Вернуться к выбору билета","Вторичный путь почти незаметен."]]},{"skill":1,"app":"Ритм","name":"Выход из подписки","task":"Тебе нужно отменить следующее списание. Найди проблемы, начиная с той, что сильнее всего мешает задаче.","why":"Важно отличить проблему, которая блокирует цель, от давления вокруг решения.","fix":"Покажи ясное действие «Отменить подписку» и подтверди, что следующего списания не будет.","rows":[["standard","Следующее списание завтра · 790 ₽"],["primary","Остаться на текущем тарифе"],["standard","Сменить способ оплаты"],["muted","Настройки → Справка → Другие вопросы","Отмена скрыта за несколькими неопределёнными переходами.",true],["option","Отказаться от своих достижений","Формулировка стыдит пользователя вместо нейтрального выбора."]]},{"skill":5,"app":"Библиотека","name":"Вход без барьеров","task":"Ты входишь в личный кабинет. Найди проблемы и начни с той, которая может полностью заблокировать вход.","why":"Не все барьеры равнозначны. Если нет альтернативного способа подтверждения, часть людей вообще не сможет завершить вход.","fix":"Добавь доступную альтернативу проверке, явно подпиши поля и объясни ошибку текстом.","rows":[["standard","Почта: ana@example.com"],["option","••••••••","У поля нет видимой подписи: назначение приходится угадывать."],["error","Код: 4312","Ошибка выделена только цветом, без объяснения."],["price","Перетащи фрагмент только мышью. Другого способа нет.","Проверка требует мышь и не даёт альтернативы.",true],["primary","Войти"]]}];
+expertCases.forEach(({skill,app,name,task,why,fix,rows})=>{
+  campaignTags.push([skill,3]);
+  const answers=rows.filter(row=>row[2]);
+  L.push({app,name,task,why,fix,answers,html:()=>{
+    let i=0;
+    const body=rows.map(([style,label,explanation])=>{
+      const cls = style==="primary" ? "m-btn" : "m-card expert-"+style;
+      const attrs = explanation ? ' data-hot data-answer="'+(i++)+'"' : "";
+      const color = style==="primary" ? ' style="background:#2347d6"' : "";
+      return '<button type="button" class="expert-row '+cls+'"'+attrs+color+'>'+escapeScreen(label)+'</button>';
+    }).join("");
+    return S+'<div class="m-hd">'+escapeScreen(app)+'</div><div class="m-b">'+body+'</div>';
+  }});
+});
 const CAMPAIGN = L.map((_,i)=>i).sort((a,b)=>campaignTags[a][1]-campaignTags[b][1] || a-b);
 
 /* ---------- telegram + storage ---------- */
@@ -883,6 +909,7 @@ const haptic = (t)=>{ try { tg && tg.HapticFeedback && (t==="ok"?tg.HapticFeedba
 const KEY = "eye-v2";
 const DRAFT_KEY = KEY + "-daily-draft";
 const CAMPAIGN_KEY = KEY + "-campaign-v1";
+const PRIORITY_KEY = KEY + "-expert-priority-v1";
 const cloud = tg && tg.CloudStorage && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.9"))
   ? tg.CloudStorage : null;
 
@@ -904,6 +931,18 @@ function saveCampaign(idx, found) {
   const latest = readCampaign();
   campaign = campaign.map((status,i)=>Math.max(status,latest[i],i===idx ? (found ? 2 : 1) : 0));
   writeLocal(CAMPAIGN_KEY, campaign.join(""));
+}
+function priorityCounts() {
+  const saved=readLocal(PRIORITY_KEY) || {};
+  const assessed=CAMPAIGN.filter(i=>L[i].answers && (saved[i]===1 || saved[i]===2));
+  return {total:assessed.length, first:assessed.filter(i=>saved[i]===2).length};
+}
+function savePriority(idx, topFirst) {
+  const saved=readLocal(PRIORITY_KEY) || {};
+  if (saved[idx]!==1 && saved[idx]!==2) {
+    saved[idx]=topFirst ? 2 : 1;
+    writeLocal(PRIORITY_KEY,saved);
+  }
 }
 function campaignCounts(ids) {
   const solved = ids.filter(i=>campaign[i]===2).length;
@@ -1192,6 +1231,14 @@ function openSkills(fromSummary=false) {
     }
     root.appendChild(card);
   });
+  const priority=priorityCounts();
+  if (priority.total) {
+    const card=document.createElement("div"); card.className="card";
+    const title=document.createElement("h2"); title.textContent="Приоритет проблем";
+    const note=document.createElement("p");
+    note.textContent="В "+priority.first+" из "+priority.total+" экспертных кейсов ты сначала отметила или отметил проблему с наибольшим риском. Считается первая завершённая попытка.";
+    card.appendChild(title); card.appendChild(note); root.appendChild(card);
+  }
   $("skills-back").onclick = fromSummary ? ()=>show("v-sum") : home;
   show("v-skills"); $("skills-heading").focus();
 }
@@ -1205,14 +1252,24 @@ function startRound(){
   const idx=run.list[run.i], lv=L[idx]; show("v-play");
   $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+(idx+1)+" из "+L.length : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
   $("p-app").textContent = lv.app; meta();
-  $("p-task").innerHTML = lv.task+" <b>Найди манипуляцию и нажми на неё.</b>";
+  $("p-task").innerHTML = lv.answers
+    ? escapeScreen(lv.task) + '<b class="multi-count" id="multi-count">Найдено 0 из '+lv.answers.length+'</b>'
+    : lv.task+" <b>Найди проблему и нажми на неё.</b>";
   const ph=$("phone"); ph.innerHTML = `<div class="m">${lv.html()}</div>`;
   const stop = lv.init ? lv.init(ph) : null;
   if (run.library && campaign[idx] === 0) saveCampaign(idx, false);
-  g = {idx, t0:performance.now(), pen:0, miss:0, done:false, stop};
+  g = {idx, t0:performance.now(), pen:0, miss:0, done:false, stop, picked:lv.answers ? [] : null};
   ph.onclick = (e)=>{ if(!g||g.done) return; const hot=e.target.closest("[data-hot]");
     if (left() <= 0) return finishRound(false, ph.querySelector("[data-hot]"));
-    if (hot) finishRound(true, hot); else { g.pen+=CONFIG.penalty; g.miss++; haptic("bad");
+    if (hot && g.picked) {
+      const answer=Number(hot.dataset.answer);
+      if (!Number.isInteger(answer) || !lv.answers[answer] || g.picked.includes(answer)) return;
+      g.picked.push(answer);
+      hot.classList.add("answer-picked");
+      $("multi-count").textContent = "Найдено "+g.picked.length+" из "+lv.answers.length;
+      if (g.picked.length===lv.answers.length) finishRound(true,hot);
+      else haptic("ok");
+    } else if (hot) finishRound(true, hot); else { g.pen+=CONFIG.penalty; g.miss++; haptic("bad");
       const r=ph.getBoundingClientRect(); const m=document.createElement("div"); m.className="miss"; m.style.left=(e.clientX-r.left)+"px"; m.style.top=(e.clientY-r.top)+"px"; ph.appendChild(m); setTimeout(()=>m.remove(),700);
       const p=document.createElement("div"); p.className="pen"; p.textContent="−"+CONFIG.penalty+" сек"; ph.appendChild(p); setTimeout(()=>p.remove(),1000); } };
   tick();
@@ -1231,8 +1288,16 @@ function ringOn(hot){ const ph=$("phone"), r=ph.getBoundingClientRect(), h=hot.g
 function finishRound(found, hot){
   g.done=true; g.stop && g.stop();
   const t = Math.min(CONFIG.seconds, (performance.now()-g.t0)/1000 + g.pen);
-  haptic(found?"ok":"bad"); ringOn(hot);
+  haptic(found?"ok":"bad");
   const res={idx:g.idx, found, t:+t.toFixed(1), miss:g.miss};
+  if (g.picked) {
+    res.picked=g.picked.slice();
+    const answers=L[res.idx].answers;
+    $("phone").querySelectorAll("[data-answer]").forEach(el=>{
+      if (!res.picked.includes(Number(el.dataset.answer))) el.classList.add("answer-missed");
+    });
+    if (run.library) savePriority(res.idx, !!answers[res.picked[0]]?.[3]);
+  } else if (hot) ringOn(hot);
   run.res.push(res);
   if (run.library) saveCampaign(res.idx, found);
   if (found && !run.library) {
@@ -1258,6 +1323,20 @@ function openSheet(res){
   $("r-big").textContent = res.found ? fmt(res.t)+" сек" : "Время вышло"; $("r-big").className = res.found?"":"no";
   $("r-small").textContent = res.found ? (res.miss? "промахов: "+res.miss : "без промахов") : (run.mode==="marathon" ? "минус жизнь · осталось "+run.lives : "манипуляция подсвечена");
   $("r-name").textContent = lv.name; $("r-why").textContent = lv.why; $("r-fix").textContent = lv.fix;
+  const expert = $("r-expert");
+  expert.hidden = !res.picked;
+  expert.innerHTML = "";
+  if (res.picked) {
+    $("r-big").textContent = "Найдено " + res.picked.length + " из " + lv.answers.length;
+    $("r-big").className = res.picked.length ? "" : "no";
+    $("r-small").textContent = lv.answers[res.picked[0]]?.[3] ? "Сначала найден самый важный риск" : "Сравни свою последовательность с разбором";
+    if (run.mode==="marathon" && !res.found) $("r-small").textContent += " · осталось жизней: " + run.lives;
+    lv.answers.forEach(([,label,explanation,top],i)=>{
+      const item=document.createElement("li");
+      item.textContent=(res.picked.includes(i) ? "✓ " : "○ ")+(top ? "Главный риск. " : "")+label+": "+explanation;
+      expert.appendChild(item);
+    });
+  }
   $("r-next").textContent = lastRound() ? "Итоги" : "Следующий экран";
   $("r-quit").textContent = run.mode==="marathon" ? "Закончить марафон" : "Выйти";
   document.body.classList.add("sheet-open"); $("sheet").classList.add("on"); $("sheet").scrollTop=0;
@@ -1317,7 +1396,14 @@ function summary(r){
   $("u-more").onclick = r.library ? ()=>{ if (hasNext) startRun("single",0,[nextLevel],true,r.skillFilter); } : ()=>startRun("marathon");
   $("u-skills").hidden = !r.library;
   $("u-skills").onclick = ()=>openSkills(true);
-  if (r.library) $("u-sub").textContent += " Навык: " + CAMPAIGN_SKILLS[campaignTags[selected][0]] + ".";
+  if (r.library) {
+    if (res[0].picked) {
+      const answers=L[selected].answers;
+      $("u-score").innerHTML=res[0].picked.length+" <span>из "+answers.length+"</span>";
+      $("u-sub").textContent=answers[res[0].picked[0]]?.[3] ? "Сначала ты отметила или отметил самый важный риск." : "В разборе отмечен риск с наибольшими последствиями.";
+    }
+    $("u-sub").textContent += " Навык: " + CAMPAIGN_SKILLS[campaignTags[selected][0]] + ".";
+  }
   $("u-home").textContent = r.library ? "Все уровни" : "На главную";
   $("u-home").onclick = r.library ? ()=>openLevels(selected) : home;
 }
