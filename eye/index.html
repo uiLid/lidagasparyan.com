@@ -68,6 +68,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .level-number{min-height:46px;padding:0 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:700 .95rem var(--mono)}
 .level-number:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .level-heading{margin:20px 0 0}
+.level-grid{margin-top:8px}
+.level-number[data-state="2"]{border-color:var(--ink);color:var(--ink)}
+.level-number[data-state="1"]{border-style:dashed}
+.level-section{margin:24px 0}
+.level-section h2{font-size:1.1rem;margin:0}
+.skill-list{display:grid;gap:10px;margin:18px 0}
+.skill-list .card{margin:0}
+.skill-list progress{width:100%;height:12px;accent-color:var(--ink);margin-bottom:10px}
+.campaign-note{color:var(--muted);font-size:.9rem}
+#v-levels[hidden],#d-play[hidden]{display:none}
 .foot{margin-top:28px;color:var(--muted);font-size:.8rem;text-align:center}
 .foot a{color:inherit}
 /* play */
@@ -181,8 +191,12 @@ body.sheet-open{padding-bottom:66vh}
   <div class="card">
     <div class="k">Свободная игра</div>
     <h2 id="levels-count">Все уровни</h2>
-    <p>Выбери любой экран. Не нужно ждать нового пазла дня.</p>
-    <button class="btn primary" id="levels-open">Выбрать уровень</button>
+    <p id="campaign-home-status">Начни с основ или выбери любой уровень.</p>
+    <div class="acts">
+      <button class="btn primary" id="campaign-next">Начать кампанию</button>
+      <button class="btn ghost" id="levels-open">Выбрать уровень</button>
+      <button class="btn ghost" id="skills-open">Мои навыки</button>
+    </div>
   </div>
   <div class="card">
     <div class="k">Марафон</div>
@@ -205,8 +219,15 @@ body.sheet-open{padding-bottom:66vh}
 <section class="view" id="v-levels" aria-labelledby="levels-heading">
   <button class="btn ghost" id="levels-back">На главную</button>
   <h1 class="level-heading" id="levels-heading" tabindex="-1">Все уровни</h1>
-  <p>Выбери экран, чтобы начать. На каждый — 30 секунд.</p>
-  <div class="level-grid" id="level-grid"></div>
+  <p id="campaign-status"></p>
+  <p class="campaign-note">По сложности: от базовых экранов до экспертных. Выбери любой уровень. ✓ — найдено, · — уже просмотрено.</p>
+  <div id="level-grid"></div>
+</section>
+<section class="view" id="v-skills" aria-labelledby="skills-heading">
+  <button class="btn ghost" id="skills-back">Назад</button>
+  <h1 class="level-heading" id="skills-heading" tabindex="-1">Мои навыки</h1>
+  <p class="campaign-note">Профиль показывает, какие проблемы ты находишь в игре. Это не оценка должности или опыта работы. Прогресс хранится в этом браузере или приложении.</p>
+  <div class="skill-list" id="skill-list"></div>
 </section>
 
 <!-- PLAY -->
@@ -235,6 +256,7 @@ body.sheet-open{padding-bottom:66vh}
     <textarea class="share-copy" id="u-share-copy" aria-label="Текст результата для копирования" readonly hidden></textarea>
     <a class="btn ghost wide" id="community-summary" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a>
     <button class="btn ghost wide" id="u-more">Начать марафон</button>
+    <button class="btn ghost wide" id="u-skills" hidden>Мои навыки</button>
     <button class="btn ghost wide" id="u-home">На главную</button>
   </div>
 </section>
@@ -826,6 +848,32 @@ for (const [groupIndex, {name, why, fix, layout, screens}] of LEVEL_GROUPS.entri
   }
 }
 
+/* ---------- campaign taxonomy ---------- */
+const DAILY_SEASON_ONE_COUNT = 130; // Freeze session IDs when new campaign screens are appended.
+// Each entry: [skill index, difficulty index]. Original screen IDs remain stable.
+const originalTags = [[1,0],[2,0],[4,0],[1,1],[0,0],[2,1],[0,1],[3,1],[4,2],[0,2],[3,1],[1,1],[3,0],[0,2],[0,2],[2,2],[1,2],[1,2],[1,1],[3,1]];
+const groupTags = [[0,1],[0,2],[0,1],[2,0],[1,1],[4,1],[1,2],[3,1],[1,0],[3,2],[4,2],[0,3],[0,2],[1,2],[0,3],[3,2],[3,3],[4,3],[2,2],[1,3],[2,3],[1,3]];
+const CAMPAIGN_SKILLS = ["Цены и платежи","Осознанный выбор","Доверие и давление","Визуальная иерархия","UX-тексты","Доступность"];
+const CAMPAIGN_TIERS = ["База","Практика","Сложные кейсы","Экспертные кейсы"];
+const campaignTags = [...originalTags,...LEVEL_GROUPS.flatMap((group, i)=>group.screens.map(()=>groupTags[i]))];
+const extraCases = [[5,0,"Контраст основного действия","Ты пытаешься сохранить форму. Какой элемент трудно прочитать?","Форма готова","Сохранить","Имя: Анна","Язык: русский","Отмена","Текст почти сливается с фоном, поэтому основное действие трудно найти.","Использовать цвет текста и фон с достаточным контрастом."],[5,1,"Ошибка обозначена только цветом","Ты не можешь отправить форму. Что мешает понять, какое поле исправить?","Настройки профиля","Почта: anna@","Имя: Анна","Город: Ереван","Сохранить","Поле отмечено только цветом, без текста об ошибке.","Добавить конкретное сообщение рядом с полем и связать его с полем формы."],[5,2,"Подпись поля пропадает","Ты вернулась к заполненной форме. У какого поля больше нельзя понять назначение?","Данные доставки","12","Город: Ереван","Улица: Абовяна","Далее","Название поля было только подсказкой. После ввода «12» непонятно, что это за число.","Оставить видимую подпись «Номер дома» над значением."],[4,0,"Неясный текст кнопки","Вы редактируете черновик. Какая надпись не объясняет, изменится ли опубликованный материал?","Изменения в статье","Готово","Черновик изменён","Публичная версия уже есть","Назад","«Готово» не говорит, сохранится черновик или обновится публикация.","Подписывать действия по результату: «Сохранить черновик» и «Обновить публикацию»."],[4,1,"Сообщение без следующего шага","Ты не можешь загрузить файл. Какой элемент не помогает исправить проблему?","Загрузка резюме","Что-то пошло не так","Резюме.pdf · 28 МБ","Документ не загружен","Выбрать другой файл","Это сообщение не объясняет ни причину, ни способ продолжить.","Если причина известна, назвать её: «Файл больше 20 МБ. Выбери файл меньшего размера»."],[4,2,"Непонятный объём удаления","Ты хочешь удалить только свою копию. Где формулировка не даёт понять, кого затронет действие?","Удаление сообщения","Удалить","Чат с коллегой","В этом чате два участника","Отмена","У действия не обозначен объём: только для себя или для всех участников.","Развести варианты и явно назвать последствия каждого."],[3,0,"Декоративный заголовок перехватывает внимание","Ты открыла экран, чтобы узнать время отправления. Какой блок отвлекает от главной задачи?","Твой билет","ПУТЕШЕСТВИЕ НАЧИНАЕТСЯ ЗДЕСЬ!","Отправление: 14:35","Посадка: платформа 2","Открыть билет","Декоративный текст крупнее времени и платформы, хотя не помогает с поездкой.","Сделать время и платформу первыми и самыми заметными."],[3,2,"Вторичное действие выглядит главным","Ты проверяешь адрес перед доставкой. Какое действие зрительно перетягивает внимание?","Адрес доставки","Удалить адрес","Ереван, ул. Абовяна, 12","Сохранить адрес","Назад","Удаление оформлено как самое заметное действие, хотя основная задача — сохранить адрес.","Сделать сохранение основным действием, а удаление отделить и оформить вторичным."],[3,3,"Статус скрыт под рекламным блоком","Ты ищешь причину, почему перевод ещё не дошёл. Какой элемент занял место, где ожидаешь статус?","Детали платежа","Премиум: больше возможностей","Перевод · 12 000 ₽","Ожидает проверки до 18:00","Скачать квитанцию","Промо перехватывает внимание у статуса и срока, нужных в этот момент.","Поставить статус и срок проверки рядом с суммой; рекламу вынести из этой части экрана."]];
+extraCases.forEach(([skill,tier,name,task,heading,target,first,second,action,why,fix],i)=>{
+  campaignTags.push([skill,tier]);
+  L.push({app:"Практика", name, task, why, fix, html:()=>{
+    const e = escapeScreen;
+    const card = (str, attr="")=>`<div class="m-card" ${attr}>${e(str)}</div>`;
+    const targetCard = i === 0 ? `<div class="m-btn" data-hot style="background:#e4e7ed;color:#c3c7d0">${e(target)}</div>`
+      : i === 1 ? card(target,'data-hot style="border:2px solid #e53143"')
+      : i === 6 || i === 8 ? card(target,'data-hot style="font-size:1.35rem;font-weight:800"')
+      : i === 3 || i === 5 || i === 7 ? `<div class="m-btn" data-hot style="background:#2347d6">${e(target)}</div>`
+      : card(target,"data-hot");
+    const details = [card(first),card(second)];
+    details.splice(i % 3,0,targetCard);
+    return S+`<div class="m-hd">${e(heading)}</div><div class="m-b">${details.join("")}${card(action)}</div>`;
+  }});
+});
+const CAMPAIGN = L.map((_,i)=>i).sort((a,b)=>campaignTags[a][1]-campaignTags[b][1] || a-b);
+
 /* ---------- telegram + storage ---------- */
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("bg_color"); } catch(e){} }
@@ -834,6 +882,7 @@ document.documentElement.dataset.theme = scheme;
 const haptic = (t)=>{ try { tg && tg.HapticFeedback && (t==="ok"?tg.HapticFeedback.notificationOccurred("success"):t==="bad"?tg.HapticFeedback.notificationOccurred("error"):tg.HapticFeedback.impactOccurred("light")); } catch(e){} };
 const KEY = "eye-v2";
 const DRAFT_KEY = KEY + "-daily-draft";
+const CAMPAIGN_KEY = KEY + "-campaign-v1";
 const cloud = tg && tg.CloudStorage && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.9"))
   ? tg.CloudStorage : null;
 
@@ -846,6 +895,23 @@ function writeLocal(key, value) {
     else localStorage.setItem(key, JSON.stringify(value));
   } catch (_) {}
 }
+function readCampaign() {
+  const saved = readLocal(CAMPAIGN_KEY);
+  return L.map((_,i)=>saved && saved[i] === "2" ? 2 : saved && saved[i] === "1" ? 1 : 0);
+}
+let campaign = readCampaign();
+function saveCampaign(idx, found) {
+  const latest = readCampaign();
+  campaign = campaign.map((status,i)=>Math.max(status,latest[i],i===idx ? (found ? 2 : 1) : 0));
+  writeLocal(CAMPAIGN_KEY, campaign.join(""));
+}
+function campaignCounts(ids) {
+  const solved = ids.filter(i=>campaign[i]===2).length;
+  const attempted = ids.filter(i=>campaign[i]>0).length;
+  return {solved,attempted,total:ids.length};
+}
+const nextUnseen = (ids=CAMPAIGN)=>ids.find(i=>campaign[i]===0);
+const nextPractice = ids=>nextUnseen(ids) ?? ids.find(i=>campaign[i]===1);
 function count(value) {
   return Number.isSafeInteger(value) && value >= 0 ? value : 0;
 }
@@ -951,6 +1017,7 @@ window.addEventListener("storage", e=>{
     st = mergeProgress(st, normalize(readLocal(KEY)));
     renderHome();
   }
+  if (e.key === CAMPAIGN_KEY) { campaign = readCampaign(); renderHome(); }
   if (e.key === DRAFT_KEY) {
     draft = readLocal(DRAFT_KEY);
     renderHome();
@@ -964,19 +1031,11 @@ function currentDay(date = new Date()) {
   const calendarDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY;
   return Math.max(1, calendarDay - launchDay + 1);
 }
+const DAILY_ORDER = Array.from({length:CONFIG.rounds},(_,i)=>i)
+  .concat(Array.from({length:DAILY_SEASON_ONE_COUNT},(_,i)=>(ORIGINAL_LEVEL_COUNT+i*23)%DAILY_SEASON_ONE_COUNT).filter(i=>i>=CONFIG.rounds));
+const DAILY_DAYS = DAILY_ORDER.length / CONFIG.rounds;
 function dayLevels(n) {
-  // Keep puzzle #1 compatible with previews and saved attempts from the original catalog.
-  if (n === 1) return Array.from({length:CONFIG.rounds}, (_,i)=>i);
-  const groups = L.length / CONFIG.rounds;
-  const cycle = Math.floor((n - 2) / groups);
-  const group = (n - 2) % groups;
-  const periods = [1, 2, 3, 5, 7];
-  return Array.from({length:CONFIG.rounds}, (_,column)=>{
-    const row = (group + Math.floor(cycle / periods[column])) % groups;
-    const position = row * CONFIG.rounds + column;
-    // Stepping by 23 visits all 130 screens and spreads examples of each pattern across days.
-    return (ORIGINAL_LEVEL_COUNT + position * 23) % L.length;
-  });
+  return DAILY_ORDER.slice((n-1)*CONFIG.rounds,n*CONFIG.rounds);
 }
 function dailyDraft(n, list) {
   return draft && draft.n === n && Array.isArray(draft.rounds)
@@ -1003,7 +1062,7 @@ function sharedPuzzle(webDay, startParam, today) {
   const day = Number(raw);
   return day > 0 && day <= today ? day : null;
 }
-const challengeDay = sharedPuzzle(params.get("puzzle"), telegramStart, currentDay());
+const challengeDay = sharedPuzzle(params.get("puzzle"), telegramStart, Math.min(currentDay(),DAILY_DAYS));
 function track(event, fields = {}) {
   // Local integration hook. Cloudflare Web Analytics has no custom-event API.
   // Call sites supply only fixed categories, never player data or raw URLs.
@@ -1023,12 +1082,25 @@ function show(v){ document.querySelectorAll(".view").forEach(x=>x.classList.togg
 function pips(el, rounds){ el.innerHTML=""; for(let k=0;k<CONFIG.rounds;k++){ const i=document.createElement("i"); const r=rounds&&rounds[k]; if(r) i.className=r.found?"ok":"no"; el.appendChild(i); } }
 function renderHome(){
   const dayNo = currentDay();
+  const exhausted = dayNo > DAILY_DAYS;
   const entry = st.days[dayNo];
   const d = entry && !entry.late ? entry : null;
   const partial = d ? [] : dailyDraft(dayNo, dayLevels(dayNo));
   $("d-k").textContent = "Пазл дня · №"+dayNo;
   $("d-title").textContent = d ? "Найдено "+d.score+" из "+CONFIG.rounds : CONFIG.rounds+" экранов";
   $("d-sub").textContent = d ? (d.score? "За "+fmt(d.t)+" сек. ":"")+"Следующий пазл завтра. А пока — марафон." : partial.length ? "Пройдено "+partial.length+" из "+CONFIG.rounds+". Можно продолжить." : "30 секунд на каждый. Разбор после каждого экрана.";
+  if (exhausted) {
+    $("d-k").textContent = "Пазл дня";
+    $("d-title").textContent = "Все подборки сезона вышли";
+    $("d-sub").textContent = "Экраны не повторяются. Пока готовятся новые, можно играть в кампанию или открыть архив.";
+  }
+  $("d-play").hidden = $("d-pips").hidden = exhausted;
+  const progress = campaignCounts(CAMPAIGN);
+  const fresh = nextUnseen();
+  $("campaign-home-status").textContent = progress.attempted ? "Найдено " + progress.solved + " из " + progress.total + " · просмотрено " + progress.attempted : "Начни с основ или выбери любой уровень.";
+  $("campaign-next").hidden = fresh===undefined;
+  $("campaign-next").textContent = progress.attempted ? "Продолжить кампанию" : "Начать кампанию";
+  $("campaign-next").onclick = ()=>{ const idx=nextUnseen(); if (idx!==undefined) startRun("single",0,[idx],true); };
   pips($("d-pips"), d ? d.rounds : partial);
   $("d-play").textContent = d ? "Мои итоги" : partial.length ? "Продолжить" : "Играть";
   if (challengeDay) {
@@ -1046,7 +1118,7 @@ function renderHome(){
   $("s-found").textContent = st.found||0;
   $("m-sub").textContent = st.bestRun ? "Экраны в случайном порядке, 3 жизни. Твой рекорд — "+plural(st.bestRun,"манипуляция","манипуляции","манипуляций")+"." : "Экраны в случайном порядке, 3 жизни. Сколько манипуляций найдёшь?";
   const a=$("arch"); a.innerHTML=""; let cnt=0;
-  for (let n=dayNo-1; n>=1 && cnt<30; n--, cnt++) { const r=st.days[n];
+  for (let n=Math.min(dayNo-1,DAILY_DAYS); n>=1 && cnt<30; n--, cnt++) { const r=st.days[n];
     const b=document.createElement("button"); b.className="row";
     b.innerHTML=`<span>Пазл №${n}<small>${(r ? r.rounds.map(round=>round.idx) : dayLevels(n)).map(i=>L[i].app).join(" · ")}</small></span><span class="sc">${r? r.score+"/"+CONFIG.rounds : "›"}</span>`;
     b.onclick=()=>startRun("archive", n, r && r.rounds.map(round=>round.idx)); a.appendChild(b); }
@@ -1055,36 +1127,73 @@ function renderHome(){
 
 /* ---------- run ---------- */
 let run=null, g=null;
-function startRun(mode, n, list, library=false) {
+function startRun(mode, n, list, library=false, skillFilter=null) {
   const existing = mode === "daily" && st.days[n];
   if (existing && !existing.late) {
     summary({mode, n, res:existing.rounds, saved:true});
     return;
   }
   const levels = list || (mode==="marathon" ? shuffle(L.map((_,i)=>i)) : dayLevels(n));
+  if (!levels.length) return home();
   const res = mode === "daily" ? dailyDraft(n, levels) : [];
-  run = {mode, n, list:levels, i:res.length, res, lives:CONFIG.lives, library};
+  run = {mode, n, list:levels, i:res.length, res, lives:CONFIG.lives, library, skillFilter};
   track(res.length ? "run_resume" : "run_start", {mode});
   startRound();
 }
 function openLevels(selected) {
-  const grid = $("level-grid");
-  if (!grid.children.length) {
-    L.forEach((level, i)=>{
+  const root = $("level-grid");
+  root.innerHTML = "";
+  const count = campaignCounts(CAMPAIGN);
+  $("campaign-status").textContent = "Найдено " + count.solved + " из " + count.total + " · просмотрено " + count.attempted;
+  let focus;
+  CAMPAIGN_TIERS.forEach((title,tier)=>{
+    const section = document.createElement("section"); section.className = "level-section";
+    const heading = document.createElement("h2"); heading.textContent = title;
+    const grid = document.createElement("div"); grid.className = "level-grid";
+    CAMPAIGN.filter(i=>campaignTags[i][1]===tier).forEach(i=>{
       const button = document.createElement("button");
       button.type = "button";
       button.className = "level-number";
-      button.textContent = i + 1;
-      button.setAttribute("aria-label", "Уровень " + (i + 1) + ": " + level.app);
-      button.onclick = ()=>startRun("single", 0, [i], true);
+      button.dataset.state = campaign[i];
+      button.textContent = (campaign[i]===2 ? "✓ " : campaign[i]===1 ? "· " : "") + (i+1);
+      button.setAttribute("aria-label", "Уровень " + (i+1) + ": " + L[i].app + (campaign[i]===2 ? ", найдено" : campaign[i]===1 ? ", уже сыграно" : ""));
+      button.onclick = ()=>startRun("single",0,[i],true);
+      if (i===selected) focus=button;
       grid.appendChild(button);
     });
-  }
-  hideSheet();
-  g = null;
-  run = null;
-  show("v-levels");
-  (grid.children[selected] || $("levels-heading")).focus();
+    section.appendChild(heading); section.appendChild(grid); root.appendChild(section);
+  });
+  hideSheet(); g=null; run=null; show("v-levels");
+  (focus || $("levels-heading")).focus();
+}
+function openSkills(fromSummary=false) {
+  const root = $("skill-list"); root.innerHTML = "";
+  CAMPAIGN_SKILLS.forEach((skill,k)=>{
+    const ids=CAMPAIGN.filter(i=>campaignTags[i][0]===k);
+    const {solved,attempted,total}=campaignCounts(ids);
+    const card=document.createElement("div"); card.className="card";
+    const title=document.createElement("h2"); title.textContent=skill;
+    let highest = -1;
+    CAMPAIGN_TIERS.forEach((_,tier)=>{
+      const exercises=ids.filter(i=>campaignTags[i][1]<=tier);
+      const exact=ids.filter(i=>campaignTags[i][1]===tier);
+      if (exercises.length>=3 && exact.some(i=>campaign[i]===2) && campaignCounts(exercises).solved>=Math.ceil(exercises.length*.7)) highest=tier;
+    });
+    const status=document.createElement("p");
+    status.textContent="Найдено "+solved+" из "+total+" · просмотрено "+attempted+(highest>=0 ? " · игровой уровень: "+CAMPAIGN_TIERS[highest] : "");
+    const bar=document.createElement("progress"); bar.max=total; bar.value=solved; bar.setAttribute("aria-label",skill);
+    card.appendChild(title); card.appendChild(status); card.appendChild(bar);
+    const target=nextPractice(ids);
+    if (target!==undefined) {
+      const action=document.createElement("button"); action.className="btn ghost";
+      action.textContent=campaign[target] ? "Повторить пропущенное" : "Тренировать навык";
+      action.onclick=()=>startRun("single",0,[target],true,k);
+      card.appendChild(action);
+    }
+    root.appendChild(card);
+  });
+  $("skills-back").onclick = fromSummary ? ()=>show("v-sum") : home;
+  show("v-skills"); $("skills-heading").focus();
 }
 function meta(){
   const m=$("p-meta");
@@ -1093,20 +1202,13 @@ function meta(){
   let h='<div class="prog">'; for(let k=0;k<run.list.length;k++){ const r=run.res[k]; h+=`<i class="${r?(r.found?"ok":"no"):(k===run.i?"cur":"")}"></i>`; } m.innerHTML=h+"</div>";
 }
 function startRound(){
-  if (run.mode === "marathon" && run.i >= run.list.length) {
-    const nextDeck = shuffle(L.map((_,i)=>i));
-    if (nextDeck[0] === run.list[run.list.length - 1]) {
-      [nextDeck[0], nextDeck[1]] = [nextDeck[1], nextDeck[0]];
-    }
-    run.list = nextDeck;
-    run.i = 0;
-  }
   const idx=run.list[run.i], lv=L[idx]; show("v-play");
   $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+(idx+1)+" из "+L.length : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
   $("p-app").textContent = lv.app; meta();
   $("p-task").innerHTML = lv.task+" <b>Найди манипуляцию и нажми на неё.</b>";
   const ph=$("phone"); ph.innerHTML = `<div class="m">${lv.html()}</div>`;
   const stop = lv.init ? lv.init(ph) : null;
+  if (run.library && campaign[idx] === 0) saveCampaign(idx, false);
   g = {idx, t0:performance.now(), pen:0, miss:0, done:false, stop};
   ph.onclick = (e)=>{ if(!g||g.done) return; const hot=e.target.closest("[data-hot]");
     if (left() <= 0) return finishRound(false, ph.querySelector("[data-hot]"));
@@ -1132,6 +1234,7 @@ function finishRound(found, hot){
   haptic(found?"ok":"bad"); ringOn(hot);
   const res={idx:g.idx, found, t:+t.toFixed(1), miss:g.miss};
   run.res.push(res);
+  if (run.library) saveCampaign(res.idx, found);
   if (found && !run.library) {
     st.found = Math.max(st.found, normalize(readLocal(KEY)).found) + 1;
     if (run.mode === "marathon") {
@@ -1149,7 +1252,7 @@ function finishRound(found, hot){
   const round = g;
   setTimeout(()=>{ if (g === round) openSheet(res); }, 850);
 }
-function lastRound(){ return run.mode==="marathon" ? run.lives<=0 : run.i>=run.list.length-1; }
+function lastRound(){ return (run.mode==="marathon" && run.lives<=0) || run.i>=run.list.length-1; }
 function openSheet(res){
   const lv=L[res.idx];
   $("r-big").textContent = res.found ? fmt(res.t)+" сек" : "Время вышло"; $("r-big").className = res.found?"":"no";
@@ -1190,10 +1293,12 @@ function summary(r){
   const res=r.res, score=res.filter(x=>x.found).length, t=res.filter(x=>x.found).reduce((s,x)=>s+x.t,0);
   show("v-sum");
   const selected = r.library ? res[0].idx : null;
-  const hasNext = r.library && selected + 1 < L.length;
+  const scope = r.skillFilter == null ? CAMPAIGN : CAMPAIGN.filter(i=>campaignTags[i][0]===r.skillFilter);
+  const nextLevel = r.library ? nextUnseen(scope) : undefined;
+  const hasNext = nextLevel !== undefined;
   $("u-kind").textContent = r.library ? "Уровень " + (selected + 1) : r.mode==="marathon" ? "Марафон" : r.mode==="single" ? "Тренировка" : "Пазл №"+r.n;
   if (r.mode==="marathon") { $("u-score").innerHTML = score+" <span>"+(score%10===1&&score%100!==11?"находка":"найдено")+"</span>";
-    $("u-sub").textContent = r.record ? "Новый рекорд! Подряд, пока не кончились жизни." : "Рекорд — "+(st.bestRun||0)+". Попробуешь побить?"; }
+    $("u-sub").textContent = res.length===L.length ? "Все экраны пройдены без повторов." : r.record ? "Новый рекорд! Подряд, пока не кончились жизни." : "Рекорд — "+(st.bestRun||0)+". Попробуешь побить?"; }
   else { $("u-score").innerHTML = score+" <span>из "+res.length+"</span>";
     $("u-sub").textContent = score ? "Время на найденные: "+fmt(t)+" сек." : "В этот раз — ни одной находки."; }
   $("u-list").innerHTML = res.map(x=>`<div><span>${L[x.idx].name}<small style="display:block;color:var(--muted);font-size:.78rem">${L[x.idx].app}</small></span><em class="${x.found?"ok":"no"}">${x.found?fmt(x.t)+"с":"✕"}</em></div>`).join("");
@@ -1209,7 +1314,10 @@ function summary(r){
   $("u-more").classList.toggle("ghost", !r.library);
   $("u-more").hidden = !!r.library && !hasNext;
   $("u-more").textContent = r.library ? "Следующий уровень" : r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
-  $("u-more").onclick = r.library ? ()=>startRun("single", 0, [selected+1], true) : ()=>startRun("marathon");
+  $("u-more").onclick = r.library ? ()=>{ if (hasNext) startRun("single",0,[nextLevel],true,r.skillFilter); } : ()=>startRun("marathon");
+  $("u-skills").hidden = !r.library;
+  $("u-skills").onclick = ()=>openSkills(true);
+  if (r.library) $("u-sub").textContent += " Навык: " + CAMPAIGN_SKILLS[campaignTags[selected][0]] + ".";
   $("u-home").textContent = r.library ? "Все уровни" : "На главную";
   $("u-home").onclick = r.library ? ()=>openLevels(selected) : home;
 }
@@ -1284,6 +1392,7 @@ $("u-home").onclick = home;
 $("levels-count").textContent = "Все " + L.length + " уровней";
 $("levels-heading").textContent = "Все " + L.length + " уровней";
 $("levels-open").onclick = ()=>openLevels();
+$("skills-open").onclick = ()=>openSkills();
 $("levels-back").onclick = home;
 $("m-play").onclick = ()=> startRun("marathon");
 $("d-play").onclick = ()=> startRun("daily", currentDay());
@@ -1297,6 +1406,7 @@ $("how").onclick = ()=> $("howto").classList.add("on");
 $("how-ok").onclick = ()=>{ $("howto").classList.remove("on"); try{localStorage.setItem(KEY+"-how","1");}catch(e){} };
 if (tg && tg.BackButton) tg.BackButton.onClick(()=>{
   if (run) return endRun();
+  if ($("v-skills").classList.contains("on")) return $("skills-back").onclick();
   if ($("v-sum").classList.contains("on")) return $("u-home").onclick();
   home();
 });
