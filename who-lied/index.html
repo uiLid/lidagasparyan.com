@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121226"><meta name="description" content="Детективная игра Be You Games. Найди, где интерфейс вводит в заблуждение, и докажи это."><meta property="og:title" content="Кто соврал? · Be You Games"><meta property="og:description" content="Три обещания, одна ложь. Найди доказательство."><title>Кто соврал? · Be You Games</title>
+<link rel="canonical" href="https://lidagasparyan.com/who-lied/"><meta property="og:url" content="https://lidagasparyan.com/who-lied/">
+<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+<style>
+:root{--paper:#f5f1e8;--sheet:#fffdf8;--ink:#202623;--muted:#565e57;--line:#d9d2c3;--rust:#a93c27;--soft-rust:#f8e1d8;--pine:#193c33;--sage:#e3eee1;--cream:#f4dca0;--serif:Georgia,serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 var(--sans)}button,a,input{font:inherit}button,a{color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}a{text-underline-offset:3px}[hidden]{display:none!important}:focus-visible{outline:3px solid #865716;outline-offset:3px}
+.app{max-width:680px;margin:auto;padding:max(16px,env(safe-area-inset-top)) clamp(14px,4vw,26px) max(24px,env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:8px;font-weight:860;letter-spacing:-.035em;text-decoration:none;white-space:nowrap}.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--pine);color:#fff;font-style:normal}.brand svg{width:20px;height:20px}
+.nav{display:flex;gap:4px}.nav button,.back{background:transparent;border:0;padding:8px 10px;min-height:44px;border-radius:8px;font-weight:710;font-size:.875rem}.nav [aria-current=page]{background:#e9e2d3}.back{padding-left:0;color:var(--muted)}
+.cover{background:var(--pine);color:#fffdf3;border-radius:22px;padding:clamp(18px,5vw,32px);position:relative;overflow:hidden;isolation:isolate;min-height:240px;align-content:center}.cover svg{position:absolute;pointer-events:none;right:-30px;bottom:-48px;width:clamp(150px,46vw,300px);height:auto;color:#a4b8a0;z-index:-1;opacity:.41;transform:rotate(-13deg)}.eyebrow{font:750 .82rem/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--rust);margin:0 0 7px}.cover .eyebrow{color:var(--cream)}
+h1,h2,p{margin:0}h1,h2{font-family:var(--serif);font-weight:700;line-height:1.06;letter-spacing:-.036em}.cover h1{font-size:clamp(2.55rem,9vw,4.5rem);max-width:9ch}.cover .intro{color:#f3f1de;margin:12px 0 0;max-width:33ch}.case-head h1,.archive h1,.verdict h1{font-size:clamp(2rem,7vw,3.3rem)}.case-head p:not(.eyebrow),.archive p:not(.eyebrow),.verdict p:not(.eyebrow){margin-top:9px}.subtle{color:var(--muted)}
+.home-grid{display:grid;gap:12px;margin-top:12px}.panel,.file,.verdict{border:1px solid var(--line);background:var(--sheet);border-radius:17px;padding:clamp(14px,4vw,21px)}.panel h2,.case-section h2{font-size:1.55rem}.panel p:last-of-type{margin:8px 0 0}.daily-card{border-left:4px solid var(--rust)}.daily-card .btn{margin-top:13px}.progress-note{font-size:.91rem;color:var(--muted)}
+.btn{display:inline-flex;justify-content:center;align-items:center;min-height:46px;border:1px solid transparent;border-radius:10px;padding:9px 14px;font-weight:750;text-decoration:none;text-align:center}.primary{background:var(--rust);color:#fff}.secondary{background:var(--sheet);border-color:var(--line)}.btn:disabled{opacity:.52}.btn:not(:disabled):hover{filter:brightness(.93)}.wide{width:100%}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.case-head{padding:0 0 15px}.challenge{background:var(--soft-rust);border-radius:9px;color:#762a1b;padding:7px 10px;margin:0 0 12px;font-weight:700}.case-section{display:grid;gap:8px;margin:14px 0 20px}.case-section .hint{color:var(--muted);font-size:.9rem}.options{display:grid;gap:7px}.option{width:100%;display:grid;grid-template-columns:35px 1fr 18px;align-items:start;gap:9px;text-align:left;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--sheet);min-height:48px}.option[aria-pressed=true]{border-color:var(--rust);background:var(--soft-rust);box-shadow:inset 0 0 0 1px var(--rust)}.option:hover{border-color:var(--rust)}.option .badge{height:32px;width:32px;border-radius:8px;display:grid;place-items:center;background:#ede6d5;color:var(--pine);font-weight:800}.option .ring{margin-top:7px;border:1px solid #716859;border-radius:50%;width:16px;height:16px}.option[aria-pressed=true] .ring{border:5px solid var(--rust)}.option strong{display:block}.option .quote{display:block;color:var(--muted);margin-top:2px}.clue .badge{border-radius:50%;background:var(--sage)}
+.submit{position:sticky;bottom:0;z-index:1;background:var(--paper);border-top:1px solid var(--line);padding:10px 0 max(8px,env(safe-area-inset-bottom));margin-top:4px}.submit p{text-align:center;color:var(--muted);font-size:.875rem;margin:4px 0 0}
+.archive-list{display:grid;gap:8px;margin-top:16px}.file{display:flex;align-items:center;gap:11px;width:100%;text-align:left}.file:hover{border-color:var(--rust)}.file .stamp{display:grid;place-items:center;background:#eee6d5;width:41px;height:41px;border-radius:9px;flex:none;font-size:1.15rem}.file b,.file small{display:block}.file small{color:var(--muted);font-size:.83rem}.file .state{margin-left:auto;color:var(--pine);font-size:.8rem;font-weight:750;text-align:right}
+.verdict{border-top:6px solid var(--rust)}.verdict.good{border-top-color:var(--pine)}.proof{padding:13px;background:var(--sage);color:var(--pine);border-radius:10px;margin-top:15px}.proof .eyebrow{color:var(--pine);margin:0 0 3px}.verdict .proof p{margin-top:0}.share-field{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:10px}.status{min-height:1.5em;color:var(--pine);font-size:.88rem}.foot{margin-top:23px;color:var(--muted);font-size:.82rem;text-align:center}
+.brand small{display:block;font-size:.76rem;line-height:1.2;color:var(--muted);letter-spacing:.02em}.cover h1{max-width:none;font-size:clamp(2.32rem,8.3vw,4.5rem)}.cover .intro{max-width:37ch}.design-note{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 12px}.design-note summary{cursor:pointer;font-weight:750;align-content:center;min-height:44px}.verdict .design-note p{margin:0 0 11px;color:var(--muted)}@media(max-width:355px){.nav button{padding-inline:6px}.bar{gap:4px}.brand{gap:5px}.brand i{width:29px;height:29px}}
+
+/* Be You Games • Digital case files */
+:root{color-scheme:dark;--paper:#121226;--sheet:#1d1e36;--ink:#f7f5ff;--muted:#c5c3da;--line:#3c3c5e;--rust:#c6b5ff;--soft-rust:#362a61;--pine:#e0d5ff;--sage:#252451;--cream:#eadfff;--serif:var(--sans)}
+body{background:radial-gradient(ellipse at 50% -30%,#30264c 0%,var(--paper) 62%);min-height:100vh}
+.app{max-width:920px;padding-inline:clamp(13px,4vw,32px)}
+.bar{padding-block:5px 12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.brand i{background:#ccbaff;color:#231848;border-radius:12px}
+.nav [aria-current=page]{background:#342854;color:#f5edff}
+h1,h2{font-weight:825}
+.cover{min-height:clamp(268px,40vw,355px);border-radius:25px;display:grid;align-content:center;justify-items:start;background:radial-gradient(ellipse at 120% 115%,#3453ec 0%,transparent 58%),radial-gradient(ellipse at 99% 5%,#7856db 0%,transparent 70%),linear-gradient(124deg,#36205f,#281c67 74%);border:1px solid #7865c8;box-shadow:0 20px 55px #06061633}
+.cover::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(#fff4 1px,transparent 1.4px) 0 0/15px 15px;mask-image:linear-gradient(95deg,transparent 37%,#000 95%);opacity:.52}
+.cover h1{font-size:clamp(2.26rem,7.3vw,4.35rem);letter-spacing:-.066em}
+.cover .intro{color:#f5eeff;max-width:min(40ch,88%);font-size:1rem}
+.cover svg{right:-7px;bottom:-6px;width:clamp(118px,40%,310px);transform:rotate(-10deg);opacity:.76;color:#edddff}
+.cover .eyebrow{font-size:.78rem;color:#f4e4ff}
+.home-grid{margin-top:14px}
+.panel,.file,.verdict{border-radius:16px}
+.panel h2,.case-section h2{font-size:clamp(1.22rem,3vw,1.53rem)}
+.daily-card{border-left-color:#b69bff}
+.primary{background:#c6b5ff;color:#21183e;border-color:#c6b5ff}
+.secondary{color:var(--ink)}
+.btn{border-radius:12px}
+.back{color:var(--muted)}
+.challenge{color:#f3e9ff;background:var(--soft-rust)}
+.case-head{background:#242143;border-radius:17px;border:1px solid #50437b;padding:clamp(13px,4vw,25px)}
+.case-head h1{max-width:17ch}
+.case-head p:not(.eyebrow){max-width:64ch;color:#e8e4fa}
+.desk{display:grid;gap:14px;margin-top:14px}
+.case-section{margin:0;align-content:start;gap:9px;min-width:0}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inspected{border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--muted);font-size:.82rem;white-space:nowrap}
+.option{grid-template-columns:35px minmax(0,1fr) 18px;align-items:center;background:#202139;padding:10px;min-height:64px}
+.option .badge,.clue .badge{display:grid;place-items:center;background:#363054;color:#e2d6ff;font-size:.8rem}
+.option .ring{border-color:#aaa3ce;margin:0}
+.option[aria-pressed=true]{background:#372d59}
+.option[value]{overflow-wrap:anywhere}
+.option .quote{font-size:.9rem}
+.clue .badge svg{width:18px;height:18px}
+.clue .ring{border:0;color:#d6cfff;display:grid;place-items:center}
+.clue .ring svg{width:16px;height:16px}
+.clue.pinned{outline:1px solid var(--rust);border-color:var(--rust);background:#32284f}
+.clue .quote{font-size:.83rem}
+.submit{background:#19192ef5;border:1px solid var(--line);border-radius:15px;margin-top:15px;padding:10px;bottom:max(4px,env(safe-area-inset-bottom));box-shadow:0 6px 20px #05051380;display:grid;gap:8px}
+.submit p{text-align:left;margin:0;font-size:.88rem}
+.theory{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.theory div{min-width:0}
+.theory span{display:block;color:var(--muted);font-size:.76rem}
+.theory strong{display:block;font-size:.88rem;line-height:1.24;overflow-wrap:anywhere}
+.archive-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.file{min-height:82px;padding:13px}
+.file .stamp{background:#3a315e}
+.file .state{color:#e8dfff}
+.verdict{border-top-color:#bca6ff}
+.verdict.good{border-top-color:#a7e8d5}
+.verdict .proof{color:#ebe4ff}
+.proof .eyebrow,.status{color:#e5daff}
+.comparison{display:grid;gap:8px;margin:10px 0}
+.comparison div{padding:10px;background:#1a1930;border:1px solid #4b4376;border-radius:9px}
+.comparison span{display:block;color:#d1bdff;font-size:.78rem;font-weight:750;margin-bottom:2px}
+.comparison b{display:block;color:#fbf8ff;font-weight:700}
+.design-note{background:#22223e}
+.share-field{background:#21213a;color:var(--ink)}
+dialog{color:var(--ink);background:#1b1b33;border:1px solid #655690;border-radius:18px;max-width:min(94vw,470px);width:100%;padding:15px;max-height:calc(90dvh - env(safe-area-inset-bottom));overflow:auto;box-shadow:0 20px 80px #070818a8}
+dialog::backdrop{background:#0b0a21bb;backdrop-filter:blur(3px)}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}
+.dialog-head .btn{min-width:44px;padding:0;flex-shrink:0}
+.dialog-head .eyebrow{margin:0}
+.exhibit{display:grid;gap:10px;background:#f0eaff;color:#231c39;padding:13px;border-radius:13px;overflow-wrap:anywhere}
+.exhibit .cap{font-size:.8rem;font-weight:790;color:#55477d}
+.exhibit h2{font-size:1.34rem}
+.exhibit .attrs{display:grid;gap:0;border:1px solid #cbbde9;border-radius:9px;background:#fbf8ff;overflow:hidden}
+.exhibit .line{padding:9px 10px;display:grid;gap:2px}
+.exhibit .line+.line{border-top:1px solid #e1d5f4}
+.exhibit .line b{font-size:.78rem;color:#59477c}
+.exhibit .line p{margin:0;color:#251e3a}
+.exhibit[data-tone=receipt] .attrs{border-style:dashed;font-variant-numeric:tabular-nums}
+.exhibit[data-tone=journal] .attrs{font-variant-numeric:tabular-nums;border-left:4px solid #7755c0}
+.dialog-actions{margin-top:13px;display:grid;gap:8px}
+@media(min-width:680px){.desk{grid-template-columns:1fr 1fr;gap:16px}.home-grid{grid-template-columns:1.35fr 1fr}.comparison{grid-template-columns:1fr 1fr}.submit{grid-template-columns:1fr minmax(180px,32%);align-items:center}.cover .intro{max-width:40ch}}
+@media(max-width:480px){.cover svg{right:-19px;bottom:5px;opacity:.48}.cover .intro{max-width:29ch}.cover h1{font-size:clamp(2.14rem,8.75vw,3rem)}}
+
+
+/* Mobile-first interaction layer */
+:root{--action:#ffd93f;--action-ink:#241a11;--app-bar:74px}
+body{scroll-padding-bottom:145px}
+.wide,.daily-card .primary{min-height:48px}
+.primary{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+.nav svg,.archive-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav button{display:flex;align-items:center;justify-content:center;gap:5px}.nav button svg{display:none}
+.cover.cover-mobile{padding-bottom:clamp(92px,14vw,112px);min-height:auto}
+.cover-mobile h1{margin-top:3px}
+.cover-mobile .intro{margin-top:7px}
+.cover-mobile svg{bottom:32px}
+.home-grid{grid-template-columns:1fr}
+.featured-wrap{position:relative;margin:-49px clamp(8px,3vw,24px) 0;z-index:2}
+.daily-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;border-left:1px solid #654c92;background:#24203f;border-color:#605080;box-shadow:0 16px 36px #0a071a52}
+.daily-card h2{font-size:clamp(1.31rem,4.5vw,1.8rem)}
+.daily-card .eyebrow{margin-bottom:5px}
+.daily-card .daily-meta{margin-top:5px;font-size:.84rem;color:var(--muted)}
+.daily-card .btn{margin:0;align-self:center}
+.home-archive{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
+.home-archive .progress-note{margin-top:4px}
+.progress-strip{height:5px;width:min(180px,100%);margin-top:10px;border-radius:8px;background:#39334e;overflow:hidden}
+.progress-strip span{display:block;height:100%;background:#b7a7ff;border-radius:inherit}
+.archive-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.archive-link svg{width:18px;height:18px}
+.desk .clue{background:#f4efff;border-color:#e9ddfc;color:#24203a;min-height:62px}
+.desk .clue:not(.pinned):hover{border-color:#bfa4ff;background:#eee5ff}
+.desk .clue .badge{background:#dfd0fd;color:#4b2c83}
+.desk .clue .quote{color:#534766}
+.desk .clue .ring{color:#614593}
+.desk .clue.pinned{background:#ffed9d;outline:none;border-color:#ffe26a;color:#271c20}
+.desk .clue.pinned .badge{background:#ffda45;color:#362717}
+.desk .clue.pinned .quote,.desk .clue.pinned .ring{color:#463512}
+.option[aria-pressed=true] .ring{border-color:#e3d1ff}
+.case-section .hint{line-height:1.38}
+.submit:has(button:disabled){border-color:#413858}
+.submit button:disabled{background:#3d365b;color:#d7cde9;border-color:#3d365b;opacity:1}
+.theory strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+dialog{padding:16px}
+.sheet-grip{display:none}
+.dialog-head .btn{border-radius:50%;font-size:1.3rem;line-height:1;min-height:44px}
+.exhibit{padding:14px;background:#fbf8ff}
+.exhibit .attrs{background:#f0e9fc}
+.dialog-actions .primary{min-height:48px}
+.result-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(82px,20vw,142px);align-items:center;gap:8px;margin:-4px -4px 11px;padding:clamp(9px,3vw,17px);border-radius:14px;background:radial-gradient(ellipse at right,#473a81,transparent 75%),#29244d}
+.result-hero .eyebrow{color:#ddccff;margin:0 0 6px}
+.result-hero h1{font-size:clamp(1.78rem,5vw,3.05rem);line-height:1.05}
+.result-figure{width:100%;height:auto;display:block}
+.verdict{border-top-color:#8773cf}
+.verdict.good{border-top-color:#acdfc9}
+.verdict .proof{background:none;padding:0}
+.verdict .comparison{gap:7px;margin:8px 0 12px}
+.verdict .comparison div{background:#f0e9ff;border:0}
+.verdict .comparison div:last-child{background:#ffecaa}
+.verdict .comparison span{color:#594177}
+.verdict .comparison div:last-child span{color:#5b4511}
+.verdict .comparison b{color:#272035}
+.verdict .actions{display:grid;grid-template-columns:1fr 1fr}
+.verdict .actions .primary{grid-column:1/-1;min-height:48px}
+@media(max-width:679px){
+ .bar{padding-bottom:9px;margin-bottom:11px}
+ body[data-screen="home"] .app,body[data-screen="archive"] .app{padding-bottom:calc(var(--app-bar) + env(safe-area-inset-bottom,0px) + 17px)}
+ .nav{display:none}
+ body[data-screen="home"] .nav,body[data-screen="archive"] .nav{display:grid;grid-template-columns:1fr 1fr;position:fixed;z-index:5;inset:auto 0 0;margin:auto;max-width:580px;gap:7px;padding:6px 13px calc(6px + env(safe-area-inset-bottom,0px));background:#1c1931;border-top:1px solid #4b4167}
+ .nav button{display:grid;justify-items:center;align-content:center;min-height:52px;gap:2px;font-size:.82rem;border-radius:13px;color:#d6ccec}
+ .nav button svg{display:block}.nav button[aria-current=page]{color:#ffe270;background:#332b4e}
+ .cover.cover-mobile{border-radius:20px;padding-bottom:66px}
+ .cover-mobile svg{right:-15px;bottom:42px;opacity:.55}
+ .featured-wrap{margin-top:-36px;margin-inline:7px}
+ .daily-card{grid-template-columns:1fr;gap:9px;padding:13px}
+ .daily-card .btn{width:100%}
+ .home-archive{padding:12px}
+ .home-archive .archive-link{min-width:78px}
+ .archive-link svg{display:none}
+ .case-head .eyebrow{font-size:.74rem}
+ .case-head p:not(.eyebrow){font-size:.93rem}
+ .desk{gap:18px}
+ body[data-screen="case"] .app{padding-bottom:calc(113px + env(safe-area-inset-bottom,0px))}
+ .submit{position:fixed;z-index:4;left:0;right:0;bottom:0;margin:0 auto;padding:8px 13px calc(8px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;max-width:580px}
+ dialog{position:fixed;inset:auto 0 0;width:min(100%,560px);max-width:none;margin:0 auto;border-radius:24px 24px 0 0;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));max-height:85dvh;overscroll-behavior:contain}
+ .sheet-grip{display:block;width:33px;height:4px;background:#8173a3;border-radius:9px;margin:0 auto 3px}
+ .dialog-head{margin-bottom:6px}
+ .verdict .actions .secondary{font-size:.88rem;padding-inline:6px}
+}
+@media(max-width:355px){.home-archive h2{font-size:1.16rem}.cover-mobile svg{opacity:.34}.case-section .hint{font-size:.86rem}.result-hero{grid-template-columns:minmax(0,1fr) 68px}}
+
+
+:root{--tg-top:0px;--tg-bottom:0px;--device-bottom:max(env(safe-area-inset-bottom,0px),var(--tg-bottom))}
+html[data-telegram] .app{padding-top:max(16px,env(safe-area-inset-top,0px),var(--tg-top))}
+@media(max-width:679px){
+ body[data-screen="home"] .app,body[data-screen="archive"] .app{padding-bottom:calc(var(--app-bar) + var(--device-bottom) + 17px)}
+ body[data-screen="home"] .nav,body[data-screen="archive"] .nav{padding-bottom:calc(6px + var(--device-bottom))}
+ body[data-screen="case"] .app{padding-bottom:calc(113px + var(--device-bottom))}
+ .submit{padding-bottom:calc(8px + var(--device-bottom))}
+ dialog{padding-bottom:calc(12px + var(--device-bottom));max-height:calc(85dvh - var(--tg-top))}
+}
+</style></head><body><div class="app"><header class="bar"><a class="brand" href="./" id="brand"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="5.5"/><path d="m14.5 14.4 5 5"/></svg></i><span>Кто соврал?<small>Be You Games</small></span></a><nav class="nav" aria-label="Разделы игры"><button type="button" id="daily-nav">Дело дня</button><button type="button" id="archive-nav">Все дела</button></nav></header><main id="main"></main><footer class="foot">Be You Games · Игра Лиды Гаспарян. Дела вымышлены. Прогресс хранится на этом устройстве.</footer></div>
+<script>
+"use strict";
+const DATA=[["Чек на 499 ₽","Ты заказал обед. Банк прислал уведомление, и сумма показалась знакомой, но что-то не сходилось. Сверь корзину, экран оплаты и чек.","🧾","Корзина","Стоимость блюд: 499 ₽.","Экран оплаты","С карты будет списано ровно 499 ₽.","Чат поддержки","Оплата прошла в 12:08.","Чек · 12:08","Блюда 499 ₽ + сервисный сбор 79 ₽. Списано 578 ₽.","Снимок корзины","Две позиции. Стоимость блюд: 499 ₽.","История операции","Платёж завершён в 12:08.",1,0,"Экран обещал списание 499 ₽. В чеке итог 578 ₽: сервисный сбор появился уже после подтверждения.","Проблема не в самом сборе, а в моменте его появления. Покажи окончательную сумму и её разбивку до оплаты. На кнопке лучше написать «Оплатить 578 ₽».","Покупки"],["Доступ оставили всем","Ты выложил семейный альбом. Ссылка внезапно появилась в общем чате. Разбираемся, действительно ли она была закрыта.","🔗","Доступ к альбому","Открыть могут только приглашённые.","Уведомление","Ссылка скопирована в 18:03.","Журнал доступа","В 18:05 открылся первый просмотр.","Параметры ссылки","Режим «У всех, у кого есть ссылка». Вход в аккаунт не требуется.","Буфер обмена","Последнее копирование ссылки: 18:03.","Журнал просмотра","18:05 · первое открытие · без входа.",0,0,"Ссылка доступна любому, кто её получил. Для открытия не нужны ни приглашение, ни аккаунт.","Значок замка не объясняет, кто получит доступ. Рядом с «Скопировать ссылку» полезнее показать словами «Только приглашённые» или «Любой по ссылке».","Приватность"],["Уведомления выключены?","Ты отключил рекламные уведомления. Позже приложение прислало акцию. В истории настроек отмечены время и источник изменения.","🔔","Экран настройки","В 09:02 рекламные уведомления выключены.","Лента заказов","Сегодня новых заказов не было.","Тост приложения","В 09:02 изменения сохранены на сервере.","История заказов","За сегодня: 0 новых заказов.","Журнал сервера · 09:02","Запрос «выключить рекламу» отклонён. Последнее сохранённое состояние: включено.","Локальный журнал · 09:02","Переключатель показан в положении «выкл.».",2,1,"Выключенное положение действительно было на экране. Но запрос отклонили: сообщение об успешном сохранении было ложным.","Можно мгновенно показать новое состояние, но при ошибке нужно вернуть прежнее и объяснить, что не сохранилось. Не показывай «Готово» раньше подтверждения.","Настройки"],["Бесплатные семь дней","На экране пробного периода была кнопка «Попробовать». Проверим, за что уже взяли деньги.","📅","Экран тарифа","Программа стоит 890 ₽ в месяц после пробного периода.","История подписки","Пробный период начался сегодня.","Кнопка подключения","Сегодня с карты ничего не спишем.","Тарифный лист","Месячная подписка после пробного периода — 890 ₽.","Журнал подписки","Пробный период активирован сегодня, в 15:04.","Банковская операция","15:04 · комиссия за подключение 149 ₽ · проведено. Не блокировка средств.",2,2,"Месячный тариф ещё не списали, но комиссию за подключение уже провели. «Ничего не спишем» не сходится с выпиской.","Слово «бесплатно» не должно скрывать разовый платёж. Раздели на две строки: сколько спишется сегодня и когда будет следующий платёж.","Подписки"],["В корзине стало дороже","Заказ ещё не оплачен. В каталоге на товар наклеили «−30% на всё», а в корзине цена осталась прежней. Сравни записи для одного и того же товара.","🏷️","Бейдж акции","Скидка 30% применяется к этой модели без условий.","Карточка товара","Выбран размер M.","Корзина","Добавлена одна штука.","Состав корзины","Модель 214, размер M, количество: 1.","История выбора","Последний выбор размера: M.","Ответ промодвижка","Модель 214 исключена из акции. Цена без скидки.",0,2,"Бейдж обещает скидку именно этой модели, но модель прямо исключена из акции.","Если акция действует не на весь каталог, бейдж должен появляться только у товаров, которые в ней участвуют. Условия рядом с ценой полезнее, чем звёздочка внизу.","Покупки"],["Кто поменял место?","Два друга купили билеты вместе. Когда пришли электронные билеты, оказалось, что сидеть рядом они не будут. Все записи относятся к одному заказу.","🎟️","Схема зала","До оплаты ты выбрал места B4 и B5.","Экран подтверждения","Заказ оформлен на B4 и B5.","Письмо с билетами","В заказе два билета.","Журнал выбора","19:12 · выбраны B4 и B5.","Выпущенные билеты","Заказ №381: B4 и C5. Оба действительны.","Письмо · вложения","Два электронных билета.",1,1,"Перед оплатой выбрали B4 и B5, но второй выпущенный билет был на C5. Подтверждение показало старый выбор, а не то, что оформили.","Если выбранное место недоступно, нельзя подменять его молча. Покажи замену до оплаты и дай принять её или вернуться к схеме.","Бронирование"],["Ровно через 20 минут","Ты заказал ужин с доставкой в 19:00. На итоговом экране было обещание, а в журнале курьера осталась фактическая отметка.","🛵","История заказа","Ресторан принял заказ в 19:00.","Экран заказа","Доставим не позднее 19:20.","Чат курьера","В 19:23 заказ был ещё у меня.","Отметка доставки","19:31 · заказ передан получателю.","Журнал кухни","19:00 · ресторан принял заказ.","Геометка курьера","19:23 · заказ на маршруте.",1,0,"Крайний срок был 19:20, а фактическая передача — в 19:31. Сообщение курьера соответствует журналу.","Показывай диапазон, если время приблизительное. Если обещанный срок меняется, обнови его и сообщи об этом, вместо того чтобы держать старое время на экране.","Доставка"],["Прочитано кем?","Ты отправил сообщение в закрытый чат. Рядом появилось «Прочитали все». Проверяем, что именно фиксирует журнал.","💬","Список участников","В чате трое получателей.","История отправки","Сообщение отправлено в 10:01.","Подпись под сообщением","Все трое открыли сообщение.","Журнал отправки","10:01 · сообщение принято сервером.","Список чата","Получатели: Аня, Тигран и Мари.","Статусы получателей","Аня и Тигран открыли. Мари: только доставлено.",2,2,"Два человека открыли сообщение. Третий получил его, но не открыл. Доставка не равна прочтению.","Не объединяй доставку и чтение под одним значком. Подпись «Прочитали 2 из 3» сообщает ровно то, что известно.","Общение"],["Отписка без отписки","После нажатия «Отписаться» сайт показал экран «Готово». На следующий день пришло письмо той же рекламной рассылки. В журнале сохранена область действия кнопки.","✉️","Экран результата","Реклама по электронной почте отключена.","История рассылки","Письмо «Подборка недели» отправлено в 11:00.","Настройки аккаунта","Адрес электронной почты не менялся.","Журнал действий","Отключены только промопуши. Рассылка по электронной почте осталась включённой.","Отправленные письма","11:00 · «Подборка недели» · рекламная рассылка.","Профиль","Основной адрес электронной почты не менялся.",0,0,"Кнопка отключила уведомления на телефоне, а не письма. Экран подтвердил изменение не того канала.","Указывай канал прямо на кнопке и в результате: «Отписаться от рекламных писем». Общего «Не получать новости» тут недостаточно.","Рассылки"],["Отчёт, которого нет","Команда экспортировала общий отчёт с шестью страницами. На экране загрузки появились три сообщения. Проверяем ZIP и журнал генерации.","📊","Настройка экспорта","Формат файла: ZIP.","Экран готовности","В архиве все шесть страниц отчёта.","История загрузки","Файл скачали в 16:42.","История скачивания","16:42 · report.zip скачан.","Содержимое архива","Только страницы 1–4. Для страниц 5 и 6 генерация завершилась ошибкой.","Свойства файла","Контейнер ZIP открывается.",1,1,"Архив рабочий, но в нём четыре страницы из шести. Успешная загрузка файла не означает, что экспорт полон.","Раздели «файл скачан» и «все страницы созданы». Покажи «Готово 4 из 6» и предложи повторить экспорт только для двух страниц.","Рабочие инструменты"]];
+const ICON='<svg aria-hidden="true" viewBox="0 0 250 235" fill="none"><circle cx="142" cy="119" r="102" stroke="currentColor" stroke-opacity=".38"/><circle cx="142" cy="119" r="82" stroke="currentColor" stroke-opacity=".25"/><path d="M12 133c17-45 146-101 201-85 47 13 12 43-12 57" stroke="#d9bbff" stroke-width="1.5" stroke-dasharray="4 7"/><rect x="66" y="34" width="122" height="154" rx="18" fill="#e6d8ff" stroke="#fff1ff" stroke-width="2"/><path d="M67 61h120" stroke="#8566cb" stroke-width="2"/><circle cx="79" cy="49" r="2.5" fill="#8566cb"/><circle cx="88" cy="49" r="2.5" fill="#8566cb"/><path d="M86 87h64m-64 16h76m-76 16h37m-37 17h53" stroke="#6447ae" stroke-width="5" stroke-linecap="round"/><circle cx="159" cy="136" r="38" fill="#8165ed" fill-opacity=".78" stroke="#fff1ff" stroke-width="7"/><path d="m185 164 33 39" stroke="#fff1ff" stroke-width="12" stroke-linecap="round"/><path d="M150 110a24 24 0 0 0-15 18" stroke="#f2e3ff" stroke-width="3" stroke-linecap="round"/><path d="M213 27v14m-7-7h14M40 166v18m-9-9h18" stroke="#fff1ff" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const key="who-lied:results:ru-v2", epoch=Date.UTC(2026,11,4), main=document.querySelector("main");
+const num=i=>String(i+1).padStart(2,"0"), daily=()=>((Math.floor((Date.now()-epoch)/86400000)%DATA.length)+DATA.length)%DATA.length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const saved=()=>{try{const x=JSON.parse(localStorage.getItem(key));return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}};
+function save(i,v){try{const x=saved();x[i]=x[i]===true||v;localStorage.setItem(key,JSON.stringify(x))}catch{}}
+const stats=()=>Object.entries(saved()).filter(([i,v])=>/^\d+$/.test(i)&&Number(i)<DATA.length&&typeof v==="boolean").length;
+const telegram=window.Telegram?.WebApp;
+const inTelegram=Boolean(telegram?.initData || (telegram?.platform && telegram.platform!=="unknown"));
+const startupParam=new URLSearchParams(location.search).get("tgWebAppStartParam");
+const launchValue=inTelegram ? (telegram?.initDataUnsafe?.start_param || startupParam || "") : (startupParam || "");
+function route(includeLaunch=false){
+ const q=new URLSearchParams(location.search);
+ const explicit=q.get("case");
+ const opened=includeLaunch && !explicit && !q.has("archive") ? /^case_(\d{1,2})$/.exec(launchValue)?.[1] : null;
+ const v=explicit||opened;
+ return v&&/^\d{1,2}$/.test(v)&&+v>=1&&+v<=DATA.length
+  ? {view:"case",i:+v-1,challenge:q.get("from")==="challenge"||Boolean(opened),viaLaunch:Boolean(opened)}
+  : {view:q.has("archive")?"archive":"home"};
+}
+function nativeBack(view){
+ if(!inTelegram)return;
+ try{if(view==="home")telegram.BackButton?.hide();else telegram.BackButton?.show()}catch{}
+}
+function initTelegram(){
+ if(!inTelegram)return;
+ const root=document.documentElement;root.setAttribute("data-telegram","");
+ const inset=(a,b)=>Math.max(0,Math.min(160,Math.max(Number(a)||0,Number(b)||0)));
+ const updateInsets=()=>{
+   root.style.setProperty("--tg-top",inset(telegram.safeAreaInset?.top,telegram.contentSafeAreaInset?.top)+"px");
+   root.style.setProperty("--tg-bottom",inset(telegram.safeAreaInset?.bottom,telegram.contentSafeAreaInset?.bottom)+"px");
+ };
+ updateInsets();
+ for(const event of ["safeAreaChanged","contentSafeAreaChanged"]){try{telegram.onEvent?.(event,updateInsets)}catch{}}
+ for(const [method,arg] of [["setHeaderColor","#121226"],["setBackgroundColor","#121226"],["setBottomBarColor","#1c1931"]]){
+   try{telegram[method]?.(arg)}catch{}
+ }
+ try{telegram.BackButton?.onClick(()=>{const dialog=document.querySelector("dialog[open]");if(dialog){dialog.close();return}const view=document.body.dataset.screen;if(view==="case"||view==="result"){go("archive");return}if(view==="archive")go("home")})}catch{}
+ try{telegram.expand?.()}catch{}
+}
+function finishTelegram(){if(inTelegram)try{telegram.ready?.()}catch{}}
+function telegramCaseLink(i){
+ if(!Number.isInteger(i)||i<0||i>=DATA.length)return null;
+ const u=new URL("https://t.me/KtoSovralBot");
+ u.searchParams.set("startapp","case_"+(i+1));
+ return u.href;
+}
+function urlFor(view,i,challenge=false){const u=new URL(location.href);u.search="";u.hash="";if(view==="archive")u.searchParams.set("archive","1");if(view==="case"){u.searchParams.set("case",i+1);if(challenge)u.searchParams.set("from","challenge")}return u}
+function go(view,i){history.pushState({}, "", urlFor(view,i)); render({view,i})}
+function nav(view){for(const [id,name] of [["daily-nav","home"],["archive-nav","archive"]]){const el=document.getElementById(id);if(view===name)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")}}
+function layout(body,focus=true){main.innerHTML=body;window.scrollTo(0,0);if(focus)main.querySelector("h1")?.focus({preventScroll:true})}
+function shell(back="Все дела"){return '<button type="button" class="back" id="back">'+back+'</button>'}
+function render(r,focus=true){document.body.dataset.screen=r.view;nav(r.view);nativeBack(r.view);if(r.view==="archive")archive(focus);else if(r.view==="case")play(r.i,r.challenge,focus);else home(focus)}
+const navIcons={
+ daily:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
+ archive:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4.5" rx="1.1"/><path d="M5 9.5V19h14V9.5m-9 3h4"/></svg>'
+};
+function home(focus){
+ const i=daily(),done=Object.entries(saved()).filter(([n,v])=>/^\d+$/.test(n)&&+n<DATA.length&&v===true).length;
+ layout('<section class="cover cover-mobile">'+ICON+'<p class="eyebrow">Цифровой детектив · Be You Games</p><h1 tabindex="-1">Где соврал<br>интерфейс?</h1><p class="intro">Сравни обещание экрана с уликой и собери свою версию.</p></section><div class="featured-wrap"><section class="panel daily-card"><div><p class="eyebrow">Дело дня · №'+num(i)+'</p><h2>'+esc(DATA[i][0])+'</h2><p class="daily-meta">Около минуты · без таймера</p></div><button id="daily-open" type="button" class="btn primary">'+(i in saved()?"Открыть снова":"Открыть дело")+'</button></section></div><div class="home-grid"><section class="panel home-archive"><div><h2>Архив дел</h2><p class="progress-note">Раскрыто '+done+' из '+DATA.length+'</p><div class="progress-strip" aria-hidden="true"><span style="width:'+100*done/DATA.length+'%"></span></div></div><button class="btn secondary archive-link" id="archive-open" type="button">'+navIcons.archive+'Все дела</button></section></div>',focus);
+ document.getElementById("daily-open").onclick=()=>go("case",i);document.getElementById("archive-open").onclick=()=>go("archive");
+}
+function archive(focus){const x=saved(),d=daily();layout('<section class="archive"><p class="eyebrow">Архив расследований</p><h1 tabindex="-1">Выбери дело</h1><p class="subtle">Десять дел. Начни с любого.</p></section><div class="archive-list">'+DATA.map((c,i)=>'<button type="button" class="file" data-i="'+i+'"><span class="stamp" aria-hidden="true">'+esc(c[2])+'</span><span><small>Дело '+num(i)+' · '+esc(c[19])+'</small><b>'+esc(c[0])+'</b></span><span class="state">'+(i in x?(x[i]?"Раскрыто":"Проверено"):i===d?"Сегодня":"")+'</span></button>').join("")+'</div>',focus);main.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>go("case",+b.dataset.i))}
+const docIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/></svg>';
+const inspectIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="m14.5 14.5 5 5"/></svg>';
+function artifact(i,n,c){
+ const title=c[9+n*2], source=c[10+n*2];
+ if(i===0&&n===0)return {label:"Кассовый чек",tone:"receipt",rows:[["Блюда","499 ₽"],["Сервисный сбор","79 ₽"],["Списано с карты","578 ₽"]]};
+ if(i===0&&n===1)return {label:"Снимок экрана",tone:"screen",rows:[["Корзина","2 позиции"],["Стоимость блюд","499 ₽"]]};
+ if(i===0&&n===2)return {label:"История платежей",tone:"journal",rows:[["Событие","Платёж завершён"],["Время","12:08"]]};
+ if(i===1&&n===0)return {label:"Настройки доступа",tone:"screen",rows:[["У кого есть доступ","У всех, у кого есть ссылка"],["Вход в аккаунт","Не требуется"]]};
+ if(i===2&&n===1)return {label:"Запись сервера",tone:"journal",rows:[["Запрос","Выключить рекламу"],["Ответ","Отклонён"],["Сохранённое состояние","Включено"]]};
+ if(i===3&&n===2)return {label:"Выписка",tone:"receipt",rows:[["15:04","Комиссия за подключение"],["Сумма","149 ₽"],["Статус","Проведено, не блокировка средств"]]};
+ if(i===5&&n===1)return {label:"Электронные билеты",tone:"screen",rows:[["Заказ","№381"],["Билет 1","B4 · действителен"],["Билет 2","C5 · действителен"]]};
+ if(i===7&&n===2)return {label:"Журнал сообщения",tone:"journal",rows:[["Аня","Открыла"],["Тигран","Открыл"],["Мари","Только доставлено"]]};
+ if(i===9&&n===1)return {label:"Содержимое ZIP",tone:"journal",rows:[["Страницы 1–4","Файлы в архиве"],["Страницы 5 и 6","Ошибка генерации"]]};
+ const tone=/чек|выписк|операция|тариф/i.test(title)?"receipt":/журнал|история|лог|отметка|событи/i.test(title)?"journal":"screen";
+ return {label:tone==="receipt"?"Документ":tone==="journal"?"Журнал событий":"Запись по делу",tone,rows:source.split(/(?<=[.!?])\s+/u).map(t=>["",t])};
+}
+function play(i,challenge,focus){
+ const c=DATA[i],read=new Set();let suspect=-1,clue=-1,open=-1;
+ const claims=[0,1,2].map(n=>'<button type="button" class="option suspect" data-suspect="'+n+'" aria-pressed="false"><span class="badge" aria-hidden="true">'+(n+1)+'</span><span><strong>'+esc(c[3+n*2])+'</strong><span class="quote">'+esc(c[4+n*2])+'</span></span><span class="ring" aria-hidden="true"></span></button>').join("");
+ const clues=[0,1,2].map(n=>'<button type="button" class="option clue" data-clue="'+n+'" aria-haspopup="dialog"><span class="badge" aria-hidden="true">'+docIcon+'</span><span><strong>'+esc(c[9+n*2])+'</strong><span class="quote clue-state">Открыть улику</span></span><span class="ring" aria-hidden="true">'+inspectIcon+'</span></button>').join("");
+ layout(shell()+(challenge?'<p class="challenge">Вызов от друга</p>':'')+'<header class="case-head"><p class="eyebrow">Дело '+num(i)+' / '+DATA.length+' · '+esc(c[19])+'</p><h1 tabindex="-1">'+esc(c[0])+'</h1><p>'+esc(c[1])+'</p></header><div class="desk"><section class="case-section" aria-labelledby="s-title"><h2 id="s-title">Что сказал интерфейс</h2><p class="hint">Выбери утверждение, которое не сходится с фактами.</p><div class="options">'+claims+'</div></section><section class="case-section" aria-labelledby="e-title"><div class="section-title"><h2 id="e-title">Материалы дела</h2><span class="inspected" id="inspected">0 из 3 открыто</span></div><p class="hint">Открывай улики в любом порядке. Закрепи ту, что доказывает твою версию.</p><div class="options">'+clues+'</div></section></div><div class="submit"><div class="theory" aria-live="polite"><div><span>Утверждение</span><strong id="theory-s">Не выбрано</strong></div><div><span>Улика</span><strong id="theory-e">Не закреплена</strong></div></div><button type="button" class="btn primary wide" id="submit" disabled>Проверить версию</button></div><dialog id="evidence" aria-labelledby="ex-title"><span aria-hidden="true" class="sheet-grip"></span><header class="dialog-head"><p class="eyebrow" id="ex-meta"></p><form method="dialog"><button type="submit" class="btn secondary" aria-label="Закрыть улику">×</button></form></header><div id="ex-body"></div><div class="dialog-actions"><button class="btn primary" type="button" id="pin-evidence"></button></div></dialog>',focus);
+ document.getElementById("back").onclick=()=>go("archive");
+ const submit=document.getElementById("submit"),dialog=document.getElementById("evidence"),pin=document.getElementById("pin-evidence");
+ const ss=main.querySelectorAll("[data-suspect]"),cs=main.querySelectorAll("[data-clue]");
+ function sync(){
+   document.getElementById("theory-s").textContent=suspect<0?"Не выбрано":c[3+suspect*2];
+   document.getElementById("theory-e").textContent=clue<0?"Не закреплена":c[9+clue*2];
+   document.getElementById("inspected").textContent=read.size+" из 3 открыто";
+   submit.disabled=suspect<0||clue<0;
+   ss.forEach(a=>a.setAttribute("aria-pressed",String(+a.dataset.suspect===suspect)));
+   cs.forEach(a=>{const n=+a.dataset.clue;a.classList.toggle("pinned",n===clue);a.querySelector(".clue-state").textContent=n===clue?"Закреплена":read.has(n)?"Просмотрена":"Открыть улику"});
+ }
+ ss.forEach(a=>a.onclick=()=>{const n=+a.dataset.suspect;suspect=suspect===n?-1:n;sync()});
+ cs.forEach(a=>a.onclick=()=>{open=+a.dataset.clue;read.add(open);sync();const exhibit=artifact(i,open,c);
+  document.getElementById("ex-meta").textContent="Материал "+(open+1)+" из 3";
+  document.getElementById("ex-body").innerHTML='<article class="exhibit" data-tone="'+exhibit.tone+'"><p class="cap">'+esc(exhibit.label)+'</p><h2 id="ex-title">'+esc(c[9+open*2])+'</h2><div class="attrs">'+exhibit.rows.map(([k,v])=>'<div class="line">'+(k?'<b>'+esc(k)+'</b>':'')+'<p>'+esc(v)+'</p></div>').join("")+'</div></article>';
+  pin.textContent=open===clue?"Открепить улику":"Закрепить как доказательство";dialog.showModal();
+ });
+ pin.onclick=()=>{if(open<0)return;clue=clue===open?-1:open;dialog.close();sync()};
+ submit.onclick=()=>{if(suspect>=0&&clue>=0)verdict(i,suspect,clue)};
+}
+function resultArt(win){
+ const mark=win?'<path d="m47 59 8 8 16-18" stroke="#342750" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M51 52a8 8 0 1 1 11 7c-3 2-4 4-4 6m0 8h.1" stroke="#342750" stroke-width="5" stroke-linecap="round"/>';
+ return '<svg class="result-figure" aria-hidden="true" viewBox="0 0 120 120" fill="none"><circle cx="63" cy="59" r="46" fill="#7662bb" fill-opacity=".37"/><path d="M94 16v15m-7.5-7.5h15M22 68v12m-6-6h12m72 5v13m-6.5-6.5h13" stroke="#ffdf62" stroke-width="2.6" stroke-linecap="round"/><path d="m70 76 23 25" stroke="#e8dcff" stroke-width="11" stroke-linecap="round"/><circle cx="57" cy="58" r="24" fill="#d9c7ff" stroke="#fbf5ff" stroke-width="4"/>'+mark+'</svg>';
+}
+
+function verdict(i,s,e){document.body.dataset.screen='result';const c=DATA[i],rightS=s===c[15],rightE=e===c[16],win=rightS&&rightE, score=Number(rightS)+Number(rightE);save(i,win);
+const webLink=urlFor("case",i,true).href, miniAppLink=telegramCaseLink(i), shareURL=inTelegram?miniAppLink:webLink, shareText="Кто соврал? · Be You Games · Дело "+num(i)+" · "+score+"/2\nНайдёшь, где соврал интерфейс?";
+const tgURL="https://t.me/share/url?url="+encodeURIComponent(miniAppLink)+"&text="+encodeURIComponent(shareText);
+layout(shell()+'<section class="verdict '+(win?"good":"")+'"><header class="result-hero"><div><p class="eyebrow">Дело '+num(i)+' · '+score+' из 2 верно</p><h1 tabindex="-1">'+(win?"Дело раскрыто":score?"Половина верно":"Вот что произошло")+'</h1></div>'+resultArt(win)+'</header><p>Твой выбор: <b>'+esc(c[3+s*2])+'</b> и <b>'+esc(c[9+e*2])+'</b>.</p><div class="proof"><p class="eyebrow">Доказательство</p><div class="comparison"><div><span>Обещание экрана</span><b>'+esc(c[4+c[15]*2])+'</b></div><div><span>Что зафиксировано</span><b>'+esc(c[10+c[16]*2])+'</b></div></div><p><b>'+esc(c[3+c[15]*2])+' · '+esc(c[9+c[16]*2])+'</b></p><p>'+esc(c[17])+'</p></div><details class="design-note"><summary>Взгляд дизайнера</summary><p>'+esc(c[18])+'</p></details><div class="actions"><button class="btn primary" type="button" id="next">'+(i<DATA.length-1?"Следующее дело":"Все дела")+'</button><button class="btn secondary" type="button" id="copy">Скопировать вызов</button>'+(/^https?:/.test(shareURL)?'<a class="btn secondary" id="telegram" rel="noopener" target="_blank" href="'+esc(tgURL)+'">Поделиться в Telegram</a>':'')+'</div><input id="share-field" class="share-field" aria-label="Ссылка на дело" readonly hidden><p id="status" class="status" role="status"></p><p class="subtle">В вызове есть твой результат, но нет ответа.</p></section>');
+document.getElementById("back").onclick=()=>go("archive");document.getElementById("next").onclick=()=>i<DATA.length-1?go("case",i+1):go("archive");
+document.getElementById("copy").onclick=async()=>{const status=document.getElementById("status");if(!/^https?:/.test(shareURL)){status.textContent="Открой веб-версию игры, чтобы скопировать ссылку.";return}try{await navigator.clipboard.writeText(shareText+"\n"+shareURL);status.textContent="Вызов скопирован."}catch{const input=document.getElementById("share-field");input.value=shareURL;input.hidden=false;input.focus();input.select();status.textContent="Скопируй выделенную ссылку."} };
+const share=document.getElementById("telegram");share?.addEventListener("click",event=>{const app=window.Telegram?.WebApp;if(app?.initData&&app.openTelegramLink){try{app.openTelegramLink(tgURL);event.preventDefault()}catch{}}});
+}
+document.getElementById("brand").onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();go("home")};document.getElementById("daily-nav").onclick=()=>go("home");document.getElementById("archive-nav").onclick=()=>go("archive");addEventListener("popstate",()=>render(route()));document.getElementById("daily-nav").insertAdjacentHTML("afterbegin",navIcons.daily);document.getElementById("archive-nav").insertAdjacentHTML("afterbegin",navIcons.archive);initTelegram();const initial=route(true);
+if(initial.viaLaunch){
+ const normalized=urlFor("case",initial.i,true); normalized.hash=location.hash;
+ history.replaceState({},"",normalized);
+}
+render(initial,false);finishTelegram();
+</script></body></html>
