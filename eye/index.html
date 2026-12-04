@@ -370,6 +370,40 @@ body.studio-active .app{max-width:1000px}
   .studio-empty-inspector p{margin:6px 0;color:var(--muted);font-size:.79rem}
 }
 
+
+/* Studio exercise states and component system */
+.studio-difficulty{display:inline-flex!important;color:var(--ink)!important;font:630 .62rem var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-top:4px!important}
+.board-empty{opacity:0;pointer-events:none;transition:opacity .15s ease}
+.board-placing .board-empty,.board-dragging .board-empty{opacity:1;pointer-events:auto}
+.board-dragging .board-slot.board-over{background:#e7edff;outline:2px solid #314bb4}
+.board-tool{font-weight:630;border-color:var(--line);background:var(--inset)}
+.board-tool .studio-tool-icon{width:19px;height:19px;border-radius:5px;padding:2px;background:var(--feature)}
+.board-tool[aria-pressed=true] .studio-tool-icon{background:transparent}
+.board-component-mark{display:inline-grid;place-items:center;vertical-align:middle;width:20px;height:20px;margin-right:5px;border:1px solid currentColor;border-radius:50%;font-size:.68rem;line-height:1}
+.board-status .board-preview,.board-notice .board-preview,.board-choice .board-preview,.board-error .board-preview{display:flex;align-items:flex-start;gap:4px;border-radius:6px}
+.board-slot.board-status{font:inherit;display:block;white-space:normal;padding:2px}
+.board-slot.board-status .board-preview{width:fit-content;background:#eaf0fb}
+.board-notice .board-preview{background:#f1f4f9;border:1px solid #e2e8f1}
+.board-choice .board-component-mark{border:0;border-radius:0;font-size:1.17rem;width:15px}
+.board-error .board-preview{background:#fcf1f0;color:inherit}
+.board-error .board-component-mark{color:#9e2926}
+.board-choices .board-preview{background:#fff}
+.board-scene.scene-recovery,.board-scene.scene-location,.board-scene.scene-plans{background:#f1f4fb}
+.board-color-title{margin:4px 0 0}
+.board-colors{display:flex;gap:2px}
+.board-swatch{position:relative;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent}
+.board-swatch::before{content:"";position:absolute;inset:7px;background:var(--swatch);border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.board-swatch[aria-pressed=true]{border-color:var(--focus)}
+.board-swatch[aria-pressed=true]::after{content:"✓";position:absolute;right:1px;bottom:0;font:750 9px/15px var(--font);text-align:center;width:15px;height:15px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
+.board-color-actions{display:flex;align-items:center;gap:7px}
+.board-color-actions .btn,.board-neutral{font-size:.74rem}
+.board-neutral{color:var(--muted)}
+.board-custom{display:inline-flex;gap:6px;min-height:44px;align-items:center;position:relative;color:var(--ink)}
+.board-custom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.board-custom:focus-within{outline:2px solid var(--focus);outline-offset:3px}
+.board-copy-option{border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.board-empty{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1587,8 +1621,9 @@ const ASSESSMENT_BANK = [
 let assessment = null;
 
 const BUILD_TYPES = {
-  title:["Заголовок","#20263a","Заг"],detail:["Описание","#36425c","Aa"],primary:["Кнопка","#2347d6","▶"],
-  link:["Ссылка","#2347d6","↗"],input:["Поле","#20263a","▭"],error:["Ошибка","#9e2926","!"]
+  title:["Заголовок","#171e2d","Заг"],detail:["Описание","#404a5e","Aa"],primary:["Кнопка","#273448","▶"],
+  link:["Ссылка","#374151","↗"],input:["Поле","#20263a","▭"],error:["Ошибка","#20263a","!"],
+  status:["Статус","#20263a","◉"],notice:["Подсказка","#20263a","i"],choice:["Чекбокс","#20263a","□"]
 };
 const BUILD_CASES = [
   {title:"Карточка товара",goal:"Дай покупателю понять, что он покупает и сколько заплатит. Добавь понятный путь в корзину.",nav:"Рюкзаки",scene:"product",required:["title","detail","primary"],order:[["title","detail","Назови товар до цены."],["detail","primary","Покажи цену и условия до основной кнопки."]],
@@ -1598,8 +1633,9 @@ const BUILD_CASES = [
   {title:"Адрес доставки",goal:"Собери понятную форму. Помоги исправить ошибку и сохранить адрес без догадок.",nav:"Доставка",scene:"address",required:["title","input","error","primary"],order:[["input","error","Поставь объяснение после поля."],["error","primary","Сообщи об ошибке до действия сохранения."]],
     copy:{title:["Адрес доставки","Куда доставить заказ?"],detail:["Город: Ереван","Проверь номер дома"],primary:["Сохранить адрес","Подтвердить адрес доставки"],link:["Выбрать другой адрес"],input:["Номер дома","Дом и корпус"],error:["Укажи номер дома","Не заполнен номер дома"]}}
 ];
-const BUILD_COLORS = ["#20263a","#2347d6","#075c50","#944618","#9e2926","#95a0af"];
-const BUILD_SLOTS = 6;
+BUILD_CASES.push(...[{"title":"Восстановление оплаты","goal":"Платёж не прошёл, заказ сохранён на 15 минут. Помоги закончить покупку без страха двойного списания. Не заставляй заново заполнять корзину.","nav":"Заказ №1048","scene":"recovery","difficulty":"Сложно","slots":7,"required":["title","status","notice","primary","link"],"order":[["status","primary","Покажи статус оплаты до действия."],["notice","primary","Уточни, что с деньгами и заказом, до новой попытки."],["primary","link","Оставь альтернативный способ после основного действия."]],"copy":{"title":["Заверши оплату","Не удалось оплатить заказ"],"status":["Оплата не прошла","Средства не списаны"],"notice":["Деньги не списаны. Заказ сохранён на 15 минут.","Корзина сохранена. Деньги не списаны."],"detail":["Заказ №1048 · 4 200 ₽","Доставка завтра"],"primary":["Повторить оплату","Оплатить заказ"],"link":["Выбрать другой способ","Вернуться к заказу"],"input":["Номер карты"],"error":["Проверь данные карты"],"choice":["Сохранить способ оплаты"]}},{"title":"Согласие на геолокацию","goal":"Пользователь хочет найти ближайший пункт выдачи. Объясни пользу геолокации и оставь полноценный ручной путь. Не включай разрешение заранее.","nav":"Пункты выдачи","scene":"location","difficulty":"Сложно","slots":7,"required":["title","detail","input","primary","link"],"order":[["detail","primary","Объясни, зачем нужна геолокация, до запроса разрешения."],["input","link","Подпиши ручной поиск и размести его действие после поля."]],"copy":{"title":["Найди пункт выдачи","Где тебе удобно забрать заказ?"],"detail":["Геолокация поможет показать пункты рядом. Можно искать вручную.","Используем местоположение только для поиска рядом."],"input":["Город или адрес","Адрес для поиска"],"primary":["Найти рядом со мной","Использовать геолокацию"],"link":["Найти по адресу","Продолжить вручную"],"status":["Геолокация пока не включена"],"notice":["Можно не делиться местоположением"],"error":["Введите город или улицу"],"choice":["Запомнить адрес на устройстве"]}},{"title":"Оплата подписки","goal":"Сравни два тарифа. Месячный стоит 590 ₽ и продлевается 4 января. Покажи итог до оплаты и не выбирай за пользователя платную опцию.","nav":"Тарифы","scene":"plans","difficulty":"Эксперт","slots":8,"required":["title","detail","notice","choice","primary","link"],"order":[["detail","notice","Сначала сравни тарифы, затем объясни обязательства."],["notice","primary","Цена списания и продление должны быть видны до оплаты."],["choice","primary","Недопустимо прятать опциональную доплату после действия оплаты."],["primary","link","Выход должен оставаться рядом с основным действием."]],"copy":{"title":["Выбери тариф","Как платить за подписку?"],"detail":["Месяц 590 ₽ · год 4 800 ₽","590 ₽ в месяц или 4 800 ₽ за год"],"notice":["Сегодня 590 ₽ · продление 4 января: 590 ₽","590 ₽ сейчас. Следующее списание 4 января."],"choice":["Добавить консультацию · 290 ₽","Подключить поддержку · 290 ₽"],"primary":["Проверить итог и оплатить","Перейти к подтверждению"],"link":["Продолжить без подписки","Вернуться к бесплатной версии"],"status":["Тариф ещё не выбран"],"input":["Промокод"],"error":["Сначала выбери тариф"]}}]);
+const BUILD_COLORS = [["Графит","#222c3c"],["Индиго","#344db6"],["Ель","#285b4d"],["Слива","#694768"],["Глина","#925147"]];
+const boardSize=index=>BUILD_CASES[index].slots || 6;
 const BUILDER_KEY = KEY + "-canvas-v1";
 let builder=null, boardDrag=null, boardIgnoreUntil=0;
 function buildNode(tag,txt,cls) {
@@ -1620,9 +1656,9 @@ function boardContrast(a,b) {
 function boardTextColor(color) { return boardContrast(color,"#ffffff")>=boardContrast(color,"#000000")?"#ffffff":"#000000"; }
 function readBoard(index) {
   const raw=(readLocal(BUILDER_KEY) || {})[index];
-  return Array.from({length:BUILD_SLOTS},(_,i)=>{
+  return Array.from({length:boardSize(index)},(_,i)=>{
     const entry=raw?.[i], type=entry?.type;
-    return type && Object.hasOwn(BUILD_TYPES,type) && typeof entry.text==="string" && validBoardColor(entry.color)
+    return type && Object.hasOwn(BUILD_TYPES,type) && typeof entry.text==="string" && (entry.color===null || validBoardColor(entry.color))
       ? {type,text:entry.text.slice(0,110),color:entry.color}
       : null;
   });
@@ -1635,13 +1671,15 @@ function saveBoard() {
 }
 function openBuilder(index=null,reset=false) {
   if (boardDrag) clearBoardDrag();
-  builder=index===null ? null : {index,slots:reset?Array(BUILD_SLOTS).fill(null):readBoard(index),choice:null,selected:null,feedback:false};
+  boardIgnoreUntil=0;
+  builder=index===null ? null : {index,slots:reset?Array(boardSize(index)).fill(null):readBoard(index),choice:null,selected:null,feedback:false};
   if (builder && reset) saveBoard();
   renderBuilder();
 }
-function defaultBoardPart(type,task) { return {type,text:task.copy[type][0],color:BUILD_TYPES[type][1]}; }
+function defaultBoardPart(type,task) { return {type,text:task.copy[type]?.[0] || BUILD_TYPES[type][0],color:null}; }
+function effectiveBoardColor(item) { return item.color || BUILD_TYPES[item.type][1]; }
 function placeBuilder(dest, selection=builder?.choice) {
-  if (!builder || !selection || !Number.isInteger(dest) || dest<0 || dest>=BUILD_SLOTS) return false;
+  if (!builder || !selection || !Number.isInteger(dest) || dest<0 || dest>=builder.slots.length) return false;
   if (selection.type && Object.hasOwn(BUILD_TYPES,selection.type)) {
     builder.slots[dest]=defaultBoardPart(selection.type,BUILD_CASES[builder.index]);
   } else if (Number.isInteger(selection.from) && builder.slots[selection.from]) {
@@ -1662,12 +1700,13 @@ function updateBoardPart(changes) {
   const index=builder?.selected, part=builder?.slots[index];
   if (!part) return;
   if (typeof changes.text==="string") part.text=changes.text.slice(0,110);
-  if (validBoardColor(changes.color)) part.color=changes.color;
+  if (changes.color===null || validBoardColor(changes.color)) part.color=changes.color;
   builder.feedback=false; saveBoard();
   const live=document.getElementById("builder-slot-"+index);
   if (live) paintBoardPart(live,part,index);
   const notes=document.getElementById("builder-notes");
   if (notes) notes.hidden=true;
+  paintColorSelection(part.color);
 }
 function boardChecklist(task,slots) {
   const filled=slots.filter(Boolean);
@@ -1676,7 +1715,7 @@ function boardChecklist(task,slots) {
     ...task.required.map(type=>[position(type)>=0,BUILD_TYPES[type][0]+": добавь непустой компонент для этой задачи."]),
     ...task.order.map(([a,b,tip])=>[position(a)>=0 && position(b)>=0 && position(a)<position(b),tip]),
     [filled.filter(x=>x.type==="primary").length===1,"Используй одну главную кнопку, чтобы не конкурировали два основных действия."],
-    [!!filled.length && filled.every(x=>x.type==="primary" || boardContrast(x.color,"#ffffff")>=4.5),"Проверь контраст текста на белом фоне (не ниже 4,5:1). Текст основной кнопки подбирается автоматически."]
+    [!!filled.length && filled.every(x=>x.type==="primary" || boardContrast(effectiveBoardColor(x),"#ffffff")>=4.5),"Проверь контраст текста на белом фоне (не ниже 4,5:1). Текст основной кнопки подбирается автоматически."]
   ];
 }
 function paintBoardPart(target,item,index) {
@@ -1685,11 +1724,18 @@ function paintBoardPart(target,item,index) {
   target.dataset.boardSlot=String(index);
   target.setAttribute("aria-label","Место "+(index+1)+(item ? ": "+BUILD_TYPES[item.type][0]+" — "+item.text : ", пусто"));
   target.setAttribute("aria-pressed",builder.selected===index?"true":"false");
-  target.style.color=item && item.type!=="primary" ? item.color : "";
+  target.tabIndex=item || builder.choice ? 0 : -1;
+  target.setAttribute("aria-hidden",item || builder.choice ? "false" : "true");
+  target.style.color=item && item.type!=="primary" ? effectiveBoardColor(item) : "";
   if (item) {
     target.dataset.boardFrom=String(index);
     const content=buildNode("span",item.text || "Без текста","board-preview");
-    if (item.type==="primary") { content.style.background=item.color; content.style.color=boardTextColor(item.color); }
+    if (item.type==="primary") { const color=effectiveBoardColor(item); content.style.background=color; content.style.color=boardTextColor(color); }
+    if (["status","notice","choice","error"].includes(item.type)) {
+      const icon=buildNode("span",{status:"●",notice:"i",choice:"□",error:"!"}[item.type],"board-component-mark");
+      icon.setAttribute("aria-hidden","true");
+      content.prepend(icon);
+    }
     if (item.type==="input") content.appendChild(buildNode("span","Например…","board-input-preview"));
     target.appendChild(content);
   } else {
@@ -1703,18 +1749,40 @@ function boardScene(scene) {
     onboard:'<svg viewBox="0 0 260 104" role="img" aria-label="Сумка с продуктами"><circle cx="130" cy="52" r="47" fill="#bee8c7"/><path d="M122 43c-24-7-18-26 0-29 15 7 19 20 0 29" fill="#428f5e"/><circle cx="149" cy="32" r="14" fill="#ff815e"/><path d="M99 37h63l-8 54h-47z" fill="#efd7a0"/><path d="M113 40v-6a17 17 0 0 1 34 0v6" fill="none" stroke="#8b613d" stroke-width="4"/><path d="M107 52h49" stroke="#c69559" stroke-width="2"/></svg>',
     address:'<svg viewBox="0 0 260 104" role="img" aria-label="Карта с отметкой адреса"><rect x="59" y="8" width="141" height="89" rx="12" fill="#e8ecff"/><path d="M71 32h118m-119 45 120-39M99 18v68m57-68v68" fill="none" stroke="#fff" stroke-width="6"/><path d="M130 80c-13-13-23-26-23-39a23 23 0 0 1 46 0c0 13-10 26-23 39z" fill="#4559c2"/><circle cx="130" cy="41" r="8" fill="#fff"/></svg>'
   };
+  const variants={
+    recovery:'<svg viewBox="0 0 260 104" role="img" aria-label="Карточка заказа"><rect x="76" y="20" width="108" height="63" rx="13" fill="#dce6ff" stroke="#8295d6" stroke-width="2"/><path d="M91 43h77m-69 19h28" fill="none" stroke="#5268b6" stroke-width="5"/><circle cx="174" cy="75" r="15" fill="#fff1e3"/><path d="M174 68v7m0 5h.01" stroke="#925147" stroke-width="3" stroke-linecap="round"/></svg>',
+    location:illustrations.address,
+    plans:'<svg viewBox="0 0 260 104" role="img" aria-label="Две карточки тарифов"><rect x="68" y="23" width="56" height="63" rx="8" fill="#e9edff" stroke="#8395d9" stroke-width="2"/><rect x="136" y="23" width="56" height="63" rx="8" fill="#e6f3ed" stroke="#81a796" stroke-width="2"/><path d="M81 44h29m-29 12h22m46-12h29m-29 12h22" stroke="#536789" stroke-width="4" stroke-linecap="round"/></svg>'
+  };
   const el=buildNode("div","","board-scene scene-"+scene);
-  el.innerHTML=illustrations[scene]; return el;
+  el.innerHTML=illustrations[scene] || variants[scene]; return el;
 }
 function clearBoardDrag() {
   if (!boardDrag) return;
   boardDrag.ghost?.remove();
+  if (boardDrag.frame) cancelAnimationFrame(boardDrag.frame);
   boardDrag.over?.classList.remove("board-over");
+  $("builder-contents").classList.remove("board-dragging");
   boardDrag=null;
+}
+function boardDragTarget(d) {
+  const target=document.elementFromPoint(d.lastX,d.lastY)?.closest("[data-board-slot]");
+  if (target!==d.over) {
+    d.over?.classList.remove("board-over"); d.over=target;
+    d.over?.classList.add("board-over");
+  }
+}
+function scrollBoardDrag(d) {
+  if (boardDrag!==d || !d.ghost) return;
+  const edge=56, height=window.innerHeight, y=d.lastY;
+  const step=y<edge ? -Math.ceil((edge-y)/6) : y>height-edge ? Math.ceil((y-height+edge)/6) : 0;
+  if (step) { window.scrollBy(0,step); boardDragTarget(d); }
+  d.frame=requestAnimationFrame(()=>scrollBoardDrag(d));
 }
 function bindBoardDrag(root) {
   root.onpointerdown=e=>{
     if (e.button!==0 || !e.target.closest || !builder) return;
+    boardIgnoreUntil=0;
     const from=e.target.closest("[data-board-type],[data-board-from]");
     if (!from) return;
     clearBoardDrag();
@@ -1726,16 +1794,15 @@ function bindBoardDrag(root) {
     const d=boardDrag;
     if (!d || d.id!==e.pointerId) return;
     if (!d.ghost && Math.hypot(e.clientX-d.x,e.clientY-d.y)<7) return;
+    d.lastX=e.clientX; d.lastY=e.clientY;
     if (!d.ghost) {
+      root.classList.add("board-dragging");
       d.ghost=buildNode("div",d.source.textContent,"board-drag-ghost");
       document.body.appendChild(d.ghost);
+      d.frame=requestAnimationFrame(()=>scrollBoardDrag(d));
     }
     d.ghost.style.left=(e.clientX+10)+"px"; d.ghost.style.top=(e.clientY+10)+"px";
-    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-board-slot]");
-    if (target!==d.over) {
-      d.over?.classList.remove("board-over"); d.over=target;
-      d.over?.classList.add("board-over");
-    }
+    boardDragTarget(d);
   };
   root.onpointerup=e=>{
     const d=boardDrag;
@@ -1746,6 +1813,14 @@ function bindBoardDrag(root) {
     if (slot && root.contains(slot)) placeBuilder(Number(slot.dataset.boardSlot),d.selection);
   };
   root.onpointercancel=clearBoardDrag;
+}
+function paintColorSelection(color) {
+  const palette=document.getElementById("builder-palette");
+  if (palette) Array.from(palette.children).forEach(b=>b.setAttribute("aria-pressed",color===b.dataset.swatch?"true":"false"));
+  const reset=document.getElementById("builder-color-reset");
+  if (reset) reset.hidden=color===null;
+  const neutral=document.getElementById("builder-color-neutral");
+  if (neutral) neutral.hidden=color!==null;
 }
 function boardInspector(root,task) {
   const index=builder.selected, item=builder.slots[index];
@@ -1758,23 +1833,33 @@ function boardInspector(root,task) {
   input.oninput=()=>updateBoardPart({text:input.value});
   panel.appendChild(label); panel.appendChild(input);
   const presets=buildNode("div","","board-presets");
-  task.copy[item.type].forEach(copy=>{
-    const btn=buildNode("button",copy,"btn ghost");
+  (task.copy[item.type] || []).filter(copy=>copy!==item.text).forEach(copy=>{
+    const btn=buildNode("button",copy,"btn quiet board-copy-option");
     btn.onclick=()=>{input.value=copy;updateBoardPart({text:copy});}; presets.appendChild(btn);
   });
-  panel.appendChild(presets);
-  const colorLabel=buildNode("label",item.type==="primary"?"Цвет кнопки":"Цвет текста");
-  colorLabel.htmlFor="builder-color"; panel.appendChild(colorLabel);
-  const colors=buildNode("div","","board-colors");
-  const picker=buildNode("input",""); picker.id="builder-color"; picker.type="color"; picker.value=item.color;
-  picker.oninput=()=>updateBoardPart({color:picker.value});
-  colors.appendChild(picker);
-  BUILD_COLORS.forEach(color=>{
-    const b=buildNode("button","","board-swatch"); b.style.background=color;
-    b.setAttribute("aria-label","Цвет "+color);
-    b.onclick=()=>{picker.value=color;updateBoardPart({color});}; colors.appendChild(b);
+  if (presets.children.length) panel.appendChild(presets);
+  panel.appendChild(buildNode("span",item.type==="primary"?"Цвет кнопки":"Цвет текста","studio-caption board-color-title"));
+  const colors=buildNode("div","","board-colors"); colors.setAttribute("aria-label","Палитра");
+  colors.id="builder-palette";
+  BUILD_COLORS.forEach(([name,color])=>{
+    const b=buildNode("button","","board-swatch"); b.style.setProperty("--swatch",color); b.dataset.swatch=color;
+    b.setAttribute("aria-label",name+" "+color); b.title=name;
+    b.setAttribute("aria-pressed",item.color===color?"true":"false");
+    b.onclick=()=>{picker.value=color;updateBoardPart({color});};
+    colors.appendChild(b);
   });
   panel.appendChild(colors);
+  const colorActions=buildNode("div","","board-color-actions");
+  const neutral=buildNode("span","Цвет темы","board-neutral"); neutral.id="builder-color-neutral"; neutral.hidden=item.color!==null;
+  colorActions.appendChild(neutral);
+  const labelColor=buildNode("label","Свой цвет…","board-custom");
+  const picker=buildNode("input",""); picker.id="builder-color"; picker.type="color"; picker.value=effectiveBoardColor(item);
+  picker.setAttribute("aria-label","Выбрать свой цвет"); labelColor.appendChild(picker);
+  picker.oninput=()=>updateBoardPart({color:picker.value});
+  colorActions.appendChild(labelColor);
+  const clear=buildNode("button","Сбросить цвет","btn quiet"); clear.id="builder-color-reset"; clear.hidden=item.color===null;
+  clear.onclick=()=>{picker.value=BUILD_TYPES[item.type][1];updateBoardPart({color:null});};
+  colorActions.appendChild(clear); panel.appendChild(colorActions);
   const controls=buildNode("div","","board-presets");
   const move=buildNode("button","Переместить","btn quiet");
   move.onclick=()=>{builder.choice={from:index};renderBuilder("builder-slot-"+index);}; controls.appendChild(move);
@@ -1789,7 +1874,10 @@ const STUDIO_ICONS = {
   primary:'<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M9 12h6"/>',
   link:'<path d="M10 13l4-4m-7 6-2 2a3 3 0 004 4l4-4m4-8 2-2a3 3 0 00-4-4l-4 4"/>',
   input:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 10v4"/>',
-  error:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5m0 3h.01"/>'
+  error:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5m0 3h.01"/>',
+  status:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="9" cy="12" r="1"/><path d="M13 12h4"/>',
+  notice:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8m-8 5h6"/>',
+  choice:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'
 };
 function studioToolIcon(type) {
   const box=buildNode("span","","studio-tool-icon");
@@ -1799,6 +1887,7 @@ function studioToolIcon(type) {
 }
 function renderBuilder(focusId) {
   const root=$("builder-contents"); root.innerHTML="";
+  root.classList.toggle("board-placing",!!builder?.choice);
   $("builder-back").textContent=builder ? "← Задачи" : "← На главную";
   $("builder-back").onclick=builder ? ()=>openBuilder() : home;
   $("builder-save").hidden=!builder;
@@ -1810,7 +1899,7 @@ function renderBuilder(focusId) {
       const b=buildNode("button","","builder-item studio-project");
       const number=buildNode("span","0"+(i+1),"studio-project-number");
       const words=buildNode("span","","studio-project-copy");
-      words.appendChild(buildNode("strong",task.title)); words.appendChild(buildNode("small",task.goal));
+      words.appendChild(buildNode("strong",task.title)); words.appendChild(buildNode("small",task.difficulty || "База","studio-difficulty")); words.appendChild(buildNode("small",task.goal));
       b.appendChild(number); b.appendChild(words); b.appendChild(buildNode("span","↗","mode-arrow"));
       b.onclick=()=>openBuilder(i); list.appendChild(b);
     });
@@ -1818,7 +1907,7 @@ function renderBuilder(focusId) {
   } else {
     const task=BUILD_CASES[builder.index];
     const brief=buildNode("div","","studio-brief");
-    brief.appendChild(buildNode("span","Задача 0"+(builder.index+1)+" / 0"+BUILD_CASES.length,"k"));
+    brief.appendChild(buildNode("span",(task.difficulty || "База")+" · задача "+(builder.index+1)+" / "+BUILD_CASES.length,"k"));
     brief.appendChild(buildNode("h2",task.title,"board-title"));
     brief.appendChild(buildNode("p",task.goal,"board-goal"));
     root.appendChild(brief);
@@ -1827,7 +1916,7 @@ function renderBuilder(focusId) {
     palettePanel.setAttribute("aria-label","Компоненты");
     palettePanel.appendChild(buildNode("h3","Компоненты","studio-caption"));
     const palette=buildNode("div","","board-palette");
-    Object.entries(BUILD_TYPES).forEach(([type,[label]])=>{
+    Object.entries(BUILD_TYPES).filter(([type])=>task.difficulty || !["status","notice","choice"].includes(type)).forEach(([type,[label]])=>{
       const b=buildNode("button","","board-tool");
       b.appendChild(studioToolIcon(type)); b.appendChild(buildNode("span",label));
       b.dataset.boardType=type; b.id="board-tool-"+type;
@@ -1873,7 +1962,7 @@ function renderBuilder(focusId) {
     }
     workshop.appendChild(side); root.appendChild(workshop);
     const footer=buildNode("div","","studio-footer");
-    footer.appendChild(buildNode("span",builder.slots.filter(Boolean).length+" / "+BUILD_SLOTS+" · элементов","studio-count"));
+    footer.appendChild(buildNode("span",builder.slots.filter(Boolean).length+" / "+builder.slots.length+" · элементов","studio-count"));
     const check=buildNode("button","Проверить экран","btn primary");
     check.onclick=()=>{builder.feedback=true;renderBuilder("builder-review");}; footer.appendChild(check);
     root.appendChild(footer);
