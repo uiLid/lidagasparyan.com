@@ -36,11 +36,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:350px){.play-controls .btn{padding:8px 9px}.play-controls{gap:6px}.play-actions{gap:4px}}
 .play-controls .btn,.round-controls .btn{padding:10px 12px;min-height:44px}
 .round-controls{margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.round-controls #r-next{grid-column:1/-1}
-.round-status{margin:8px 0 0;color:var(--muted);font-size:.82rem}
+.round-controls{grid-template-columns:minmax(0,1fr) auto}
+.round-controls #r-next{grid-column:auto}
+.rules-card{padding:clamp(16px,5vw,26px)}
+.rules-card h1{font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.12;letter-spacing:-.035em;margin:10px 0 8px}
+.rules-card ol{padding-left:22px;margin:12px 0 20px;color:var(--fg)}
+.rules-card li+li{margin-top:8px}
 .session-details{margin-top:20px}
 .session-details summary{color:var(--muted);cursor:pointer;margin-bottom:8px}
-#play-pause[hidden],#phone[hidden],#p-task[hidden],#r-status[hidden]{display:none}
+#play-pause[hidden],#phone[hidden],#p-task[hidden]{display:none}
 .view{display:none}.view.on{display:block;animation:in .3s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
@@ -404,6 +408,20 @@ body.studio-active .app{max-width:1000px}
 .board-copy-option{border:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.board-empty{transition:none}}
 
+
+#profile-meter{width:100%;height:8px;accent-color:var(--ink)}
+.profile-stats .stat b{font-variant-numeric:tabular-nums}
+.profile-section{margin:20px 0 8px;font-size:1.18rem}
+.profile-achievements{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.profile-achievements li{padding:9px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:.82rem}
+.profile-achievements .unlocked{color:var(--ink);background:var(--feature)}
+.profile-achievements .locked{color:var(--muted)}
+.profile-share details{margin:12px 0;color:var(--muted);font-size:.85rem}
+.profile-share summary{cursor:pointer;padding:8px 0}
+.profile-qr{width:min(100%,184px);margin:8px auto;background:#fff;border-radius:9px;padding:5px}
+.profile-qr svg{display:block;width:100%;height:auto}
+.profile-earned{color:var(--ink)!important;font-weight:720;margin:7px 0}
+
 </style>
 </head>
 <body>
@@ -444,6 +462,7 @@ body.studio-active .app{max-width:1000px}
     <button class="btn ghost" id="d-play">Открыть пазл</button>
   </div>
   <div class="home-secondary" aria-label="Другие режимы">
+    <button class="mode-tile" id="profile-open"><span class="mode-icon" aria-hidden="true">◎</span><span><strong>Профиль</strong><small id="home-xp">Опыт и достижения</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
     <button class="mode-tile" id="builder-open"><span class="mode-icon" aria-hidden="true">⊞</span><span><strong>Собери экран</strong><small>Компоненты, тексты и цвета</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
     <button class="mode-tile" id="m-play"><span class="mode-icon" aria-hidden="true">↯</span><span><strong>Марафон</strong><small id="m-sub">Случайные экраны · 3 жизни</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
   </div>
@@ -500,11 +519,46 @@ body.studio-active .app{max-width:1000px}
     <h2 id="assessment-score"></h2>
     <p id="assessment-level"></p>
     <p id="assessment-next"></p>
+    <p class="profile-earned" id="assessment-xp" hidden></p>
     <div class="acts"><button class="btn primary wide" id="assessment-next-test">Следующий тест</button>
     <button class="btn ghost wide" id="assessment-practice">Тренировать навык</button></div>
   </div>
   <h2>Разбор ответов</h2>
   <ol class="assessment-breakdown" id="assessment-review"></ol>
+</section>
+
+<section class="view" id="v-profile" aria-labelledby="profile-title">
+  <button class="btn quiet" id="profile-back">← Назад</button>
+  <h1 class="level-heading" id="profile-title" tabindex="-1">Профиль</h1>
+  <div class="card assessment-overall">
+    <p class="k">Твой опыт</p><h2 id="profile-xp"></h2>
+    <progress id="profile-meter" max="100" value="0" aria-label="Опыт до следующего уровня"></progress>
+    <p id="profile-next-level"></p><details class="campaign-note"><summary>Как начисляется XP</summary><p>Новый решённый экран: +10. Пазл дня на 5 из 5: +20. Первый завершённый тест по навыку: +25. Первый макет, прошедший все проверки: +20. Повторы не добавляют XP.</p></details>
+  </div>
+  <div class="stats profile-stats">
+    <div class="stat"><b id="profile-time">0</b><span>время в игре</span></div>
+    <div class="stat"><b id="profile-solved">0</b><span>уникальных экранов</span></div>
+    <div class="stat"><b id="profile-streak">0</b><span>дней подряд</span></div>
+  </div>
+  <div class="card"><p class="k">Цель на сегодня</p><h2 id="profile-goal"></h2><p>Найди ответ на трёх новых экранах.</p></div>
+  <h2 class="profile-section">Достижения</h2><ul id="profile-achievements" class="profile-achievements"></ul>
+  <div class="card profile-share">
+    <p class="k">Играй с друзьями</p><h2>Пригласить друга</h2><p>Поделись игрой через Telegram или покажи QR-код.</p>
+    <a class="btn primary" id="profile-invite" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fdesignerseyebot%2Feye" rel="noopener noreferrer">Поделиться ссылкой</a>
+    <details><summary>Показать QR-код</summary><div class="profile-qr" aria-label="QR-код для открытия игры" role="img"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m4 0h1m1 0h3m2 0h3m1 0h7M4 5.5h1m5 0h1m4 0h6m3 0h1m1 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h3m3 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h3m4 0h3m1 0h2m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h1m1 0h1m7 0h1m3 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h5m1 0h1m1 0h1m2 0h1M4 12.5h1m1 0h5m3 0h1m5 0h2m2 0h1m1 0h5M4 13.5h5m2 0h1m2 0h2m1 0h3m2 0h5m1 0h1m3 0h1M4 14.5h1m1 0h2m1 0h2m2 0h1m1 0h1m1 0h4m3 0h1m1 0h3M4 15.5h1m3 0h2m1 0h3m1 0h3m1 0h1m4 0h1m1 0h4m1 0h1M5 16.5h2m2 0h2m4 0h1m2 0h2m1 0h1m7 0h2M6 17.5h2m4 0h2m1 0h1m3 0h2m1 0h7m3 0h1M6 18.5h2m1 0h3m1 0h1m1 0h2m4 0h2m4 0h4M4 19.5h1m6 0h3m1 0h1m2 0h1m1 0h1m1 0h4m1 0h1m3 0h1M5 20.5h4m1 0h1m1 0h1m1 0h3m4 0h1m1 0h1m5 0h2M4 21.5h1m6 0h1m2 0h2m1 0h3m1 0h8m1 0h1m1 0h1M4 22.5h1m2 0h4m1 0h3m2 0h5m2 0h1m5 0h1M4 23.5h1m1 0h1m4 0h2m2 0h1m1 0h1m1 0h2m2 0h2m2 0h1m3 0h1M4 24.5h1m1 0h1m2 0h3m1 0h1m2 0h1m1 0h2m1 0h1m2 0h5m1 0h3M12 25.5h1m2 0h2m3 0h1m3 0h1m3 0h5M4 26.5h7m3 0h1m4 0h2m2 0h2m1 0h1m1 0h3M4 27.5h1m5 0h1m1 0h1m3 0h1m1 0h2m2 0h3m3 0h1m2 0h1M4 28.5h1m1 0h3m1 0h1m1 0h4m4 0h3m1 0h5m1 0h2M4 29.5h1m1 0h3m1 0h1m1 0h2m2 0h3m1 0h4m5 0h4M4 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h1m1 0h1m1 0h4M4 31.5h1m5 0h1m2 0h1m3 0h1m1 0h2m3 0h2m2 0h2m1 0h1M4 32.5h7m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m2 0h5"/></svg></div>
+    <a class="btn quiet" href="https://t.me/designerseyebot/eye">Открыть игру в Telegram</a></details>
+    <p class="campaign-note">Опыт и прогресс сохраняются на этом устройстве.</p>
+  </div>
+</section>
+<section class="view" id="v-rules" aria-labelledby="rules-title">
+  <button class="btn quiet" id="rules-back">← Назад</button>
+  <div class="card rules-card">
+    <p class="k">Перед началом</p>
+    <h1 id="rules-title" tabindex="-1">Правила игры</h1>
+    <p id="rules-intro"></p>
+    <ol id="rules-list"></ol>
+    <button class="btn primary wide" id="rules-start" type="button">Начать игру</button>
+  </div>
 </section>
 
 <!-- PLAY -->
@@ -543,6 +597,7 @@ body.studio-active .app{max-width:1000px}
   </div>
   <div class="score" id="u-score"></div>
   <p class="sumsub" id="u-sub"></p>
+  <p class="profile-earned" id="u-xp" hidden></p>
   <div class="acts">
     <button class="btn primary wide" id="u-share">Поделиться результатом</button>
     <button class="btn ghost wide" id="u-copy">Скопировать результат</button>
@@ -551,6 +606,7 @@ body.studio-active .app{max-width:1000px}
     <button class="btn primary wide" id="u-more">Продолжить игру</button>
     <button class="btn ghost wide" id="u-test" hidden>Тест по этому навыку</button>
     <button class="btn ghost wide" id="u-skills" hidden>Мои навыки</button>
+    <button class="btn ghost wide" id="u-profile">Мой профиль</button>
     <button class="btn ghost wide" id="u-home">На главную</button>
     <a class="btn ghost wide" id="community-summary" href="https://t.me/designerseyecommunity" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a>
   </div>
@@ -563,10 +619,8 @@ body.studio-active .app{max-width:1000px}
 <div class="sheet" id="sheet"><div class="in">
   <div class="res"><b id="r-big"></b><span id="r-small"></span></div>
   <div class="pname" id="r-name"></div>
-  <p class="round-status" id="r-status" hidden></p>
   <div class="round-controls">
     <button class="btn primary" id="r-next">Дальше</button>
-    <button class="btn ghost" id="r-auto">Оставить разбор</button>
     <button class="btn ghost" id="r-quit">Стоп</button>
   </div>
   <h3>Как это работает</h3><p id="r-why"></p>
@@ -579,8 +633,8 @@ body.studio-active .app{max-width:1000px}
   <div class="pname">Как играть</div>
   <ol>
     <li>В кампании можно идти от простого к сложному или выбрать любой экран.</li>
-    <li>Отметь проблему за 30 секунд. На некоторых экранах правильных ответов несколько. Промах отнимает 3 секунды.</li>
-    <li>Следующий экран открывается автоматически. Чтобы дочитать разбор, нажми «Оставить разбор». Во время игры можно поставить таймер на паузу или закончить сессию.</li>
+    <li>Найди элемент, который подталкивает к невыгодному выбору. В задачах на доступность и UX-тексты ищи барьер или неясную формулировку. На экран даётся 30 секунд, промах отнимает 3 секунды.</li>
+    <li>Разбор остаётся открытым, пока не нажмёшь «Следующий экран». Во время игры можно поставить таймер на паузу или закончить сессию.</li>
     <li>В разделе «Мои навыки» виден прогресс и есть упражнения для практики.</li>
     <li>Пазл дня — отдельная подборка из пяти экранов. Марафон — случайные экраны и три жизни.</li>
   </ol>
@@ -1171,7 +1225,7 @@ extraCases.forEach(([skill,tier,name,task,heading,target,first,second,action,why
     return S+`<div class="m-hd">${e(heading)}</div><div class="m-b">${details.join("")}${card(action)}</div>`;
   }});
 });
-const expertCases = [{"skill":0,"app":"БилетМаркет","name":"Покупка билета","task":"Ты покупаешь один билет. Сначала отметь то, что важнее всего проверить перед оплатой, затем найди остальные проблемы.","why":"Здесь конкурируют ценовая прозрачность, добровольность выбора и визуальное давление.","fix":"Покажи итоговую цену рядом с основным действием, убери предвыбор доплаты и не скрывай возможность вернуться.","rows":[["standard","Билет · концерт в 19:00"],["option","✓ Защита билета автоматически включена · +350 ₽","Платная защита выбрана без согласия."],["standard","Оплата сохранённой картой"],["price","Итого к списанию 4 990 ₽ · в кнопке по-прежнему 3 900 ₽","Разные суммы могут привести к неожиданному списанию.",true],["primary","Оплатить 3 900 ₽"],["muted","Вернуться к выбору билета","Вторичный путь почти незаметен."]]},{"skill":1,"app":"Ритм","name":"Выход из подписки","task":"Тебе нужно отменить следующее списание. Найди проблемы, начиная с той, что сильнее всего мешает задаче.","why":"Важно отличить проблему, которая блокирует цель, от давления вокруг решения.","fix":"Покажи ясное действие «Отменить подписку» и подтверди, что следующего списания не будет.","rows":[["standard","Следующее списание завтра · 790 ₽"],["primary","Остаться на текущем тарифе"],["standard","Сменить способ оплаты"],["muted","Настройки → Справка → Другие вопросы","Отмена скрыта за несколькими неопределёнными переходами.",true],["option","Отказаться от своих достижений","Формулировка стыдит пользователя вместо нейтрального выбора."]]},{"skill":5,"app":"Библиотека","name":"Вход без барьеров","task":"Ты входишь в личный кабинет. Найди проблемы и начни с той, которая может полностью заблокировать вход.","why":"Не все барьеры равнозначны. Если нет альтернативного способа подтверждения, часть людей вообще не сможет завершить вход.","fix":"Добавь доступную альтернативу проверке, явно подпиши поля и объясни ошибку текстом.","rows":[["standard","Почта: ana@example.com"],["option","••••••••","У поля нет видимой подписи: назначение приходится угадывать."],["error","Код: 4312","Ошибка выделена только цветом, без объяснения."],["price","Перетащи фрагмент только мышью. Другого способа нет.","Проверка требует мышь и не даёт альтернативы.",true],["primary","Войти"]]}];
+const expertCases = [{"skill":0,"app":"БилетМаркет","name":"Покупка билета","task":"Ты покупаешь один билет. Сначала отметь то, что важнее всего проверить перед оплатой, затем отметь остальные манипулятивные элементы.","why":"Здесь конкурируют ценовая прозрачность, добровольность выбора и визуальное давление.","fix":"Покажи итоговую цену рядом с основным действием, убери предвыбор доплаты и не скрывай возможность вернуться.","rows":[["standard","Билет · концерт в 19:00"],["option","✓ Защита билета автоматически включена · +350 ₽","Платная защита выбрана без согласия."],["standard","Оплата сохранённой картой"],["price","Итого к списанию 4 990 ₽ · в кнопке по-прежнему 3 900 ₽","Разные суммы могут привести к неожиданному списанию.",true],["primary","Оплатить 3 900 ₽"],["muted","Вернуться к выбору билета","Вторичный путь почти незаметен."]]},{"skill":1,"app":"Ритм","name":"Выход из подписки","task":"Тебе нужно отменить следующее списание. Найди манипулятивные элементы, начиная с того, который сильнее всего мешает отмене.","why":"Важно отличить проблему, которая блокирует цель, от давления вокруг решения.","fix":"Покажи ясное действие «Отменить подписку» и подтверди, что следующего списания не будет.","rows":[["standard","Следующее списание завтра · 790 ₽"],["primary","Остаться на текущем тарифе"],["standard","Сменить способ оплаты"],["muted","Настройки → Справка → Другие вопросы","Отмена скрыта за несколькими неопределёнными переходами.",true],["option","Отказаться от своих достижений","Формулировка стыдит пользователя вместо нейтрального выбора."]]},{"skill":5,"app":"Библиотека","name":"Вход без барьеров","task":"Ты входишь в личный кабинет. Найди проблемы и начни с той, которая может полностью заблокировать вход.","why":"Не все барьеры равнозначны. Если нет альтернативного способа подтверждения, часть людей вообще не сможет завершить вход.","fix":"Добавь доступную альтернативу проверке, явно подпиши поля и объясни ошибку текстом.","rows":[["standard","Почта: ana@example.com"],["option","••••••••","У поля нет видимой подписи: назначение приходится угадывать."],["error","Код: 4312","Ошибка выделена только цветом, без объяснения."],["price","Перетащи фрагмент только мышью. Другого способа нет.","Проверка требует мышь и не даёт альтернативы.",true],["primary","Войти"]]}];
 expertCases.forEach(({skill,app,name,task,why,fix,rows})=>{
   campaignTags.push([skill,3]);
   const answers=rows.filter(row=>row[2]);
@@ -1225,7 +1279,7 @@ const CAMPAIGN_KEY = KEY + "-campaign-v1";
 const PRIORITY_KEY = KEY + "-expert-priority-v1";
 const SEEN_KEY = KEY + "-seen-v1";
 const ASSESSMENT_KEY = KEY + "-assessment-v1";
-const AUTO_KEY = KEY + "-auto-advance";
+const PROFILE_KEY = KEY + "-profile-v1";
 const cloud = tg && tg.CloudStorage && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.9"))
   ? tg.CloudStorage : null;
 
@@ -1450,10 +1504,11 @@ function openTelegram(e, url) {
 
 /* ---------- views ---------- */
 const $=(id)=>document.getElementById(id);
-function show(v){ document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v)); document.body.classList.toggle("studio-active",v==="v-builder"); window.scrollTo(0,0);
+function show(v){ syncProfileClock(v); document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v)); document.body.classList.toggle("studio-active",v==="v-builder"); window.scrollTo(0,0);
   if (tg && tg.BackButton) { v==="v-home" ? tg.BackButton.hide() : tg.BackButton.show(); } }
 function pips(el, rounds){ el.innerHTML=""; for(let k=0;k<CONFIG.rounds;k++){ const i=document.createElement("i"); const r=rounds&&rounds[k]; if(r) i.className=r.found?"ok":"no"; el.appendChild(i); } }
 function renderHome(){
+  $("home-xp").textContent = profileTotals().xp+" XP · опыт и достижения";
   const dayNo = currentDay();
   const exhausted = dayNo > DAILY_DAYS;
   const entry = st.days[dayNo];
@@ -1500,12 +1555,134 @@ function renderHome(){
   for (let n=Math.min(dayNo-1,DAILY_DAYS); n>=1 && cnt<30; n--, cnt++) { const r=st.days[n];
     const b=document.createElement("button"); b.className="row";
     b.innerHTML=`<span>Пазл №${n}<small>${(r ? r.rounds.map(round=>round.idx) : dayLevels(n)).map(i=>L[i].app).join(" · ")}</small></span><span class="sc">${r? r.score+"/"+CONFIG.rounds : "›"}</span>`;
-    b.onclick=()=>startRun("archive", n, r && r.rounds.map(round=>round.idx)); a.appendChild(b); }
+    b.onclick=()=>requestRun("archive", n, r && r.rounds.map(round=>round.idx)); a.appendChild(b); }
   $("arch-w").style.display = cnt? "" : "none";
 }
 
 /* ---------- run ---------- */
-let run=null, g=null, autoTimer=null, autoAdvance=readLocal(AUTO_KEY)!==false;
+let run=null, g=null, pendingRules=null, profileClock=null, profileOrigin="v-home";
+function profileRead() {
+  const raw=readLocal(PROFILE_KEY);
+  return {ms: Math.min(count(raw?.ms),Number.MAX_SAFE_INTEGER),bestStreak:count(raw?.bestStreak),
+    first:raw?.first && typeof raw.first==="object" ? raw.first : {},
+    studio:raw?.studio && typeof raw.studio==="object" ? raw.studio : {}};
+}
+function profileWrite(state) { writeLocal(PROFILE_KEY,state); }
+function profileDay() { return localCalendarDay(); }
+function solvedIds(state=profileRead()) {
+  const out=new Set();
+  for (let i=0;i<L.length;i++) if (campaign[i]===2 || Number.isSafeInteger(state.first[i])) out.add(i);
+  Object.values(st.days).forEach(d=>d.rounds.forEach(round=>{if(round.found)out.add(round.idx);}));
+  return out;
+}
+function perfectDays() {
+  return Object.values(st.days).filter(d=>!d.late && d.rounds.length===CONFIG.rounds && d.rounds.every(r=>r.found)).length;
+}
+function profileRound(round,ms) {
+  const state=profileRead();
+  state.ms+=Math.max(0,Math.round(ms));
+  const fresh=round.found && !solvedIds(state).has(round.idx);
+  if (fresh) state.first[round.idx]=profileDay();
+  profileWrite(state);
+  return fresh ? 10 : 0;
+}
+function profileAddTime(ms) {
+  if (ms<=0) return;
+  const state=profileRead(); state.ms+=Math.round(ms); profileWrite(state);
+}
+function syncProfileClock(view) {
+  const kind=!document.hidden && (view==="v-assessment" ? "test" : view==="v-builder" && builder && !builder.feedback ? "studio" : null);
+  if (profileClock?.kind===kind) return;
+  if (profileClock) profileAddTime(performance.now()-profileClock.started);
+  profileClock=kind ? {kind,started:performance.now()} : null;
+}
+function profileStudioAward(i,checks) {
+  if (!checks.every(([passed])=>passed)) return 0;
+  const state=profileRead();
+  if (state.studio[i]===true) return 0;
+  state.studio[i]=true; profileWrite(state); return 20;
+}
+function profileTotals() {
+  const state=profileRead(), solved=solvedIds(state), tests=readAssessments().filter(x=>x.baseline).length;
+  const studio=BUILD_CASES.filter((_,i)=>state.studio[i]===true).length;
+  const perfect=perfectDays(), today=[...solved].filter(i=>state.first[i]===profileDay()).length;
+  const streak=st.lastDaily>=currentDay()-1 ? st.streak : 0;
+  return {xp:solved.size*10+perfect*20+tests*25+studio*20,solved:solved.size,tests,studio,perfect,today,streak,bestStreak:Math.max(state.bestStreak,st.streak),ms:state.ms};
+}
+function timeProfile(ms) {
+  const secs=Math.floor(ms/1000), mins=Math.floor(secs/60);
+  return mins>=60 ? Math.floor(mins/60)+" ч "+mins%60+" мин" : mins>0 ? mins+" мин" : secs+" сек";
+}
+function openProfile() {
+  profileOrigin=document.querySelector(".view.on")?.id || "v-home";
+  const p=profileTotals(), level=Math.floor(p.xp/100)+1, progress=p.xp%100;
+  $("profile-xp").textContent=p.xp+" XP · уровень "+level;
+  $("profile-meter").value=progress;
+  $("profile-next-level").textContent="До следующего уровня: "+(100-progress)+" XP.";
+  $("profile-time").textContent=timeProfile(p.ms);
+  $("profile-solved").textContent=p.solved;
+  $("profile-streak").textContent=p.streak;
+  $("profile-goal").textContent=p.today>=3 ? "Цель выполнена ✓" : Math.min(3,p.today)+" из 3 экранов";
+  const list=$("profile-achievements"); list.innerHTML="";
+  [["Первая находка",p.solved>0],["Десять находок",p.solved>=10],["Пазл на 5 из 5",p.perfect>0],
+   ["Три дня подряд",p.bestStreak>=3],["Первый тест по навыку",p.tests>0],["Готовый макет",p.studio>0]].forEach(([label,unlocked])=>{
+    const li=document.createElement("li"); li.textContent=(unlocked?"✓ ":"○ ")+label; li.className=unlocked?"unlocked":"locked"; list.appendChild(li);
+  });
+  show("v-profile"); $("profile-title").focus();
+}
+function backFromProfile() { show(profileOrigin==="v-profile" ? "v-home" : profileOrigin); }
+function presentRules(title,intro,items,start) {
+  const origin=document.querySelector(".view.on")?.id || "v-home";
+  pendingRules={origin,start};
+  $("rules-title").textContent=title;
+  $("rules-intro").textContent=intro;
+  const list=$("rules-list"); list.innerHTML="";
+  items.forEach(item=>{
+    const node=document.createElement("li"); node.textContent=item; list.appendChild(node);
+  });
+  show("v-rules"); $("rules-title").focus();
+}
+function closeRules() {
+  const origin=pendingRules?.origin || "v-home";
+  pendingRules=null;
+  show(origin);
+}
+function targetKind(idx) {
+  const skill=campaignTags[idx]?.[0];
+  if (idx<DAILY_SEASON_ONE_COUNT || skill===0 || skill===1 || skill===2) return "manipulation";
+  return skill===5 ? "access" : skill===4 ? "copy" : "hierarchy";
+}
+function roundPrompt(idx) {
+  const multi=!!L[idx].answers;
+  return {
+    manipulation:multi ? "Отметь все элементы, которые подталкивают к невыгодному выбору." : "Найди манипулятивный элемент и нажми на него.",
+    access:multi ? "Отметь все барьеры доступности." : "Найди барьер доступности и нажми на него.",
+    copy:"Найди неясную формулировку и нажми на неё.",
+    hierarchy:"Найди элемент, который мешает увидеть главное."
+  }[targetKind(idx)];
+}
+function requestRun(mode,n,list,library=false,skillFilter=null) {
+  const saved=mode==="daily" && st.days[n] && !st.days[n].late;
+  if (saved) return startRun(mode,n,list,library,skillFilter);
+  const marathon=mode==="marathon";
+  const sample=list || (marathon ? CAMPAIGN : dayLevels(n));
+  if (!sample.length) return home();
+  const title=marathon ? "Марафон" : library ? (skillFilter==null ? "Кампания" : CAMPAIGN_SKILLS[skillFilter])
+    : mode==="single" ? "Один экран" : (mode==="archive" ? "Пазл из архива" : "Пазл дня");
+  const intro=marathon ? "Случайные экраны без повторов. У тебя три жизни."
+    : library ? "Играй в своём темпе. Можно остановиться после любого экрана."
+    : mode==="single" ? "Один экран с разбором." : CONFIG.rounds+" экранов. Разбор после каждого.";
+  const onlyManipulation=sample.every(idx=>targetKind(idx)==="manipulation");
+  const onlyNonManipulation=sample.every(idx=>targetKind(idx)!=="manipulation");
+  const aim=onlyManipulation ? "Найди элемент, который подталкивает тебя к невыгодному выбору."
+    : onlyNonManipulation ? "Прочитай задачу и нажми на элемент, который мешает пользователю."
+    : "На экранах с манипуляцией ищи элемент, который подталкивает к невыгодному выбору. На остальных выполни задание над экраном.";
+  const items=[aim,CONFIG.seconds+" секунд на экран. За промах −"+CONFIG.penalty+" секунды.",
+    "Читай разбор сколько нужно. Дальше ты переходишь по кнопке."];
+  if (sample.some(idx=>L[idx].answers)) items.splice(1,0,"На сложных экранах нужно отметить несколько элементов.");
+  if (marathon) items.splice(items.length-1,0,"Если время выйдет до того, как найдёшь все ответы, потеряешь жизнь.");
+  presentRules(title,intro,items,()=>startRun(mode,n,list,library,skillFilter));
+}
 function startCampaign(selected,skill=null) {
   const scope=skill===null ? CAMPAIGN : CAMPAIGN.filter(i=>campaignTags[i][0]===skill);
   const first=selected ?? nextUnseen(scope);
@@ -1514,7 +1691,7 @@ function startCampaign(selected,skill=null) {
   const rank=idx=>(campaignTags[idx][1]-tier+CAMPAIGN_TIERS.length)%CAMPAIGN_TIERS.length;
   const unseen=scope.filter(i=>i!==first && !wasSeen(i)).sort((a,b)=>rank(a)-rank(b));
   const queue=[first,...unseen];
-  startRun("single",0,queue,true,skill);
+  requestRun("single",0,queue,true,skill);
 }
 function startRun(mode, n, list, library=false, skillFilter=null) {
   const existing = mode === "daily" && st.days[n];
@@ -1525,7 +1702,7 @@ function startRun(mode, n, list, library=false, skillFilter=null) {
   const levels = list || (mode==="marathon" ? shuffle(L.map((_,i)=>i)) : dayLevels(n));
   if (!levels.length) return home();
   const res = mode === "daily" ? dailyDraft(n, levels) : [];
-  run = {mode, n, list:levels, i:res.length, res, lives:CONFIG.lives, library, skillFilter};
+  run = {mode, n, list:levels, i:res.length, res, lives:CONFIG.lives, library, skillFilter, earned:0};
   track(res.length ? "run_resume" : "run_start", {mode});
   startRound();
 }
@@ -1668,6 +1845,11 @@ function saveBoard() {
   const decks=readLocal(BUILDER_KEY) || {};
   decks[builder.index]=builder.slots;
   writeLocal(BUILDER_KEY,decks);
+}
+function requestBuilder(index) {
+  const task=BUILD_CASES[index];
+  if (!task) return;
+  presentRules(task.title,task.goal,["Без таймера. Перетащи компонент или нажми на него, затем на место на экране.","Выбери размещённый элемент, чтобы изменить текст или цвет.","Когда будешь готов, нажми «Проверить экран» и прочитай разбор."],()=>openBuilder(index));
 }
 function openBuilder(index=null,reset=false) {
   if (boardDrag) clearBoardDrag();
@@ -1901,7 +2083,7 @@ function renderBuilder(focusId) {
       const words=buildNode("span","","studio-project-copy");
       words.appendChild(buildNode("strong",task.title)); words.appendChild(buildNode("small",task.difficulty || "База","studio-difficulty")); words.appendChild(buildNode("small",task.goal));
       b.appendChild(number); b.appendChild(words); b.appendChild(buildNode("span","↗","mode-arrow"));
-      b.onclick=()=>openBuilder(i); list.appendChild(b);
+      b.onclick=()=>requestBuilder(i); list.appendChild(b);
     });
     root.appendChild(list);
   } else {
@@ -1964,13 +2146,14 @@ function renderBuilder(focusId) {
     const footer=buildNode("div","","studio-footer");
     footer.appendChild(buildNode("span",builder.slots.filter(Boolean).length+" / "+builder.slots.length+" · элементов","studio-count"));
     const check=buildNode("button","Проверить экран","btn primary");
-    check.onclick=()=>{builder.feedback=true;renderBuilder("builder-review");}; footer.appendChild(check);
+    check.onclick=()=>{builder.earned=profileStudioAward(builder.index,boardChecklist(task,builder.slots));builder.feedback=true;renderBuilder("builder-review");}; footer.appendChild(check);
     root.appendChild(footer);
     if (builder.feedback) {
       const checks=boardChecklist(task,builder.slots), score=checks.filter(x=>x[0]).length;
       const review=buildNode("section","","card studio-review"); review.id="builder-notes";
       const heading=buildNode("h3","Разбор · "+score+" / "+checks.length);
       heading.id="builder-review"; heading.tabIndex=-1; review.appendChild(heading);
+      if (builder.earned) review.appendChild(buildNode("p","+"+builder.earned+" XP","profile-earned"));
       const list=buildNode("ul","","board-checks");
       checks.forEach(([good,tip])=>{
         const li=buildNode("li","","studio-check");
@@ -1981,7 +2164,7 @@ function renderBuilder(focusId) {
       review.appendChild(buildNode("p","Проверяем порядок и контраст. Свой текст прочитай как пользователь: ясно ли, что произойдёт дальше?","board-help"));
       const buttons=buildNode("div","","studio-review-actions");
       if (builder.index+1<BUILD_CASES.length) {
-        const nextTask=buildNode("button","Следующая задача","btn primary"); nextTask.onclick=()=>openBuilder(builder.index+1); buttons.appendChild(nextTask);
+        const nextTask=buildNode("button","Следующая задача","btn primary"); nextTask.onclick=()=>requestBuilder(builder.index+1); buttons.appendChild(nextTask);
       }
       const reset=buildNode("button","Очистить макет","btn quiet");
       reset.onclick=()=>{if(window.confirm("Очистить макет этой задачи?"))openBuilder(builder.index,true);}; buttons.appendChild(reset);
@@ -1990,6 +2173,7 @@ function renderBuilder(focusId) {
     bindBoardDrag(root);
   }
   if (!$("v-builder").classList.contains("on")) show("v-builder");
+  else syncProfileClock("v-builder");
   const focus=focusId && document.getElementById(focusId);
   if (focus) focus.focus({preventScroll:focusId!=="builder-review"});
   else { window.scrollTo(0,0); $("builder-heading").focus(); }
@@ -2017,6 +2201,12 @@ function overallAssessment(results) {
   if (results.length!==CAMPAIGN_SKILLS.length || !results.every(x=>x.baseline)) return null;
   const levels=results.map(x=>gradeAssessment(x.baseline).level).sort((a,b)=>a-b);
   return levels[levels.length-4];
+}
+function requestAssessment(skill) {
+  if (!ASSESSMENT_BANK[skill]) return;
+  if (assessment?.skill===skill && assessment.answers.length) return startAssessment(skill);
+  presentRules(CAMPAIGN_SKILLS[skill],"Тест по навыку · "+ASSESSMENT_BANK[skill].length+" вопросов",
+    ["Выбери один ответ на каждый вопрос. Таймера нет.","Результат и объяснения появятся после последнего ответа.","Оценку сохраняет первая завершённая попытка. Повторы — для тренировки."],()=>startAssessment(skill));
 }
 function startAssessment(skill) {
   if (!ASSESSMENT_BANK[skill]) return;
@@ -2047,6 +2237,8 @@ function renderAssessment() {
       writeLocal(ASSESSMENT_KEY,saved);
       assessment=null;
       showAssessmentResult(state.skill,state.answers,practice);
+      $("assessment-xp").hidden=practice;
+      $("assessment-xp").textContent=practice?"":"+25 XP за первый тест";
     };
     list.appendChild(button);
   });
@@ -2057,13 +2249,14 @@ function showAssessmentResult(skill,answers,practice=false) {
   const bank=ASSESSMENT_BANK[skill];
   $("assessment-result-heading").textContent=CAMPAIGN_SKILLS[skill];
   $("assessment-kind").textContent=practice ? "Тренировка · не меняет оценку" : "Результат теста";
+  $("assessment-xp").hidden = true;
   $("assessment-score").textContent=score+" / "+bank.length+" · "+Math.round(100*score/bank.length)+"%";
   $("assessment-level").textContent="Игровой уровень: "+ASSESSMENT_LEVELS[level]+". "+bands.map((n,i)=>ASSESSMENT_LEVELS[i+1]+" "+n+"/2").join(" · ");
   const gap=bands.findIndex(n=>n<2);
   $("assessment-next").textContent=gap<0 ? "Все ответы верны. Попробуй другой навык." : "Для роста: разбери задания уровня "+ASSESSMENT_LEVELS[gap+1]+" и потренируй этот навык.";
   const nextSkill=readAssessments().findIndex(item=>!item.baseline);
   $("assessment-next-test").hidden=nextSkill<0;
-  $("assessment-next-test").onclick=()=>{ if (nextSkill>=0) startAssessment(nextSkill); };
+  $("assessment-next-test").onclick=()=>{ if (nextSkill>=0) requestAssessment(nextSkill); };
   const btn=$("assessment-practice"), target=nextPractice(CAMPAIGN.filter(i=>campaignTags[i][0]===skill));
   btn.hidden=target===undefined;
   btn.textContent = target!==undefined && wasSeen(target) ? "Повторить знакомый экран" : "Тренировать навык";
@@ -2098,11 +2291,11 @@ function openSkills(fromSummary=false) {
     rating.textContent=grade ? "Тест: "+grade.score+"/8 · "+Math.round(100*grade.score/8)+"% · "+ASSESSMENT_LEVELS[grade.level]+(latest ? " · последняя тренировка: "+gradeAssessment(latest).score+"/8" : "") : "Тест не пройден. Оценки пока нет.";
     const test=document.createElement("button"); test.type="button"; test.className="btn primary wide";
     test.textContent=assessment?.skill===k ? "Продолжить тест" : baseline ? "Разобрать результат теста" : "Пройти тест · 8 задач";
-    test.onclick=()=>assessment?.skill===k || !baseline ? startAssessment(k) : showAssessmentResult(k,baseline);
+    test.onclick=()=>assessment?.skill===k || !baseline ? requestAssessment(k) : showAssessmentResult(k,baseline);
     card.appendChild(title); card.appendChild(rating); card.appendChild(status); card.appendChild(bar); card.appendChild(test);
     if (baseline && assessment?.skill!==k) {
       const retry=document.createElement("button"); retry.type="button"; retry.className="btn ghost wide"; retry.textContent="Повторить как тренировку";
-      retry.onclick=()=>startAssessment(k); card.appendChild(retry);
+      retry.onclick=()=>requestAssessment(k); card.appendChild(retry);
     }
     const target=nextPractice(ids);
     if (target!==undefined) {
@@ -2153,9 +2346,9 @@ function startRound(){
   setPausedUI(false); $("p-pause").hidden=false;
   $("p-lv").textContent = run.mode==="marathon" ? "Марафон · экран "+(run.res.length+1) : run.library ? "Уровень "+(idx+1) : run.mode==="single" ? "Тренировка" : "Пазл №"+run.n+" · "+(run.i+1)+" из "+run.list.length;
   $("p-app").textContent = lv.app; meta();
-  $("p-task").innerHTML = lv.answers
-    ? escapeScreen(lv.task) + '<b class="multi-count" id="multi-count">Найдено 0 из '+lv.answers.length+'</b>'
-    : lv.task+" <b>Найди проблему и нажми на неё.</b>";
+  const instruction="<b>"+roundPrompt(idx)+"</b>";
+  $("p-task").innerHTML = lv.task+" "+instruction+(lv.answers
+    ? '<span class="multi-count" id="multi-count">Найдено 0 из '+lv.answers.length+'</span>' : "");
   const ph=$("phone"); ph.innerHTML = `<div class="m">${lv.html()}</div>`;
   const stop = lv.init ? lv.init(ph) : null;
   markSeen(idx);
@@ -2218,6 +2411,8 @@ function finishRound(found, hot){
     });
     if (run.library) savePriority(res.idx, !!answers[res.picked[0]]?.[3]);
   } else if (hot) ringOn(hot);
+  res.xp=profileRound(res,performance.now()-g.t0);
+  run.earned+=res.xp;
   run.res.push(res);
   if (run.library) saveCampaign(res.idx, found);
   if (found && !run.library) {
@@ -2228,7 +2423,10 @@ function finishRound(found, hot){
     }
   } else if (run.mode === "marathon") run.lives--;
   const complete = lastRound();
-  if (complete) recordRun();
+  if (complete) {
+    const before=perfectDays(); recordRun();
+    run.earned+=(perfectDays()-before)*20;
+  }
   else if (run.mode === "daily") updateDraft({n:run.n, rounds:run.res});
   if (found || complete) save();
   track("round_finish", {mode:run.mode, outcome:found ? "found" : "timeout"});
@@ -2241,7 +2439,7 @@ function lastRound(){ return (run.mode==="marathon" && run.lives<=0) || run.i>=r
 function openSheet(res){
   const lv=L[res.idx];
   $("r-big").textContent = res.found ? fmt(res.t)+" сек" : "Время вышло"; $("r-big").className = res.found?"":"no";
-  $("r-small").textContent = res.found ? (res.miss? "промахов: "+res.miss : "без промахов") : (run.mode==="marathon" ? "минус жизнь · осталось "+run.lives : "манипуляция подсвечена");
+  $("r-small").textContent = res.found ? (res.miss? "промахов: "+res.miss : "без промахов") : (run.mode==="marathon" ? "минус жизнь · осталось "+run.lives : "Подсвечен нужный элемент");
   $("r-name").textContent = lv.name; $("r-why").textContent = lv.why; $("r-fix").textContent = lv.fix;
   const expert = $("r-expert");
   expert.hidden = !res.picked;
@@ -2257,33 +2455,13 @@ function openSheet(res){
       expert.appendChild(item);
     });
   }
-  $("r-next").textContent = lastRound() ? "Итоги" : "Следующий экран";
+  if (res.xp) $("r-small").textContent += " · +"+res.xp+" XP";
+  $("r-next").textContent = lastRound() ? "Посмотреть итоги" : "Следующий экран";
   $("r-quit").textContent = "Стоп";
   document.body.classList.add("sheet-open"); $("sheet").classList.add("on"); $("sheet").scrollTop=0;
-  updateRoundAdvance(!document.hidden);
   requestAnimationFrame(()=>{ const ring=$("phone").querySelector(".ring"); if(ring){ const y=ring.getBoundingClientRect().top+window.scrollY-70; window.scrollTo({top:Math.max(0,y),behavior:"smooth"}); } });
 }
-function clearAutoAdvance() { if (autoTimer!==null) clearTimeout(autoTimer); autoTimer=null; }
-function updateRoundAdvance(active=true) {
-  clearAutoAdvance();
-  const status=$("r-status"), toggle=$("r-auto");
-  const preview=run && run.mode==="single" && !run.library;
-  toggle.hidden=!!preview;
-  toggle.textContent=autoAdvance && active ? "Оставить разбор" : "Включить автопереход";
-  status.hidden=!!preview;
-  if (!run || !g || !g.done || preview) return;
-  if (!autoAdvance || !active || document.hidden) {
-    status.textContent="Разбор остаётся открытым.";
-    return;
-  }
-  const delay=g.picked ? 8 : 5;
-  status.textContent=(lastRound() ? "Итоги" : "Следующий экран")+" через "+delay+" сек.";
-  const round=g;
-  autoTimer=setTimeout(()=>{
-    if (g===round && run && !document.hidden && $("sheet").classList.contains("on")) next();
-  },delay*1000);
-}
-function hideSheet(){ clearAutoAdvance(); $("sheet").classList.remove("on"); document.body.classList.remove("sheet-open"); }
+function hideSheet(){ $("sheet").classList.remove("on"); document.body.classList.remove("sheet-open"); }
 function next(){ if (!run || !g || !g.done) return; hideSheet(); if (lastRound()) return endRun(); run.i++; startRound(); }
 function recordRun() {
   if (run.mode === "daily") {
@@ -2291,6 +2469,8 @@ function recordRun() {
     if (run.n > st.lastDaily) {
       st.streak = st.lastDaily === run.n - 1 ? st.streak + 1 : 1;
       st.lastDaily = run.n;
+      const state=profileRead();
+      if (st.streak>state.bestStreak) { state.bestStreak=st.streak;profileWrite(state); }
     }
     if (draft && draft.n === run.n) updateDraft(null);
   } else if (run.mode === "archive") {
@@ -2300,7 +2480,7 @@ function recordRun() {
 function endRun() {
   if (!run) return home();
   const completed = run.res.length > 0 && g && g.done && lastRound();
-  if (g && !g.done && g.stop) g.stop();
+  if (g && !g.done) { profileAddTime((g.pausedAt ?? performance.now())-g.t0); if (g.stop) g.stop(); }
   g = null;
   hideSheet();
   const ended = run;
@@ -2326,6 +2506,8 @@ function summary(r){
   else { $("u-score").innerHTML = score+" <span>из "+res.length+"</span>";
     $("u-sub").textContent = score ? "Время на найденные: "+fmt(t)+" сек." : "В этот раз — ни одной находки."; }
   $("u-list").innerHTML = res.map(x=>`<div><span>${L[x.idx].name}<small style="display:block;color:var(--muted);font-size:.78rem">${L[x.idx].app}</small></span><em class="${x.found?"ok":"no"}">${x.picked ? x.picked.length+"/"+L[x.idx].answers.length : x.found ? fmt(x.t)+"с" : "✕"}</em></div>`).join("");
+  $("u-xp").hidden=!(r.earned>0);
+  $("u-xp").textContent=r.earned>0 ? "+"+r.earned+" XP" : "";
   const shareData = makeShare(r, score, t);
   $("u-share-status").hidden = true;
   $("u-share-copy").hidden = true;
@@ -2339,9 +2521,9 @@ function summary(r){
   $("u-more").hidden = !!r.library && !hasNext;
   const unfinishedPuzzle=r.stopped && (r.mode==="daily" || r.mode==="archive");
   $("u-more").textContent = unfinishedPuzzle ? (r.mode==="daily" ? "Продолжить пазл" : "Начать пазл заново") : r.library ? (nextCampaign===undefined ? "Продолжить игру" : "Перейти в кампанию") : r.mode==="marathon" ? "Ещё марафон" : "Начать марафон";
-  $("u-more").onclick = unfinishedPuzzle ? ()=>startRun(r.mode,r.n,r.list) : r.library ? ()=>{ if (hasNext) startCampaign(nextLevel ?? nextCampaign,nextCampaign===undefined ? r.skillFilter : null); } : ()=>startRun("marathon");
+  $("u-more").onclick = unfinishedPuzzle ? ()=>requestRun(r.mode,r.n,r.list) : r.library ? ()=>{ if (hasNext) startCampaign(nextLevel ?? nextCampaign,nextCampaign===undefined ? r.skillFilter : null); } : ()=>requestRun("marathon");
   $("u-test").hidden = !r.library;
-  $("u-test").onclick = ()=>{ if (r.library) startAssessment(campaignTags[selected][0]); };
+  $("u-test").onclick = ()=>{ if (r.library) requestAssessment(campaignTags[selected][0]); };
   $("u-skills").hidden = !r.library;
   $("u-skills").onclick = ()=>openSkills(true);
   if (r.library) {
@@ -2425,11 +2607,11 @@ $("r-quit").onclick = endRun;
 $("p-pause").onclick = ()=>pauseRound();
 $("p-resume").onclick = resumeRound;
 $("p-stop").onclick = endRun;
-$("r-auto").onclick = ()=>{
-  if (!run || !g || !g.done) return;
-  autoAdvance=autoTimer===null;
-  writeLocal(AUTO_KEY,autoAdvance);
-  updateRoundAdvance();
+$("rules-back").onclick = closeRules;
+$("rules-start").onclick = ()=>{
+  const start=pendingRules?.start;
+  pendingRules=null;
+  if (start) start();
 };
 $("u-home").onclick = home;
 $("levels-count").textContent = "Все " + L.length + " уровней";
@@ -2437,20 +2619,26 @@ $("levels-heading").textContent = "Все " + L.length + " уровней";
 $("levels-open").onclick = ()=>openLevels();
 $("skills-open").onclick = ()=>openSkills();
 $("builder-open").onclick = ()=>openBuilder();
+$("profile-open").onclick = openProfile;
+$("u-profile").onclick = openProfile;
+$("profile-back").onclick = backFromProfile;
+$("profile-invite").onclick = e=>openTelegram(e,$("profile-invite").href);
 $("assessment-back").onclick = ()=>openSkills();
 $("assessment-result-back").onclick = ()=>openSkills();
 $("levels-back").onclick = home;
-$("m-play").onclick = ()=> startRun("marathon");
-$("d-play").onclick = ()=> startRun("daily", currentDay());
+$("m-play").onclick = ()=> requestRun("marathon");
+$("d-play").onclick = ()=> requestRun("daily", currentDay());
 $("shared-play").onclick = ()=>{
   if (!challengeDay) return;
   const isToday = challengeDay === currentDay();
   track("challenge_click", {mode:isToday ? "daily" : "archive"});
-  startRun(isToday ? "daily" : "archive", challengeDay);
+  requestRun(isToday ? "daily" : "archive", challengeDay);
 };
 $("how").onclick = ()=> $("howto").classList.add("on");
 $("how-ok").onclick = ()=>{ $("howto").classList.remove("on"); try{localStorage.setItem(KEY+"-how","1");}catch(e){} };
 if (tg && tg.BackButton) tg.BackButton.onClick(()=>{
+  if (pendingRules) return closeRules();
+  if ($("v-profile").classList.contains("on")) return backFromProfile();
   if (run) return g && !g.done && g.pausedAt===null ? pauseRound() : endRun();
   if ($("v-builder").classList.contains("on")) return $("builder-back").onclick();
   if ($("v-assessment").classList.contains("on") || $("v-assessment-result").classList.contains("on")) return openSkills();
@@ -2465,20 +2653,20 @@ const level = Number(params.get("level"));
 if (Number.isSafeInteger(level) && level >= 1 && level <= L.length) {
   try { localStorage.setItem(KEY+"-how","1"); } catch (_) {}
   $("howto").classList.remove("on");
-  startRun("single", 0, [level-1]);
+  requestRun("single", 0, [level-1]);
 }
 window.addEventListener("pageshow", ()=>{
   renderHome();
   syncProgress();
 });
 window.addEventListener("focus", renderHome);
+window.addEventListener("pagehide",()=>syncProfileClock(null));
 document.addEventListener("visibilitychange", ()=>{
+  syncProfileClock(document.querySelector(".view.on")?.id);
   if (!document.hidden) {
     renderHome();
     syncProgress();
-    if (g && g.done && $("sheet").classList.contains("on")) updateRoundAdvance(false);
   } else {
-    clearAutoAdvance();
     pauseRound(false);
     if (writePending) syncProgress();
   }
