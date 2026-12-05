@@ -235,7 +235,8 @@ const main=document.getElementById("main"),sheet=document.getElementById("sheet"
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const dayKey=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const dayNo=()=>Math.round((new Date(new Date().toDateString())-LAUNCH)/864e5);
+const calendarDay=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;
+const dayNo=()=>calendarDay(new Date())-calendarDay(LAUNCH);
 const dailyIndex=()=>((dayNo()%CASES.length)+CASES.length)%CASES.length;
 const dailyNumber=()=>dayNo()+1;
 const byId=id=>CASES.findIndex(c=>c.id===id);
@@ -252,12 +253,16 @@ let state=load();
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x==="object"&&x.res)return Object.assign(blank(),x)}catch{}return blank()}
 function merge(a,b){const out=blank();out.res=Object.assign({},b.res||{},a.res||{});out.seen=Boolean(a.seen||b.seen);
  const da=a.daily||{},db=b.daily||{};out.daily=(da.last||"")>(db.last||"")?{...da}:(db.last||"")>(da.last||"")?{...db}:{last:da.last||"",streak:Math.max(da.streak||0,db.streak||0),best:0};
- out.daily.best=Math.max(da.best||0,db.best||0,out.daily.streak||0);return out}
+ out.daily.best=Math.max(da.best||0,db.best||0,out.daily.streak||0);
+ const round=[da.round,db.round].find(r=>r&&r.d===out.daily.last);
+ if(round)out.daily.round=round;
+ return out}
 function persist(){const s=JSON.stringify(state);try{localStorage.setItem(KEY,s)}catch{}const c=cloud();if(c)try{c.setItem(KEY,s,()=>{})}catch{}}
 function syncCloud(done){const c=cloud();if(!c)return done();let finished=false;const t=setTimeout(()=>{if(!finished){finished=true;done()}},1500);
  try{c.getItem(KEY,(err,val)=>{if(finished)return;finished=true;clearTimeout(t);if(!err&&val){try{state=merge(state,JSON.parse(val));persist()}catch{}}done()})}catch{finished=true;clearTimeout(t);done()}}
 function liveStreak(){const d=state.daily;if(!d.last)return 0;const y=new Date();y.setDate(y.getDate()-1);return d.last===dayKey()||d.last===dayKey(y)?d.streak:0}
-function recordDaily(){const today=dayKey();const d=state.daily;if(d.last===today)return;const y=new Date();y.setDate(y.getDate()-1);d.streak=d.last===dayKey(y)?d.streak+1:1;d.last=today;d.best=Math.max(d.best||0,d.streak)}
+function recordDaily(round){const d=state.daily;if(d.last>=round.d)return false;const y=new Date();y.setDate(y.getDate()-1);d.streak=d.last===dayKey(y)?d.streak+1:1;d.last=round.d;d.best=Math.max(d.best||0,d.streak);d.round=round;return true}
+function dailyResult(c,date){const d=state.daily,r=state.res[c.id];return d.last===date?(d.round?.d===date&&d.round.id===c.id?d.round:r):null}
 const solvedCount=()=>CASES.filter(c=>state.res[c.id]?.s===2).length;
 
 /* Deterministic shuffle so a shared case looks the same for friends */
@@ -268,24 +273,24 @@ function order(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>
 function route(withLaunch){const q=new URLSearchParams(location.search);let v=q.get("case");
  if(!v&&withLaunch){const sp=(inTG&&tg.initDataUnsafe?.start_param)||q.get("tgWebAppStartParam")||"";const m=/^case_(\d{1,3})$/.exec(sp);if(m)v=m[1]}
  const i=v&&/^\d{1,3}$/.test(v)?byId(+v):-1;
- return i>=0?{view:"case",i,challenge:q.get("from")==="challenge"||Boolean(withLaunch&&!q.get("case")&&v)}:{view:"home"}}
-function urlFor(view,i,challenge){const u=new URL(location.href);u.search="";u.hash="";if(view==="case"){u.searchParams.set("case",CASES[i].id);if(challenge)u.searchParams.set("from","challenge")}return u}
-function go(view,i){history.pushState({},"",urlFor(view,i));render({view,i})}
+ return i>=0?{view:"case",i,challenge:q.get("from")==="challenge"||Boolean(withLaunch&&!q.get("case")&&v),daily:i===dailyIndex()&&q.get("from")==="daily"&&q.get("date")===dayKey()?dayKey():null}:{view:"home"}}
+function urlFor(view,i,challenge,daily){const u=new URL(location.href);u.search="";u.hash="";if(view==="case"){u.searchParams.set("case",CASES[i].id);if(challenge)u.searchParams.set("from","challenge");else if(daily){u.searchParams.set("from","daily");u.searchParams.set("date",daily)}}return u}
+function go(view,i,daily){history.pushState({},"",urlFor(view,i,false,daily));render({view,i,daily})}
 function render(r){closeSheet();document.body.dataset.screen=r.view;if(inTG)try{r.view==="home"?tg.BackButton.hide():tg.BackButton.show()}catch{}
- if(r.view==="case")play(r.i,r.challenge);else home();window.scrollTo(0,0);if(!state.seen)setTimeout(()=>help(true),250)}
+ if(r.view==="case")play(r.i,r.challenge,r.daily);else home();window.scrollTo(0,0);if(!state.seen)setTimeout(()=>help(true),250)}
 
 const ART='<svg class="art" viewBox="0 0 240 240" fill="none" aria-hidden="true"><rect x="58" y="22" width="112" height="196" rx="22" fill="#f7f7f5" stroke="#0b0b0b" stroke-width="6"/><rect x="58" y="22" width="112" height="40" rx="18" fill="#6ab658"/><rect x="74" y="80" width="80" height="14" rx="5" fill="#dcdcd6"/><rect x="74" y="102" width="80" height="14" rx="5" fill="#ff6b5e"/><rect x="74" y="124" width="56" height="14" rx="5" fill="#dcdcd6"/><rect x="74" y="168" width="80" height="22" rx="8" fill="#141414"/><circle cx="150" cy="128" r="40" fill="#6ab65833" stroke="#f3f4ef" stroke-width="8"/><path d="m180 158 34 38" stroke="#f3f4ef" stroke-width="14" stroke-linecap="round"/><path d="M28 40v16m-8-8h16M210 52v12m-6-6h12" stroke="#6ab658" stroke-width="4" stroke-linecap="round"/></svg>';
 
 function home(){
- const i=dailyIndex(),c=CASES[i],r=state.res[c.id],played=state.daily.last===dayKey();
+ const i=dailyIndex(),c=CASES[i],date=dayKey(),played=state.daily.last===date;
  const streak=liveStreak();
  main.innerHTML='<section class="hero">'+ART+'<p class="eyebrow">Цифровой детектив</p><h1>Где соврал интерфейс<span class="ast">?</span></h1><p class="lead">Три обещания экрана, четыре улики. Найди ложь и докажи её.</p></section>'+
  '<section class="daily'+(played?" done":"")+'"><div class="daily-top"><div><p class="eyebrow">Дело дня №'+dailyNumber()+(played?" · сыграно":"")+'</p><h2>'+esc(c.title)+'</h2><p class="meta">'+esc(c.cat)+' · одна попытка · около 2 минут</p></div><span class="daily-icon" aria-hidden="true">'+c.icon+'</span></div>'+
- '<button class="btn btn-primary wide" id="daily-open" type="button">'+(r?"Открыть разбор":"Начать расследование")+'</button>'+(played?'<p class="meta">Новое дело появится завтра. Пока можно раскрыть дела из архива.</p>':'')+'</section>'+
+ '<button class="btn btn-primary wide" id="daily-open" type="button">'+(played?"Открыть разбор":"Начать расследование")+'</button>'+(played?'<p class="meta">Новое дело появится завтра. Пока можно раскрыть дела из архива.</p>':'')+'</section>'+
  '<div class="stats"><div class="stat"><b>'+(streak?streak+" 🔥":"0")+'</b><span>Серия дней</span></div><div class="stat"><b>'+(state.daily.best||0)+'</b><span>Лучшая серия</span></div><div class="stat"><b>'+solvedCount()+'/'+CASES.length+'</b><span>Раскрыто</span></div></div>'+
  '<div class="section-head"><h2>Архив дел</h2><span class="muted" style="font-size:.84rem;font-weight:700">Первая попытка идёт в счёт</span></div><div class="cases">'+
  CASES.map((x,n)=>{const rr=state.res[x.id];const st=rr?(rr.s===2?"🟩🟩":rr.s===1?"🟩🟥":"🟥🟥"):n===i?'<span class="st today">сегодня</span>':"";return '<button class="case-item" type="button" data-i="'+n+'"><span class="ic" aria-hidden="true">'+x.icon+'</span><span><small>Дело '+pad(x.id)+' · '+esc(x.cat)+'</small><b>'+esc(x.title)+'</b></span>'+(rr?'<span class="st" aria-label="'+(rr.s)+' из 2">'+st+'</span>':st)+'</button>'}).join("")+'</div>';
- document.getElementById("daily-open").onclick=()=>{haptic("impact");go("case",i)};
+ document.getElementById("daily-open").onclick=()=>{haptic("impact");go("case",dailyIndex(),dayKey())};
  main.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{haptic("select");go("case",+b.dataset.i)});
  
 }
@@ -311,18 +316,21 @@ function phone(c,lie){const s=c.screen;return '<div class="phone" role="img" ari
 const KIND={receipt:["🧾","Документ"],journal:["🗂️","Журнал"],screen:["📱","Снимок экрана"],doc:["📄","Справка"],mail:["✉️","Сообщение"]};
 function docHTML(e){const k=KIND[e.kind]||KIND.doc;return '<article class="doc '+e.kind+'"><p class="k">'+k[1]+'</p><h3 id="sheet-title">'+esc(e.title)+'</h3><div class="rows">'+e.rows.map(([a,b])=>'<div class="rw"><span>'+esc(a)+'</span><span>'+esc(b)+'</span></div>').join("")+'</div></article>'}
 
-function play(i,challenge){
+function play(i,challenge,daily){
  const c=CASES[i],co=order(3,c.id*7919),eo=order(4,c.id*104729+3),prev=state.res[c.id];
- if(prev&&!challenge){return verdict(i,prev.lie,prev.proof,true)}
+ const eligibleDate=i===dailyIndex()?dayKey():null;
+ const today=daily?dailyResult(c,daily):null;
+ if(today)return verdict(i,today.lie,today.proof,true,daily);
+ if(prev&&!challenge&&!daily)return verdict(i,prev.lie,prev.proof,true);
  let suspect=-1,pin=-1;const seen=new Set();
  main.innerHTML='<button class="back" id="back" type="button">← Все дела</button>'+
- '<header class="case-head">'+(challenge?'<span class="chip amber">Вызов от друга</span>':'')+'<p class="eyebrow">Дело '+pad(c.id)+' · '+esc(c.cat)+'</p><h1>'+esc(c.title)+'</h1><p class="story">'+esc(c.story)+'</p></header>'+
+ '<header class="case-head">'+(challenge?'<span class="chip amber">Вызов от друга</span>':daily?'<span class="chip">Дело дня</span>':'')+'<p class="eyebrow">Дело '+pad(c.id)+' · '+esc(c.cat)+'</p><h1>'+esc(c.title)+'</h1><p class="story">'+esc(c.story)+'</p></header>'+
  '<div class="board"><div class="phone-col">'+phone(c)+'</div><div>'+
  '<section><div class="block-title"><h2>1. Что пообещал экран</h2><span>выбери ложь</span></div><p class="hint">Все три звучат уверенно. Соврал только один.</p><div class="claims">'+
  co.map((n,k)=>'<button type="button" class="claim" data-c="'+n+'" aria-pressed="false"><span class="n">'+(k+1)+'</span><span><small>'+esc(c.claims[n].src)+'</small><b>'+esc(c.claims[n].text)+'</b></span><span class="radio" aria-hidden="true"></span></button>').join("")+'</div></section>'+
  '<section style="margin-top:20px"><div class="block-title"><h2>2. Улики</h2><span id="seen">открыто 0 из 4</span></div><p class="hint">Одна улика доказывает ложь. Остальные подтверждают правду или уводят в сторону.</p><div class="evid">'+
  eo.map((n,k)=>{const e=c.evidence[n],kd=KIND[e.kind]||KIND.doc;return '<button type="button" class="ev" data-e="'+n+'" aria-haspopup="dialog"><span class="tag" aria-hidden="true">'+kd[0]+'</span><span><b>'+esc(e.title)+'</b><small>Улика '+String.fromCharCode(1040+k)+' · '+kd[1]+'</small></span><span class="go">Открыть</span></button>'}).join("")+'</div></section>'+
- '</div></div><div class="dock"><div class="theory"><div id="t-s"><span>Ложь</span><strong>не выбрана</strong></div><div id="t-e"><span>Доказательство</span><strong>не выбрано</strong></div></div><button class="btn btn-primary" id="accuse" type="button" disabled>Предъявить обвинение</button><p class="once">Одна попытка. Сначала открой улики.</p></div>';
+ '</div></div><div class="dock"><div class="theory"><div id="t-s"><span>Ложь</span><strong>не выбрана</strong></div><div id="t-e"><span>Доказательство</span><strong>не выбрано</strong></div></div><button class="btn btn-primary" id="accuse" type="button" disabled>Предъявить обвинение</button><p class="once">'+(prev&&(daily||challenge)?"Первый результат в архиве не изменится.":"Одна попытка. Сначала открой улики.")+'</p></div>';
  document.getElementById("back").onclick=()=>go("home");
  const acc=document.getElementById("accuse"),cl=main.querySelectorAll("[data-c]"),ev=main.querySelectorAll("[data-e]"),blocks=main.querySelectorAll(".bk[data-m]");
  function sync(){
@@ -341,25 +349,30 @@ function play(i,challenge){
   document.getElementById("pin").onclick=()=>{pin=pin===n?-1:n;haptic("select");closeSheet();sync()};document.getElementById("close").onclick=closeSheet});
  acc.onclick=()=>{if(suspect<0||pin<0)return;
   const lie=suspect===c.lie,proof=pin===c.proof,s=(lie?1:0)+(proof?1:0);
-  const isDaily=i===dailyIndex();
-  if(!state.res[c.id]){state.res[c.id]={s,lie:suspect,proof:pin,d:dayKey()};if(isDaily)recordDaily();persist()}
+  const d=dayKey(),round={s,lie:suspect,proof:pin,d};
+  const first=!state.res[c.id];
+  if(first)state.res[c.id]=round;
+  const credited=eligibleDate===d&&recordDaily({...round,id:c.id});
+  if(first||credited)persist();
   haptic("notify",s===2?"success":s===1?"warning":"error");
-  history.replaceState({},"",urlFor("case",i));verdict(i,suspect,pin,false)};
+  const showDaily=daily|| (credited?d:null);
+  if(!challenge)history.replaceState({},"",urlFor("case",i,false,showDaily));
+  verdict(i,suspect,pin,false,showDaily)};
  sync();
 }
 
-function shareText(i,s,lie,proof){const c=CASES[i],daily=i===dailyIndex();const sq=(lie?"🟩":"🟥")+(proof?"🟩":"🟥");const st=liveStreak();
+function shareText(i,s,lie,proof,daily){const c=CASES[i];const sq=(lie?"🟩":"🟥")+(proof?"🟩":"🟥");const st=liveStreak();
  return "Кто соврал?* "+(daily?"Дело дня №"+dailyNumber():"Дело "+pad(c.id))+"\n"+sq+" "+(s===2?"раскрыто":s+" из 2")+(daily&&st>1?" · серия "+st+" 🔥":"")+"\nНайдёшь, где соврал интерфейс?"}
-function verdict(i,sus,pin,replay){
+function verdict(i,sus,pin,replay,daily){
  const c=CASES[i],lie=sus===c.lie,proof=pin===c.proof,s=(lie?1:0)+(proof?1:0),first=state.res[c.id];
  const cls=s===2?"win":s===1?"half":"miss",stamp=s===2?"Раскрыто":s===1?"Почти":"Мимо";
  const title=s===2?"Ложь найдена и доказана":lie?"Ложь найдена, но улика не та":proof?"Улика верная, но обвинён не тот":"Интерфейс тебя обвёл";
- const tgLink=BOT+"?startapp=case_"+c.id,web=urlFor("case",i,true).href,link=inTG?tgLink:web,text=shareText(i,s,lie,proof);
+ const tgLink=BOT+"?startapp=case_"+c.id,web=urlFor("case",i,true).href,link=inTG?tgLink:web,text=shareText(i,s,lie,proof,daily===dayKey());
  const nextI=CASES.findIndex((x,n)=>n!==i&&!state.res[x.id]);
  document.body.dataset.screen="result";
  main.innerHTML='<button class="back" id="back" type="button">← Все дела</button>'+
- '<section class="verdict '+cls+'"><span class="stamp">'+stamp+'</span><h1>'+title+'</h1><div class="score"><span>'+(lie?"🟩":"🟥")+' Ложь</span><span>'+(proof?"🟩":"🟥")+' Доказательство</span>'+(i===dailyIndex()&&liveStreak()?'<span>🔥 Серия '+liveStreak()+'</span>':'')+'</div>'+
- (replay?'<p class="muted" style="margin-top:10px;font-size:.88rem">Это разбор твоей первой попытки'+(first?" от "+first.d.split("-").reverse().join("."):"")+'.</p>':'')+
+ '<section class="verdict '+cls+'"><span class="stamp">'+stamp+'</span><h1>'+title+'</h1><div class="score"><span>'+(lie?"🟩":"🟥")+' Ложь</span><span>'+(proof?"🟩":"🟥")+' Доказательство</span>'+(daily===state.daily.last&&daily===dayKey()&&liveStreak()?'<span>🔥 Серия '+liveStreak()+'</span>':'')+'</div>'+
+ (replay?'<p class="muted" style="margin-top:10px;font-size:.88rem">'+(daily?"Это разбор твоего дела дня.":"Это разбор твоей первой попытки"+(first?" от "+first.d.split("-").reverse().join("."):"")+".")+'</p>':'')+
  '<div class="res-grid"><div>'+
  '<div class="compare"><div class="said"><small>Экран обещал · '+esc(c.claims[c.lie].src)+'</small><b>'+esc(c.claims[c.lie].text)+'</b></div><div class="fact"><small>Улика · '+esc(c.evidence[c.proof].title)+'</small><b>'+esc(c.evidence[c.proof].rows.map(r=>r[0]+": "+r[1]).join(" · "))+'</b></div></div>'+
  '<p>'+esc(c.why)+'</p>'+
@@ -384,7 +397,7 @@ function verdict(i,sus,pin,replay){
 function openSheet(html){sheetBody.innerHTML=html;if(!sheet.open)sheet.showModal()}
 function closeSheet(){if(sheet.open)sheet.close()}
 sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet()});
-function help(first){state.seen=true;persist();openSheet('<div class="sheet-head"><h3 id="sheet-title" style="font-size:1.35rem">Как играть</h3></div><ol class="how"><li><i>1</i><span><b>Выбери ложь.</b> Экран дал три обещания. Соврал только один.</span></li><li><i>2</i><span><b>Открой улики.</b> Чеки, журналы, письма. Одна опровергает ложь, остальные подтверждают правду или запутывают.</span></li><li><i>3</i><span><b>Предъяви обвинение.</b> Одна попытка: ложь + доказательство. 🟩🟩 — дело раскрыто.</span></li><li><i>🔥</i><span>Каждый день новое <b>Дело дня</b>. Раскрывай подряд, чтобы росла серия.</span></li></ol><button class="btn btn-primary wide" id="ok" type="button">'+(first?"Начать":"Понятно")+'</button>');
+function help(first){state.seen=true;persist();openSheet('<div class="sheet-head"><h3 id="sheet-title" style="font-size:1.35rem">Как играть</h3></div><ol class="how"><li><i>1</i><span><b>Выбери ложь.</b> Экран дал три обещания. Соврал только один.</span></li><li><i>2</i><span><b>Открой улики.</b> Чеки, журналы, письма. Одна опровергает ложь, остальные подтверждают правду или запутывают.</span></li><li><i>3</i><span><b>Предъяви обвинение.</b> Одна попытка: ложь + доказательство. 🟩🟩 — дело раскрыто.</span></li><li><i>🔥</i><span>За каждое завершённое <b>Дело дня</b> серия растёт. Даже если ты уже играл в это дело в архиве.</span></li></ol><button class="btn btn-primary wide" id="ok" type="button">'+(first?"Начать":"Понятно")+'</button>');
  document.getElementById("ok").onclick=()=>{state.seen=true;persist();closeSheet()}}
 document.getElementById("help-btn").onclick=()=>help(false);
 document.getElementById("brand").onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go("home")};
