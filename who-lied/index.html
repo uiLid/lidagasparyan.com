@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+<script>
+(function(){try{var h=location.hostname;if(h==="lidagasparyan.com"||h==="www.lidagasparyan.com"){var s=document.createElement("script");s.type="module";s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "385e94498dfb472db8302e92c6487ee5"}');document.head.appendChild(s);}}catch(e){}})();
+</script>
 <style>
 :root{
  --bg:#141414;--surface:#1d1e1c;--surface-2:#252723;--line:#33362f;--ink:#f3f4ef;--muted:#a7ac9f;
@@ -226,7 +229,8 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
 <script>
 "use strict";
 /* Ссылки для блока «Что дальше» после вердикта. Пустая строка — блок не показывается. */
-const CONFIG={channel:"",channelName:"канал Be You",submit:""};
+/* goatcounter: код бесплатного счётчика goatcounter.com (например "beyou" для beyou.goatcounter.com). Пусто — события не отправляются. */
+const CONFIG={channel:"",channelName:"канал Be You",submit:"",goatcounter:""};
 const CASES=window.WHO_LIED_CASES||[];
 const BOT="https://t.me/KtoSovralBot";
 const LAUNCH=new Date(2026,11,4); // первый день «Дела дня»
@@ -248,16 +252,29 @@ const haptic=(type,arg)=>{if(!inTG)return;try{const h=tg.HapticFeedback;if(!h)re
 const cloud=()=>{try{return inTG&&tg.isVersionAtLeast?.("6.9")?tg.CloudStorage:null}catch{return null}};
 
 /* State: first attempt per case counts; streak is consecutive days with the daily case played */
-const blank=()=>({res:{},daily:{last:"",streak:0,best:0},seen:false});
+const blank=()=>({res:{},daily:{last:"",streak:0,best:0},seen:false,first:"",sent:{}});
 let state=load();
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x==="object"&&x.res)return Object.assign(blank(),x)}catch{}return blank()}
-function merge(a,b){const out=blank();out.res=Object.assign({},b.res||{},a.res||{});out.seen=Boolean(a.seen||b.seen);
+function merge(a,b){const out=blank();out.res=Object.assign({},b.res||{},a.res||{});out.seen=Boolean(a.seen||b.seen);out.first=[a.first,b.first].filter(Boolean).sort()[0]||"";out.sent=Object.assign({},b.sent||{},a.sent||{});
  const da=a.daily||{},db=b.daily||{};out.daily=(da.last||"")>(db.last||"")?{...da}:(db.last||"")>(da.last||"")?{...db}:{last:da.last||"",streak:Math.max(da.streak||0,db.streak||0),best:0};
  out.daily.best=Math.max(da.best||0,db.best||0,out.daily.streak||0);
  const round=[da.round,db.round].find(r=>r&&r.d===out.daily.last);
  if(round)out.daily.round=round;
  return out}
 function persist(){const s=JSON.stringify(state);try{localStorage.setItem(KEY,s)}catch{}const c=cloud();if(c)try{c.setItem(KEY,s,()=>{})}catch{}}
+/* Анонимная статистика: без имён и id, только счётчики событий. */
+let gcQueue=[];
+function track(name){if(!CONFIG.goatcounter||!/^lidagasparyan\.com$|^www\.lidagasparyan\.com$/.test(location.hostname))return;
+ const send=n=>{try{window.goatcounter.count({path:"who-lied/"+n,title:n,event:true})}catch{}};
+ if(window.goatcounter&&window.goatcounter.count)send(name);else gcQueue.push(name)}
+function loadCounter(){if(!CONFIG.goatcounter||!/^lidagasparyan\.com$|^www\.lidagasparyan\.com$/.test(location.hostname))return;
+ const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";sc.dataset.goatcounter="https://"+CONFIG.goatcounter+".goatcounter.com/count";sc.dataset.goatcounterSettings='{"no_onload":true}';
+ sc.onload=()=>{const q=gcQueue;gcQueue=[];q.forEach(track)};document.head.appendChild(sc)}
+function once(name){if(state.sent[name])return;state.sent[name]=1;track(name);persist()}
+function trackVisit(){const today=dayKey();if(!state.first){state.first=today;persist();once("new-player")}
+ const days=Math.round((new Date(today)-new Date(state.first))/864e5);
+ track(inTG?"open-telegram":"open-web");
+ if(days===1)once("return-day1");if(days>=2&&days<7)once("return-day2-6");if(days>=7)once("return-day7");if(days>=30)once("return-day30")}
 function syncCloud(done){const c=cloud();if(!c)return done();let finished=false;const t=setTimeout(()=>{if(!finished){finished=true;done()}},1500);
  try{c.getItem(KEY,(err,val)=>{if(finished)return;finished=true;clearTimeout(t);if(!err&&val){try{state=merge(state,JSON.parse(val));persist()}catch{}}done()})}catch{finished=true;clearTimeout(t);done()}}
 function liveStreak(){const d=state.daily;if(!d.last)return 0;const y=new Date();y.setDate(y.getDate()-1);return d.last===dayKey()||d.last===dayKey(y)?d.streak:0}
@@ -354,6 +371,7 @@ function play(i,challenge,daily){
   if(first)state.res[c.id]=round;
   const credited=eligibleDate===d&&recordDaily({...round,id:c.id});
   if(first||credited)persist();
+  track("finish-"+s+"of2");if(credited)track("daily-finish");if(challenge)track("challenge-finish");
   haptic("notify",s===2?"success":s===1?"warning":"error");
   const showDaily=daily|| (credited?d:null);
   if(!challenge)history.replaceState({},"",urlFor("case",i,false,showDaily));
@@ -385,11 +403,11 @@ function verdict(i,sus,pin,replay,daily){
  document.getElementById("back").onclick=()=>go("home");
  document.getElementById("next").onclick=()=>nextI>=0?go("case",nextI):go("home");
  const status=document.getElementById("status");
- document.getElementById("share").onclick=()=>{haptic("impact","medium");const u="https://t.me/share/url?url="+encodeURIComponent(tgLink)+"&text="+encodeURIComponent(text);
+ document.getElementById("share").onclick=()=>{haptic("impact","medium");track("share");const u="https://t.me/share/url?url="+encodeURIComponent(tgLink)+"&text="+encodeURIComponent(text);
   if(inTG&&tg.openTelegramLink){try{tg.openTelegramLink(u);return}catch{}}
   if(navigator.share){navigator.share({text:text+"\n"+web}).catch(()=>{});return}
   window.open(u,"_blank","noopener")};
- document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(text+"\n"+link);status.textContent="Скопировано. Отправь другу.";haptic("notify","success")}catch{status.textContent=link}};
+ document.getElementById("copy").onclick=async()=>{track("copy");try{await navigator.clipboard.writeText(text+"\n"+link);status.textContent="Скопировано. Отправь другу.";haptic("notify","success")}catch{status.textContent=link}};
  const ch=document.getElementById("channel");if(ch&&inTG)ch.onclick=e=>{try{tg.openTelegramLink(CONFIG.channel);e.preventDefault()}catch{}};
 }
 
@@ -411,7 +429,8 @@ function boot(){
   for(const [m,a] of [["setHeaderColor","#141414"],["setBackgroundColor","#141414"],["setBottomBarColor","#141414"]])try{tg[m]?.(a)}catch{}
   try{tg.BackButton.onClick(()=>{if(sheet.open){closeSheet();return}go("home")})}catch{}
   try{tg.expand()}catch{}try{tg.disableVerticalSwipes?.()}catch{}}
- syncCloud(()=>{const r=route(true);if(r.view==="case"&&r.challenge)history.replaceState({},"",urlFor("case",r.i,true));render(r);if(inTG)try{tg.ready()}catch{}});
+ loadCounter();
+ syncCloud(()=>{trackVisit();const r=route(true);if(r.challenge)track("challenge-open");if(r.view==="case"&&r.challenge)history.replaceState({},"",urlFor("case",r.i,true));render(r);if(inTG)try{tg.ready()}catch{}});
 }
 boot();
 </script>
